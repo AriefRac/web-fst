@@ -49,13 +49,29 @@ export type AnnouncementSummary = {
     publishedAt: string;
 };
 
+export type LecturerEducation = {
+    degree: string;
+    field: string;
+    institution: string;
+    year: string;
+};
+
+export type LecturerPosition = {
+    role: string;
+    unit: string;
+    period: string;
+};
+
 export type LecturerSummary = {
     id: number;
     name: string; // sudah termasuk gelar
     slug: string;
-    photo: string;
+    photo?: string | null;
     studyProgram: string;
     functionalPosition: string;
+    expertise: string[];
+    educationHistory: LecturerEducation[];
+    positionsHeld: LecturerPosition[];
 };
 
 export type DocumentCategoryLink = {
@@ -87,4 +103,13 @@ export type SekilasFstContent = {
     missions: string[];
     objectives: string[];
     strategicTargets: string[];
+};
+
+export type AlumniTestimonial = {
+    id: number;
+    name: string;
+    photo?: string | null;
+    graduationYear: string;
+    studyProgram: string;
+    message: string;
 };

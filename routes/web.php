@@ -16,15 +16,17 @@ Route::inertia('/', 'public/home')->name('home');
 Route::inertia('/profil/sambutan-dekan', 'public/profil/sambutan-dekan')->name('profil.sambutan-dekan');
 Route::inertia('/profil/sekilas-fst', 'public/profil/sekilas-fst')->name('profil.sekilas-fst');
 
+// Halaman Sivitas
+Route::inertia('/dosen', 'public/dosen')->name('dosen.index');
+Route::inertia('/alumni', 'public/alumni')->name('alumni.index');
+
 $placeholders = [
     // Profil
     'profil'               => 'Profil Fakultas',
     'struktur-organisasi'  => 'Struktur Organisasi',
-    'alumni'               => 'Alumni',
 
     // Akademik
     'program-studi'        => 'Program Studi',
-    'dosen'                => 'Dosen',
     'kalender'             => 'Kalender Akademik',
     'beasiswa'             => 'Beasiswa',
     'etika-mahasiswa'      => 'Etika Mahasiswa',
@@ -46,9 +48,20 @@ $placeholders = [
     'kritik-saran'         => 'Kritik & Saran',
 ];
 
+$placeholderHeaders = [
+    'struktur-organisasi' => ['eyebrow' => 'Profil Fakultas', 'decoration' => 'building'],
+    'akreditasi'          => ['eyebrow' => 'Profil Fakultas', 'decoration' => 'building'],
+    'program-studi'       => ['eyebrow' => 'Akademik', 'decoration' => 'dna-emblem'],
+    'kalender'            => ['eyebrow' => 'Akademik', 'decoration' => 'dna-emblem'],
+    'beasiswa'            => ['eyebrow' => 'Akademik', 'decoration' => 'dna-emblem'],
+    'etika-mahasiswa'     => ['eyebrow' => 'Akademik', 'decoration' => 'dna-emblem'],
+];
+
 foreach ($placeholders as $path => $title) {
-    Route::inertia($path, 'public/placeholder', ['title' => $title])->name("{$path}.index");
-    Route::inertia("{$path}/{slug}", 'public/placeholder', ['title' => $title])->name("{$path}.show");
+    $props = ['title' => $title, ...($placeholderHeaders[$path] ?? [])];
+
+    Route::inertia($path, 'public/placeholder', $props)->name("{$path}.index");
+    Route::inertia("{$path}/{slug}", 'public/placeholder', $props)->name("{$path}.show");
 }
 
 /*

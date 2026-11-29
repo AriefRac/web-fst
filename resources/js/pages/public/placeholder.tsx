@@ -1,8 +1,36 @@
 import { Head } from '@inertiajs/react';
 import { Reveal } from '@/components/motion/reveal';
+import {
+    PageHeader,
+    type PageHeaderDecoration,
+} from '@/components/public/page-header';
+
+type PlaceholderProps = {
+    title: string;
+    eyebrow?: string;
+    decoration?: PageHeaderDecoration;
+};
 
 /** Halaman sementara untuk menu publik yang belum dibuat. */
-export default function Placeholder({ title }: { title: string }) {
+export default function Placeholder({
+    title,
+    eyebrow,
+    decoration,
+}: PlaceholderProps) {
+    if (decoration) {
+        return (
+            <>
+                <Head title={title} />
+                <PageHeader
+                    eyebrow={eyebrow}
+                    title={title}
+                    description="Halaman ini sedang dikerjakan."
+                    decoration={decoration}
+                />
+            </>
+        );
+    }
+
     return (
         <>
             <Head title={title} />

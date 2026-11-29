@@ -90,7 +90,7 @@ export function StudyProgramsSection({ programs }: StudyProgramsSectionProps) {
                                         <h3 className="text-base font-bold tracking-tight text-foreground transition-colors duration-300 group-hover:text-white lg:text-lg">
                                             {program.name}
                                         </h3>
-                                        <span className="mt-2 inline-flex items-center rounded-full bg-brand-yellow px-2.5 py-0.5 text-[11px] font-bold text-white">
+                                        <span className="mt-2 inline-flex items-center rounded-full bg-brand-yellow px-2.5 py-0.5 text-[11px] font-bold text-white dark:text-neutral-950">
                                             {program.accreditation}
                                         </span>
                                     </div>
@@ -151,7 +151,7 @@ export function StudyProgramsSection({ programs }: StudyProgramsSectionProps) {
                                 <span className="text-base font-bold tracking-tight text-foreground transition-colors duration-300 group-hover:text-white">
                                     {program.name}
                                 </span>
-                                <span className="inline-flex shrink-0 items-center rounded-full bg-brand-yellow px-2.5 py-0.5 text-[11px] font-bold text-white">
+                                <span className="inline-flex shrink-0 items-center rounded-full bg-brand-yellow px-2.5 py-0.5 text-[11px] font-bold text-white dark:text-neutral-950">
                                     {program.accreditation}
                                 </span>
                                 <span className="absolute inset-x-4 bottom-0 h-[3px] origin-left scale-x-0 rounded-t-full bg-brand-yellow transition-transform duration-300 group-hover:scale-x-100" />

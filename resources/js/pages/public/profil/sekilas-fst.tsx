@@ -8,6 +8,7 @@ import {
     Target,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { PageHeader } from '@/components/public/page-header';
 import { SectionHeading } from '@/components/public/section-heading';
 import { sekilasFst } from '@/data/dummy';
 import { site } from '@/data/site';
@@ -40,43 +41,32 @@ export default function SekilasFst() {
             <Head title="Sekilas FST" />
 
             {/* Tajuk halaman & navigasi cepat antar bagian */}
-            <section className="relative overflow-hidden border-b bg-muted/30 py-14 md:py-20 dark:bg-neutral-900/40">
-                <div className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-[radial-gradient(circle,var(--primary-soft)_0%,transparent_70%)]" />
-                <div className="pointer-events-none absolute -bottom-24 -left-24 size-96 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--brand-yellow)_18%,transparent)_0%,transparent_70%)]" />
-
-                <div className="relative mx-auto max-w-6xl px-4 md:px-6">
-                    <p className="mb-2 text-xs font-bold tracking-[0.18em] text-primary uppercase">
-                        Profil Fakultas
-                    </p>
-                    <h1 className="text-3xl font-extrabold tracking-tight text-foreground md:text-4xl lg:text-5xl">
-                        Sekilas {site.facultyShort}
-                    </h1>
-                    <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
-                        Mengenal perjalanan sejarah, tonggak perkembangan, visi
-                        dan misi, tujuan, serta sasaran strategis{' '}
-                        {site.facultyName} {site.university}.
-                    </p>
-
-                    <nav
-                        aria-label="Navigasi bagian Sekilas FST"
-                        className="mt-7 flex flex-wrap gap-2.5"
-                    >
-                        {sectionAnchors.map((item) => (
-                            <a
-                                key={item.href}
-                                href={item.href}
-                                onClick={(e) => {
-                                    e.preventDefault();
-                                    scrollToSection(item.href);
-                                }}
-                                className="inline-flex items-center rounded-full border-2 border-neutral-300/90 bg-card px-4 py-2 text-xs font-semibold text-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-primary hover:text-primary-foreground md:text-sm dark:border-neutral-700"
-                            >
-                                {item.label}
-                            </a>
-                        ))}
-                    </nav>
-                </div>
-            </section>
+            <PageHeader
+                eyebrow="Profil Fakultas"
+                title={`Sekilas ${site.facultyShort}`}
+                description={`Mengenal perjalanan sejarah, tonggak perkembangan, visi dan misi, tujuan, serta sasaran strategis ${site.facultyName} ${site.university}.`}
+                containerClassName="max-w-6xl"
+                decoration="building"
+            >
+                <nav
+                    aria-label="Navigasi bagian Sekilas FST"
+                    className="mt-7 flex flex-wrap gap-2.5"
+                >
+                    {sectionAnchors.map((item) => (
+                        <a
+                            key={item.href}
+                            href={item.href}
+                            onClick={(e) => {
+                                e.preventDefault();
+                                scrollToSection(item.href);
+                            }}
+                            className="inline-flex items-center rounded-full border-2 border-neutral-300/90 bg-card px-4 py-2 text-xs font-semibold text-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-primary hover:text-primary-foreground md:text-sm dark:border-neutral-700"
+                        >
+                            {item.label}
+                        </a>
+                    ))}
+                </nav>
+            </PageHeader>
 
             {/* 1. Timeline ringkas (kiri, ~42% lebar) + Sejarah FST (kanan, ~58% lebar) */}
             <section id="sejarah" className="scroll-mt-20 py-14 md:py-20">
