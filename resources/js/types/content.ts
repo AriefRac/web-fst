@@ -113,3 +113,53 @@ export type AlumniTestimonial = {
     studyProgram: string;
     message: string;
 };
+
+export type OrgSlotBranch =
+    | 'dekan'
+    | 'wakil-dekan'
+    | 'prodi'
+    | 'laboratorium'
+    | 'tata-usaha'
+    | 'fungsional';
+
+export type OrgTier = {
+    level: number;
+    name: string;
+    description: string;
+};
+
+export type OrgDivision = {
+    code: string;
+    name: string;
+    taskDescription: string;
+    tierLevel: number;
+    parentDivisionCode?: string | null;
+    order: number;
+};
+
+export type OrgPositionHolder = {
+    /** ID master SDM (Dosen/Tendik) untuk integrasi drag & drop CMS. */
+    staffId?: number | null;
+    staffType?: 'dosen' | 'tendik';
+    name: string;
+    photo?: string | null;
+    unitDetail?: string | null;
+};
+
+export type OrgPositionSlot = {
+    /** Kode slot jabatan tetap pada struktur organisasi (target drop di CMS). */
+    slotCode: string;
+    title: string;
+    shortTitle?: string;
+    /** Level tier jabatan (1 = Dekanat, 2 = Divisi, 3 = Pelaksana/Sub-unit, dst. fleksibel via CMS). */
+    tierLevel: number;
+    divisionCode: string;
+    branch: OrgSlotBranch;
+    /** Kode slot atasan langsung dalam bagan hierarki. */
+    parentSlotCode?: string | null;
+    studyProgram?: string | null;
+    prodiRole?: 'Ketua' | 'Sekretaris' | null;
+    order: number;
+    /** Pemangku jabatan saat ini (`null` jika slot belum diisi admin). */
+    holder: OrgPositionHolder | null;
+};
