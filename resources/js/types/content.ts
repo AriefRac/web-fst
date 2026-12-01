@@ -128,12 +128,18 @@ export type OrgTier = {
     description: string;
 };
 
+export type OrgChartThemeKey = 'amber' | 'blue' | 'rose' | 'violet' | 'teal';
+
 export type OrgDivision = {
     code: string;
     name: string;
     taskDescription: string;
     tierLevel: number;
     parentDivisionCode?: string | null;
+    /** Kode slot atasan jika divisi ditempatkan langsung di bawah suatu jabatan (opsional). */
+    parentSlotCode?: string | null;
+    /** Warna aksen cabang pada tampilan bagan (otomatis dirotasi bila kosong). */
+    themeColor?: OrgChartThemeKey;
     order: number;
 };
 

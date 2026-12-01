@@ -1536,20 +1536,21 @@ export const orgPositionSlots: OrgPositionSlot[] = [
         },
     },
 
-    // Tier 3: Di bawah naungan Unit Laboratorium
+    // Tier 3: Pelaksana Teknis Fungsional di bawah Unit Laboratorium (PermenPANRB No. 7 Tahun 2019)
     {
         slotCode: 'pranata-lab-pendidikan',
         title: 'Pranata Laboratorium Pendidikan',
         tierLevel: 3,
         divisionCode: 'laboratorium',
         branch: 'laboratorium',
-        parentSlotCode: 'kalab-kendali-mutu',
+        parentSlotCode: 'wd-1',
         order: 5,
         holder: {
             staffId: 101,
             staffType: 'tendik',
             name: 'M. Dzaky Alfawwaz, S.Si.',
-            unitDetail: 'Laboratorium Terpadu FST',
+            unitDetail:
+                'Pelaksana Teknis Fungsional Pengelolaan Laboratorium Pendidikan',
         },
     },
 

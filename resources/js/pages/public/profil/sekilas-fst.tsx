@@ -204,17 +204,12 @@ export default function SekilasFst() {
                                     eyebrow="Arah Tujuan"
                                     title="Tujuan FST"
                                 />
-                                <div className="rounded-2xl border-2 border-neutral-300/90 bg-card p-6 dark:border-neutral-700">
-                                    <span className="flex size-11 items-center justify-center rounded-xl bg-brand-yellow text-brand-yellow-foreground">
-                                        <Target className="size-5" />
-                                    </span>
-                                    <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
-                                        Lima tujuan utama penyelenggaraan
-                                        pendidikan, penelitian, pengabdian
-                                        kepada masyarakat, kerja sama, dan tata
-                                        kelola di {site.facultyName}.
-                                    </p>
-                                </div>
+                                <p className="-mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
+                                    Lima tujuan utama penyelenggaraan
+                                    pendidikan, penelitian, pengabdian kepada
+                                    masyarakat, kerja sama, dan tata kelola di{' '}
+                                    {site.facultyName}.
+                                </p>
                             </div>
                         </div>
 
