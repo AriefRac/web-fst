@@ -14,7 +14,12 @@ Route::inertia('/', 'public/home')->name('home');
 
 // Halaman Profil Resmi
 Route::inertia('/profil/sambutan-dekan', 'public/profil/sambutan-dekan')->name('profil.sambutan-dekan');
-Route::inertia('/profil/sekilas-fst', 'public/placeholder', ['title' => 'Sekilas FST'])->name('profil.sekilas-fst');
+Route::inertia('/profil/sekilas-fst', 'public/profil/sekilas-fst')->name('profil.sekilas-fst');
+Route::inertia('/struktur-organisasi', 'public/profil/struktur-organisasi')->name('struktur-organisasi.index');
+
+// Halaman Sivitas
+Route::inertia('/dosen', 'public/dosen')->name('dosen.index');
+Route::inertia('/alumni', 'public/alumni')->name('alumni.index');
 
 // Halaman Berita (data dummy di frontend, nanti diganti controller)
 Route::inertia('berita', 'public/berita')->name('berita.index');
@@ -40,21 +45,28 @@ Route::inertia('dokumen', 'public/dokumen')->name('dokumen.index');
 $placeholders = [
     // Profil
     'profil'               => 'Profil Fakultas',
-    'struktur-organisasi'  => 'Struktur Organisasi',
-    'alumni'               => 'Alumni',
 
     // Akademik
     'program-studi'        => 'Program Studi',
-    'dosen'                => 'Dosen',
     'kalender'             => 'Kalender Akademik',
     'beasiswa'             => 'Beasiswa',
     'etika-mahasiswa'      => 'Etika Mahasiswa',
     'akreditasi'           => 'Akreditasi',
 ];
 
+$placeholderHeaders = [
+    'akreditasi'          => ['eyebrow' => 'Profil Fakultas', 'decoration' => 'building'],
+    'program-studi'       => ['eyebrow' => 'Akademik', 'decoration' => 'dna-emblem'],
+    'kalender'            => ['eyebrow' => 'Akademik', 'decoration' => 'dna-emblem'],
+    'beasiswa'            => ['eyebrow' => 'Akademik', 'decoration' => 'dna-emblem'],
+    'etika-mahasiswa'     => ['eyebrow' => 'Akademik', 'decoration' => 'dna-emblem'],
+];
+
 foreach ($placeholders as $path => $title) {
-    Route::inertia($path, 'public/placeholder', ['title' => $title])->name("{$path}.index");
-    Route::inertia("{$path}/{slug}", 'public/placeholder', ['title' => $title])->name("{$path}.show");
+    $props = ['title' => $title, ...($placeholderHeaders[$path] ?? [])];
+
+    Route::inertia($path, 'public/placeholder', $props)->name("{$path}.index");
+    Route::inertia("{$path}/{slug}", 'public/placeholder', $props)->name("{$path}.show");
 }
 
 /*

@@ -49,13 +49,29 @@ export type AnnouncementSummary = {
     publishedAt: string;
 };
 
+export type LecturerEducation = {
+    degree: string;
+    field: string;
+    institution: string;
+    year: string;
+};
+
+export type LecturerPosition = {
+    role: string;
+    unit: string;
+    period: string;
+};
+
 export type LecturerSummary = {
     id: number;
     name: string; // sudah termasuk gelar
     slug: string;
-    photo: string;
+    photo?: string | null;
     studyProgram: string;
     functionalPosition: string;
+    expertise: string[];
+    educationHistory: LecturerEducation[];
+    positionsHeld: LecturerPosition[];
 };
 
 export type DocumentCategoryLink = {
@@ -72,4 +88,84 @@ export type StudyProgramSummary = {
     accreditation: string;
     logo?: string;
     href: string;
+};
+
+export type HistoryTimelineItem = {
+    year: string;
+    title: string;
+};
+
+export type SekilasFstContent = {
+    historyTitle: string;
+    historyParagraphs: string[];
+    timeline: HistoryTimelineItem[];
+    vision: string;
+    missions: string[];
+    objectives: string[];
+    strategicTargets: string[];
+};
+
+export type AlumniTestimonial = {
+    id: number;
+    name: string;
+    photo?: string | null;
+    graduationYear: string;
+    studyProgram: string;
+    message: string;
+};
+
+export type OrgSlotBranch =
+    | 'dekan'
+    | 'wakil-dekan'
+    | 'prodi'
+    | 'laboratorium'
+    | 'tata-usaha'
+    | 'fungsional';
+
+export type OrgTier = {
+    level: number;
+    name: string;
+    description: string;
+};
+
+export type OrgChartThemeKey = 'amber' | 'blue' | 'rose' | 'violet' | 'teal';
+
+export type OrgDivision = {
+    code: string;
+    name: string;
+    taskDescription: string;
+    tierLevel: number;
+    parentDivisionCode?: string | null;
+    /** Kode slot atasan jika divisi ditempatkan langsung di bawah suatu jabatan (opsional). */
+    parentSlotCode?: string | null;
+    /** Warna aksen cabang pada tampilan bagan (otomatis dirotasi bila kosong). */
+    themeColor?: OrgChartThemeKey;
+    order: number;
+};
+
+export type OrgPositionHolder = {
+    /** ID master SDM (Dosen/Tendik) untuk integrasi drag & drop CMS. */
+    staffId?: number | null;
+    staffType?: 'dosen' | 'tendik';
+    name: string;
+    photo?: string | null;
+    unitDetail?: string | null;
+};
+
+export type OrgPositionSlot = {
+    /** Kode slot jabatan tetap pada struktur organisasi (target drop di CMS). */
+    slotCode: string;
+    title: string;
+    shortTitle?: string;
+    /** Level tier jabatan (1 = Dekanat, 2 = Divisi, 3 = Pelaksana/Sub-unit, dst. fleksibel via CMS). */
+    tierLevel: number;
+    divisionCode: string;
+    branch: OrgSlotBranch;
+    /** Kode slot atasan langsung dalam bagan hierarki. */
+    parentSlotCode?: string | null;
+    studyProgram?: string | null;
+    prodiRole?: 'Ketua' | 'Sekretaris' | null;
+    order: number;
+    /** Pemangku jabatan saat ini (`null` jika slot belum diisi admin). */
+    holder: OrgPositionHolder | null;
 };
