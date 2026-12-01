@@ -16,6 +16,27 @@ Route::inertia('/', 'public/home')->name('home');
 Route::inertia('/profil/sambutan-dekan', 'public/profil/sambutan-dekan')->name('profil.sambutan-dekan');
 Route::inertia('/profil/sekilas-fst', 'public/placeholder', ['title' => 'Sekilas FST'])->name('profil.sekilas-fst');
 
+// Halaman Berita (data dummy di frontend, nanti diganti controller)
+Route::inertia('berita', 'public/berita')->name('berita.index');
+Route::inertia('berita/{slug}', 'public/berita-detail')->name('berita.show');
+
+// Halaman Penelitian & Jurnal Ilmiah per Program Studi
+Route::inertia('penelitian', 'public/penelitian', ['prodiKey' => 'informatika'])->name('penelitian.index');
+Route::inertia('matematika', 'public/penelitian', ['prodiKey' => 'matematika'])->name('penelitian.matematika');
+Route::inertia('fisika', 'public/penelitian', ['prodiKey' => 'fisika'])->name('penelitian.fisika');
+Route::inertia('kimia', 'public/penelitian', ['prodiKey' => 'kimia'])->name('penelitian.kimia');
+Route::inertia('biologi', 'public/penelitian', ['prodiKey' => 'biologi'])->name('penelitian.biologi');
+Route::inertia('informatika', 'public/penelitian', ['prodiKey' => 'informatika'])->name('penelitian.informatika');
+
+// Halaman Layanan Administrasi, Zona Integritas & Pengaduan
+Route::inertia('layanan-administrasi', 'public/layanan-administrasi', ['initialTab' => 'layanan'])->name('layanan-administrasi.index');
+Route::inertia('kritik-saran', 'public/layanan-administrasi', ['initialTab' => 'pengaduan'])->name('kritik-saran.index');
+
+// Halaman Informasi & Layanan: Agenda, Pengumuman, Dokumen
+Route::inertia('agenda', 'public/agenda')->name('agenda.index');
+Route::inertia('pengumuman', 'public/pengumuman')->name('pengumuman.index');
+Route::inertia('dokumen', 'public/dokumen')->name('dokumen.index');
+
 $placeholders = [
     // Profil
     'profil'               => 'Profil Fakultas',
@@ -29,21 +50,6 @@ $placeholders = [
     'beasiswa'             => 'Beasiswa',
     'etika-mahasiswa'      => 'Etika Mahasiswa',
     'akreditasi'           => 'Akreditasi',
-
-    // Penelitian
-    'matematika'           => 'Penelitian Matematika',
-    'fisika'               => 'Penelitian Fisika',
-    'kimia'                => 'Penelitian Kimia',
-    'biologi'              => 'Penelitian Biologi',
-    'informatika'          => 'Penelitian Informatika',
-
-    // Informasi & Layanan
-    'berita'               => 'Berita',
-    'pengumuman'           => 'Pengumuman',
-    'agenda'               => 'Agenda',
-    'dokumen'              => 'Dokumen',
-    'layanan-administrasi' => 'Layanan Administrasi',
-    'kritik-saran'         => 'Kritik & Saran',
 ];
 
 foreach ($placeholders as $path => $title) {

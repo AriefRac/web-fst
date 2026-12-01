@@ -47,17 +47,27 @@ export const banners: Banner[] = [
 ];
 
 export const headlinePost: PostSummary = {
-    id: 1,
-    title: 'Mahasiswa Fakultas Raih Juara 1 Kompetisi Inovasi Nasional 2026',
-    slug: 'juara-1-kompetisi-inovasi-nasional-2026',
+    id: 9,
+    title: 'Fakultas Sains dan Teknologi Resmikan Smart Integrated Research Center untuk Inovasi Digital',
+    slug: 'peresmian-smart-integrated-research-center',
     excerpt:
-        'Tim beranggotakan empat mahasiswa berhasil mengungguli 120 tim dari seluruh Indonesia lewat prototipe sistem pemantauan kualitas air berbasis IoT.',
-    thumbnail: img('headline', 1280, 720),
-    category: 'Prestasi',
-    publishedAt: '2026-11-14T09:00:00+07:00',
+        'Pusat riset terintegrasi berteknologi mutakhir resmi beroperasi untuk memacu kolaborasi multidisiplin, komputasi berkinerja tinggi, dan riset sains terapan.',
+    thumbnail: img('smart-research-center', 1280, 720),
+    category: 'Inovasi',
+    publishedAt: '2026-11-26T09:30:00+07:00',
 };
 
 export const latestPosts: PostSummary[] = [
+    {
+        id: 1,
+        title: 'Mahasiswa Fakultas Raih Juara 1 Kompetisi Inovasi Nasional 2026',
+        slug: 'juara-1-kompetisi-inovasi-nasional-2026',
+        excerpt:
+            'Tim beranggotakan empat mahasiswa berhasil mengungguli 120 tim dari seluruh Indonesia lewat prototipe sistem pemantauan kualitas air berbasis IoT.',
+        thumbnail: img('headline', 800, 450),
+        category: 'Prestasi',
+        publishedAt: '2026-11-14T09:00:00+07:00',
+    },
     {
         id: 2,
         title: 'Kuliah Umum Bersama Praktisi Industri Digital',
@@ -77,16 +87,6 @@ export const latestPosts: PostSummary[] = [
         thumbnail: img('post-3', 800, 450),
         category: 'Kerja Sama',
         publishedAt: '2026-11-10T13:30:00+07:00',
-    },
-    {
-        id: 4,
-        title: 'Pengabdian Masyarakat di Desa Binaan Berlanjut',
-        slug: 'pengabdian-masyarakat-desa-binaan',
-        excerpt:
-            'Dosen dan mahasiswa memberikan pelatihan literasi digital bagi pelaku UMKM desa.',
-        thumbnail: img('post-4', 800, 450),
-        category: 'Pengabdian',
-        publishedAt: '2026-11-07T08:00:00+07:00',
     },
 ];
 
