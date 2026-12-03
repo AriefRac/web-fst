@@ -22,6 +22,11 @@ export const site = {
     links: {
         portalAkademik: 'https://neosiakad.uinbanten.ac.id',
         pmb: 'https://pmb.uinbanten.ac.id/',
+        jurnalMatematika: 'https://jurnal.uinbanten.ac.id/index.php/perspective/',
+        jurnalFisika: 'https://jurnal.uinbanten.ac.id/index.php/djop',
+        jurnalKimia: 'https://jurnal.uinbanten.ac.id/index.php/amfoter/',
+        jurnalInformatika:
+            'https://jurnal.uinbanten.ac.id/index.php/jugisti/index',
     },
 
     /** Angka di section statistik (nanti diambil dari database / pengaturan) */

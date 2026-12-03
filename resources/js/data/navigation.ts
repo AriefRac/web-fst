@@ -66,11 +66,11 @@ export const publicNav: NavItem[] = [
     {
         label: 'Penelitian',
         children: [
-            { label: 'Matematika', href: '/matematika' },
-            { label: 'Fisika', href: '/fisika' },
-            { label: 'Kimia', href: '/kimia' },
+            { label: 'Matematika', href: site.links.jurnalMatematika },
+            { label: 'Fisika', href: site.links.jurnalFisika },
+            { label: 'Kimia', href: site.links.jurnalKimia },
             { label: 'Biologi', href: '/biologi' },
-            { label: 'Informatika', href: '/informatika' },
+            { label: 'Informatika', href: site.links.jurnalInformatika },
         ],
     },
     {

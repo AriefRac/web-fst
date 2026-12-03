@@ -30,7 +30,7 @@ export const researchData: Record<ProgramStudiKey, ProgramStudiResearch> = {
             frequency: '2 Kali Setahun (Juni dan Desember)',
             publisher:
                 'Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin Banten',
-            ojsUrl: 'https://jurnal.uinbanten.ac.id/index.php/jaics',
+            ojsUrl: 'https://jurnal.uinbanten.ac.id/index.php/jugisti/index',
             cover: img('journal-informatika', 400, 560),
             indexing: [
                 'SINTA 2',
@@ -220,7 +220,7 @@ export const researchData: Record<ProgramStudiKey, ProgramStudiResearch> = {
             frequency: '2 Kali Setahun (Mei dan November)',
             publisher:
                 'Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin Banten',
-            ojsUrl: 'https://jurnal.uinbanten.ac.id/index.php/jramt',
+            ojsUrl: 'https://jurnal.uinbanten.ac.id/index.php/perspective/',
             cover: img('journal-matematika', 400, 560),
             indexing: ['SINTA 3', 'Google Scholar', 'Crossref', 'Garuda', 'ROAD'],
             chiefEditor: 'Dr. Hendra Gunawan, M.Si.',
@@ -363,7 +363,7 @@ export const researchData: Record<ProgramStudiKey, ProgramStudiResearch> = {
             frequency: '2 Kali Setahun (April dan Oktober)',
             publisher:
                 'Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin Banten',
-            ojsUrl: 'https://jurnal.uinbanten.ac.id/index.php/jfst',
+            ojsUrl: 'https://jurnal.uinbanten.ac.id/index.php/djop',
             cover: img('journal-fisika', 400, 560),
             indexing: ['SINTA 3', 'Google Scholar', 'Crossref', 'Garuda', 'Index Copernicus'],
             chiefEditor: 'Prof. Dr. Bambang Priyono, M.Si.',
@@ -491,7 +491,7 @@ export const researchData: Record<ProgramStudiKey, ProgramStudiResearch> = {
             frequency: '2 Kali Setahun (Mei dan November)',
             publisher:
                 'Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin Banten',
-            ojsUrl: 'https://jurnal.uinbanten.ac.id/index.php/jskht',
+            ojsUrl: 'https://jurnal.uinbanten.ac.id/index.php/amfoter/',
             cover: img('journal-kimia', 400, 560),
             indexing: ['SINTA 2', 'DOAJ', 'Google Scholar', 'Crossref', 'Garuda'],
             chiefEditor: 'Dr. Hj. Nurul Izzati, M.Si.',
@@ -619,7 +619,7 @@ export const researchData: Record<ProgramStudiKey, ProgramStudiResearch> = {
             frequency: '2 Kali Setahun (Juni dan Desember)',
             publisher:
                 'Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin Banten',
-            ojsUrl: 'https://jurnal.uinbanten.ac.id/index.php/biosains',
+            ojsUrl: '',
             cover: img('journal-biologi', 400, 560),
             indexing: ['SINTA 3', 'Google Scholar', 'DOAJ', 'Crossref', 'Garuda'],
             chiefEditor: 'Dr. Ilham Maulana, M.Si.',
