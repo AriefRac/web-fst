@@ -84,7 +84,7 @@ export default function Agenda() {
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 placeholder="Cari nama agenda, narasumber, atau tempat..."
-                                className="h-12 w-full rounded-full border border-white/20 bg-white/10 pr-12 pl-11 text-sm text-white placeholder:text-white/50 backdrop-blur-sm outline-none transition-all focus:border-brand-yellow focus:bg-white/15 focus:ring-2 focus:ring-brand-yellow/30"
+                                className="h-12 w-full rounded-full border border-white/20 bg-white/10 pr-12 pl-11 text-sm text-white placeholder:text-white/50 backdrop-blur-sm outline-none transition-all focus:border-brand-yellow focus:bg-white dark:focus:bg-neutral-900/15 focus:ring-2 focus:ring-brand-yellow/30"
                             />
                         </div>
                     </Reveal>
@@ -92,10 +92,10 @@ export default function Agenda() {
             </section>
 
             {/* Tab Mendatang / Selesai & Filter Kategori (Sticky) */}
-            <div className="sticky top-0 z-20 border-b bg-white/95 shadow-sm backdrop-blur-md">
+            <div className="sticky top-0 z-20 border-b bg-white/95 dark:bg-neutral-950/90 shadow-sm backdrop-blur-md">
                 <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 md:px-6">
                     {/* Tab Switcher */}
-                    <div className="flex items-center gap-1.5 rounded-full bg-neutral-100 p-1">
+                    <div className="flex items-center gap-1.5 rounded-full bg-neutral-100 dark:bg-neutral-800 p-1">
                         <button
                             onClick={() => setActiveTab('mendatang')}
                             className={`rounded-full px-4 py-1.5 text-xs font-bold transition-all sm:text-sm ${
@@ -127,7 +127,7 @@ export default function Agenda() {
                                 className={`rounded-full px-3 py-1 text-xs font-semibold transition-all ${
                                     selectedCategory === cat
                                         ? 'bg-primary-soft text-primary font-bold'
-                                        : 'bg-neutral-100 text-foreground/70 hover:bg-neutral-200'
+                                        : 'bg-neutral-100 dark:bg-neutral-800 text-foreground/70 hover:bg-neutral-200 dark:hover:bg-neutral-700'
                                 }`}
                             >
                                 {cat}
@@ -138,10 +138,10 @@ export default function Agenda() {
             </div>
 
             {/* List Agenda */}
-            <main className="min-h-[50vh] bg-neutral-50/50 py-12 md:py-20">
+            <main className="min-h-[50vh] bg-neutral-50/50 dark:bg-neutral-950 py-12 md:py-20">
                 <div className="mx-auto max-w-5xl px-4 md:px-6">
                     {filteredEvents.length === 0 ? (
-                        <div className="rounded-3xl border border-dashed border-neutral-200 bg-white p-12 text-center">
+                        <div className="rounded-3xl border border-dashed border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-12 text-center">
                             <CalendarIcon className="mx-auto size-12 text-muted-foreground/40 mb-3" />
                             <h3 className="text-lg font-bold text-foreground">
                                 Tidak ada agenda yang ditemukan
@@ -156,7 +156,7 @@ export default function Agenda() {
                                 const badge = dateBadge(ev.startsAt);
                                 return (
                                     <Reveal key={ev.id} delay={0.05 * idx}>
-                                        <div className="group overflow-hidden rounded-3xl border border-neutral-200/80 bg-white p-6 shadow-sm transition-all hover:shadow-xl hover:shadow-primary/5 md:p-8">
+                                        <div className="group overflow-hidden rounded-3xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 shadow-sm transition-all hover:shadow-xl hover:shadow-primary/5 md:p-8">
                                             <div className="flex flex-col gap-6 md:flex-row md:items-start md:gap-8">
                                                 {/* Date Badge Besar */}
                                                 <div className="flex shrink-0 items-center gap-4 md:flex-col md:gap-1">
@@ -176,7 +176,7 @@ export default function Agenda() {
                                                         <span className="rounded-full bg-primary-soft px-3 py-0.5 text-xs font-bold text-primary">
                                                             {ev.category}
                                                         </span>
-                                                        <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-3 py-0.5 text-xs font-semibold text-neutral-700">
+                                                        <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 dark:bg-neutral-800 px-3 py-0.5 text-xs font-semibold text-neutral-700 dark:text-neutral-300">
                                                             {ev.locationType === 'online' ? (
                                                                 <Video className="size-3 text-blue-600" />
                                                             ) : (
@@ -202,7 +202,7 @@ export default function Agenda() {
                                                     </p>
 
                                                     {/* Waktu & Lokasi Detail */}
-                                                    <div className="flex flex-wrap gap-x-6 gap-y-2 border-t border-neutral-100 pt-3 text-xs text-muted-foreground">
+                                                    <div className="flex flex-wrap gap-x-6 gap-y-2 border-t border-neutral-100 dark:border-neutral-800 pt-3 text-xs text-muted-foreground">
                                                         <span className="flex items-center gap-1.5 font-medium">
                                                             <Clock className="size-4 text-primary" />
                                                             {formatTime(ev.startsAt)} – {formatTime(ev.endsAt)} WIB
@@ -220,7 +220,7 @@ export default function Agenda() {
                                                     </div>
 
                                                     {/* Action Buttons */}
-                                                    <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-neutral-100">
+                                                    <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-neutral-100 dark:border-neutral-800">
                                                         {ev.registrationUrl && (
                                                             <a
                                                                 href={ev.registrationUrl}
@@ -234,7 +234,7 @@ export default function Agenda() {
                                                         )}
                                                         <button
                                                             onClick={() => handleAddToCalendar(ev)}
-                                                            className="inline-flex items-center gap-1.5 rounded-full border border-neutral-300 bg-white px-4 py-2 text-xs font-bold text-foreground transition-colors hover:border-primary hover:text-primary"
+                                                            className="inline-flex items-center gap-1.5 rounded-full border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-4 py-2 text-xs font-bold text-foreground transition-colors hover:border-primary hover:text-primary"
                                                         >
                                                             <CalendarIcon className="size-3.5" />
                                                             <span>Simpan ke Kalender</span>

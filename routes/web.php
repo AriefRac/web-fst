@@ -30,12 +30,12 @@ Route::inertia('penelitian', 'public/penelitian', ['prodiKey' => 'informatika'])
 Route::inertia('matematika', 'public/penelitian', ['prodiKey' => 'matematika'])->name('penelitian.matematika');
 Route::inertia('fisika', 'public/penelitian', ['prodiKey' => 'fisika'])->name('penelitian.fisika');
 Route::inertia('kimia', 'public/penelitian', ['prodiKey' => 'kimia'])->name('penelitian.kimia');
-Route::inertia('biologi', 'public/penelitian', ['prodiKey' => 'biologi'])->name('penelitian.biologi');
+Route::inertia('biologi', 'public/placeholder', ['title' => 'Penelitian Biologi'])->name('biologi.index');
 Route::inertia('informatika', 'public/penelitian', ['prodiKey' => 'informatika'])->name('penelitian.informatika');
 
 // Halaman Layanan Administrasi, Zona Integritas & Pengaduan
 Route::inertia('layanan-administrasi', 'public/layanan-administrasi', ['initialTab' => 'layanan'])->name('layanan-administrasi.index');
-Route::inertia('kritik-saran', 'public/layanan-administrasi', ['initialTab' => 'pengaduan'])->name('kritik-saran.index');
+Route::inertia('kritik-saran', 'public/kritik-saran')->name('kritik-saran.index');
 
 // Halaman Informasi & Layanan: Agenda, Pengumuman, Dokumen
 Route::inertia('agenda', 'public/agenda')->name('agenda.index');

@@ -134,7 +134,7 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
             </section>
 
             {/* Tab Navigasi Antar Program Studi (Sticky) */}
-            <div className="sticky top-0 z-20 border-b bg-white/95 shadow-sm backdrop-blur-md">
+            <div className="sticky top-0 z-20 border-b bg-white/95 dark:bg-neutral-950/90 shadow-sm backdrop-blur-md">
                 <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 md:px-6">
                     <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
                         <span className="mr-1 text-xs font-bold text-muted-foreground uppercase tracking-wider hidden sm:inline-block">
@@ -149,7 +149,7 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
                                 className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold transition-all sm:text-sm ${
                                     selectedProdi === item.key
                                         ? 'bg-primary text-primary-foreground shadow-sm scale-105'
-                                        : 'bg-neutral-100 text-foreground/80 hover:bg-primary-soft hover:text-primary'
+                                        : 'bg-neutral-100 dark:bg-neutral-800 text-foreground/80 hover:bg-primary-soft hover:text-primary'
                                 }`}
                             >
                                 <span>{item.icon}</span>
@@ -158,21 +158,23 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
                         ))}
                     </div>
 
-                    <a
-                        href={prodi.journal.ojsUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="hidden shrink-0 items-center gap-1.5 rounded-full border border-primary/30 bg-primary-soft/50 px-3.5 py-1.5 text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-white md:inline-flex"
-                    >
-                        <BookOpen className="size-3.5" />
-                        <span>Portal OJS ({prodi.journal.shortName})</span>
-                        <ExternalLink className="size-3" />
-                    </a>
+                    {prodi.journal.ojsUrl && (
+                        <a
+                            href={prodi.journal.ojsUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="hidden shrink-0 items-center gap-1.5 rounded-full border border-primary/30 bg-primary-soft/50 px-3.5 py-1.5 text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-white md:inline-flex"
+                        >
+                            <BookOpen className="size-3.5" />
+                            <span>Portal OJS ({prodi.journal.shortName})</span>
+                            <ExternalLink className="size-3" />
+                        </a>
+                    )}
                 </div>
             </div>
 
             {/* Konten Halaman Penelitian */}
-            <main className="bg-neutral-50/50 py-12 md:py-20">
+            <main className="bg-neutral-50/50 dark:bg-neutral-950 py-12 md:py-20">
                 <div className="mx-auto max-w-7xl space-y-16 px-4 md:px-6 md:space-y-24">
                     {/* SECTION 1: JURNAL ILMIAH RESMI PRODI */}
                     <section>
@@ -190,7 +192,7 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
                         </Reveal>
 
                         <Reveal delay={0.1}>
-                            <div className="overflow-hidden rounded-3xl border border-neutral-200/80 bg-white p-6 shadow-sm transition-all hover:shadow-xl hover:shadow-primary/5 sm:p-8 md:p-10">
+                            <div className="overflow-hidden rounded-3xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 shadow-sm transition-all hover:shadow-xl hover:shadow-primary/5 sm:p-8 md:p-10">
                                 <div className="grid gap-8 md:grid-cols-12 md:items-center md:gap-10">
                                     {/* Cover Jurnal */}
                                     <div className="flex justify-center md:col-span-4 lg:col-span-3">
@@ -217,7 +219,7 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
                                                 <Award className="size-3.5" />
                                                 Terakreditasi {prodi.journal.sintaRank}
                                             </span>
-                                            <span className="inline-flex items-center rounded-full bg-neutral-100 px-3 py-1 text-xs font-semibold text-foreground">
+                                            <span className="inline-flex items-center rounded-full bg-neutral-100 dark:bg-neutral-800 px-3 py-1 text-xs font-semibold text-foreground">
                                                 Peer-Reviewed Journal
                                             </span>
                                         </div>
@@ -231,7 +233,7 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
                                         </p>
 
                                         {/* Metadata Jurnal */}
-                                        <div className="grid grid-cols-1 gap-2 border-y border-neutral-100 py-3 text-xs sm:grid-cols-2 md:grid-cols-3">
+                                        <div className="grid grid-cols-1 gap-2 border-y border-neutral-100 dark:border-neutral-800 py-3 text-xs sm:grid-cols-2 md:grid-cols-3">
                                             <div>
                                                 <span className="text-muted-foreground">e-ISSN:</span>{' '}
                                                 <span className="font-semibold text-foreground">
@@ -267,7 +269,7 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
                                                 {prodi.journal.indexing.map((idx) => (
                                                     <span
                                                         key={idx}
-                                                        className="inline-flex items-center rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-[11px] font-semibold text-neutral-700"
+                                                        className="inline-flex items-center rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/60 px-2.5 py-1 text-[11px] font-semibold text-neutral-700 dark:text-neutral-300"
                                                     >
                                                         {idx}
                                                     </span>
@@ -276,26 +278,34 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
                                         </div>
 
                                         {/* CTA Tombol OJS */}
-                                        <div className="flex flex-wrap items-center gap-3 pt-2">
-                                            <a
-                                                href={prodi.journal.ojsUrl}
-                                                target="_blank"
-                                                rel="noreferrer"
-                                                className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs font-bold text-white shadow-sm transition-all hover:gap-3 hover:bg-primary-strong"
-                                            >
-                                                <span>Kunjungi Portal Jurnal (OJS)</span>
-                                                <ExternalLink className="size-3.5" />
-                                            </a>
-                                            <a
-                                                href={`${prodi.journal.ojsUrl}/about/submissions`}
-                                                target="_blank"
-                                                rel="noreferrer"
-                                                className="inline-flex items-center gap-1.5 rounded-full border border-neutral-300 bg-white px-5 py-2.5 text-xs font-bold text-foreground transition-colors hover:border-primary hover:text-primary"
-                                            >
-                                                <FileText className="size-3.5" />
-                                                <span>Petunjuk Penulisan / Submit Paper</span>
-                                            </a>
-                                        </div>
+                                        {prodi.journal.ojsUrl ? (
+                                            <div className="flex flex-wrap items-center gap-3 pt-2">
+                                                <a
+                                                    href={prodi.journal.ojsUrl}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs font-bold text-white shadow-sm transition-all hover:gap-3 hover:bg-primary-strong"
+                                                >
+                                                    <span>Kunjungi Portal Jurnal (OJS)</span>
+                                                    <ExternalLink className="size-3.5" />
+                                                </a>
+                                                <a
+                                                    href={`${prodi.journal.ojsUrl.replace(/\/index$/, '').replace(/\/$/, '')}/about/submissions`}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="inline-flex items-center gap-1.5 rounded-full border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-5 py-2.5 text-xs font-bold text-foreground transition-colors hover:border-primary hover:text-primary"
+                                                >
+                                                    <FileText className="size-3.5" />
+                                                    <span>Petunjuk Penulisan / Submit Paper</span>
+                                                </a>
+                                            </div>
+                                        ) : (
+                                            <div className="pt-2">
+                                                <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-800 px-4 py-2 text-xs font-semibold text-muted-foreground">
+                                                    Tautan Portal OJS akan segera tersedia
+                                                </span>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                             </div>
@@ -321,7 +331,7 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
                         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                             {prodi.clusters.map((cluster, i) => (
                                 <Reveal key={cluster.id} delay={0.05 * i}>
-                                    <div className="flex h-full flex-col rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/10">
+                                    <div className="flex h-full flex-col rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/10">
                                         <div className="mb-4 inline-flex size-11 items-center justify-center rounded-xl bg-primary-soft text-primary font-bold">
                                             <FlaskConical className="size-5" />
                                         </div>
@@ -331,7 +341,7 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
                                         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                                             {cluster.description}
                                         </p>
-                                        <div className="mt-4 flex-1 border-t border-neutral-100 pt-3">
+                                        <div className="mt-4 flex-1 border-t border-neutral-100 dark:border-neutral-800 pt-3">
                                             <p className="mb-2 text-[11px] font-bold text-foreground uppercase tracking-wider">
                                                 Topik Spesifik:
                                             </p>
@@ -373,7 +383,7 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
 
                         {/* Filter Bar Publikasi */}
                         <Reveal delay={0.05}>
-                            <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-neutral-200/80 bg-white p-4 shadow-sm">
+                            <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4 shadow-sm">
                                 {/* Search */}
                                 <div className="relative min-w-[240px] flex-1 sm:max-w-md">
                                     <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -382,7 +392,7 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
                                         value={searchPub}
                                         onChange={(e) => setSearchPub(e.target.value)}
                                         placeholder="Cari judul artikel, nama penulis, atau jurnal..."
-                                        className="h-10 w-full rounded-full border border-neutral-200 bg-neutral-50 pr-4 pl-9 text-xs outline-none focus:border-primary focus:bg-white focus:ring-1 focus:ring-primary"
+                                        className="h-10 w-full rounded-full border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/60 pr-4 pl-9 text-xs outline-none focus:border-primary focus:bg-white dark:bg-neutral-900 focus:ring-1 focus:ring-primary"
                                     />
                                 </div>
 
@@ -398,7 +408,7 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
                                             className={`rounded-full px-3 py-1 font-semibold transition-colors ${
                                                 selectedYear === yr
                                                     ? 'bg-primary text-white shadow-sm'
-                                                    : 'bg-neutral-100 text-foreground/80 hover:bg-neutral-200'
+                                                    : 'bg-neutral-100 dark:bg-neutral-800 text-foreground/80 hover:bg-neutral-200 dark:hover:bg-neutral-700'
                                             }`}
                                         >
                                             {yr}
@@ -410,15 +420,15 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
 
                         {/* List Publikasi */}
                         {filteredPublications.length === 0 ? (
-                            <div className="rounded-2xl border border-dashed border-neutral-200 bg-white py-12 text-center text-sm text-muted-foreground">
+                            <div className="rounded-2xl border border-dashed border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 py-12 text-center text-sm text-muted-foreground">
                                 Tidak ada publikasi yang cocok dengan pencarian atau filter tahun yang dipilih.
                             </div>
                         ) : (
                             <div className="space-y-4">
                                 {filteredPublications.map((pub, idx) => (
                                     <Reveal key={pub.id} delay={0.05 * idx}>
-                                        <div className="rounded-2xl border border-neutral-200/80 bg-white p-5 shadow-sm transition-all hover:shadow-md md:p-6">
-                                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 pb-3">
+                                        <div className="rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 shadow-sm transition-all hover:shadow-md md:p-6">
+                                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 dark:border-neutral-800 pb-3">
                                                 <div className="flex flex-wrap items-center gap-2">
                                                     <span className="inline-flex items-center rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-bold text-primary">
                                                         {pub.indexing}
@@ -444,7 +454,7 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
 
                                             {/* Abstrak Collapsible */}
                                             {expandedAbstract === pub.id && (
-                                                <div className="mt-3 rounded-xl bg-neutral-50 p-4 text-xs leading-relaxed text-muted-foreground border border-neutral-200/60">
+                                                <div className="mt-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/60 p-4 text-xs leading-relaxed text-muted-foreground border border-neutral-200/60 dark:border-neutral-800">
                                                     <p className="font-bold text-foreground mb-1">
                                                         Abstrak:
                                                     </p>
@@ -453,7 +463,7 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
                                             )}
 
                                             {/* Action bar */}
-                                            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-neutral-100 text-xs">
+                                            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-neutral-100 dark:border-neutral-800 text-xs">
                                                 <button
                                                     onClick={() => toggleAbstract(pub.id)}
                                                     className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
@@ -510,8 +520,8 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
                         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                             {prodi.labs.map((lab, i) => (
                                 <Reveal key={lab.code} delay={0.05 * i}>
-                                    <div className="flex h-full flex-col rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-sm transition-all hover:shadow-lg hover:shadow-primary/5">
-                                        <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
+                                    <div className="flex h-full flex-col rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 shadow-sm transition-all hover:shadow-lg hover:shadow-primary/5">
+                                        <div className="flex items-center justify-between border-b border-neutral-100 dark:border-neutral-800 pb-3">
                                             <span className="font-mono text-xs font-bold text-primary">
                                                 {lab.code}
                                             </span>
@@ -529,7 +539,7 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
                                         <p className="mt-3 flex-1 text-xs leading-relaxed text-muted-foreground">
                                             {lab.description}
                                         </p>
-                                        <div className="mt-4 border-t border-neutral-100 pt-3">
+                                        <div className="mt-4 border-t border-neutral-100 dark:border-neutral-800 pt-3">
                                             <p className="mb-1.5 text-[11px] font-bold text-foreground uppercase tracking-wider">
                                                 Bidang Kajian:
                                             </p>
@@ -537,7 +547,7 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
                                                 {lab.focusAreas.map((f) => (
                                                     <span
                                                         key={f}
-                                                        className="rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-semibold text-neutral-600"
+                                                        className="rounded-full bg-neutral-100 dark:bg-neutral-800 px-2 py-0.5 text-[10px] font-semibold text-neutral-600 dark:text-neutral-400"
                                                     >
                                                         {f}
                                                     </span>

@@ -134,7 +134,7 @@ export default function Berita() {
                                 value={search}
                                 onChange={(e) => handleSearch(e.target.value)}
                                 placeholder="Cari berita berdasarkan judul, topik, atau kata kunci..."
-                                className="h-12 w-full rounded-full border border-white/20 bg-white/10 pr-12 pl-11 text-sm text-white placeholder:text-white/50 backdrop-blur-sm outline-none transition-all focus:border-brand-yellow focus:bg-white/15 focus:ring-2 focus:ring-brand-yellow/30"
+                                className="h-12 w-full rounded-full border border-white/20 bg-white/10 pr-12 pl-11 text-sm text-white placeholder:text-white/50 backdrop-blur-sm outline-none transition-all focus:border-brand-yellow focus:bg-white dark:focus:bg-neutral-900/15 focus:ring-2 focus:ring-brand-yellow/30"
                             />
                             {search && (
                                 <button
@@ -151,7 +151,7 @@ export default function Berita() {
             </section>
 
             {/* Filter Kategori (Sticky) */}
-            <div className="sticky top-0 z-20 border-b bg-white/95 shadow-sm backdrop-blur-md">
+            <div className="sticky top-0 z-20 border-b bg-white/95 dark:bg-neutral-950/90 shadow-sm backdrop-blur-md">
                 <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 md:px-6">
                     <div className="flex flex-1 items-center gap-2 overflow-x-auto no-scrollbar">
                         {allCategories.map((cat) => (
@@ -161,7 +161,7 @@ export default function Berita() {
                                 className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-all sm:text-sm ${
                                     activeCategory === cat
                                         ? 'bg-primary text-primary-foreground shadow-sm'
-                                        : 'bg-neutral-100 text-foreground/80 hover:bg-primary-soft hover:text-primary'
+                                        : 'bg-neutral-100 dark:bg-neutral-800 text-foreground/80 hover:bg-primary-soft hover:text-primary'
                                 }`}
                             >
                                 <Tag className="size-3.5" />
@@ -173,7 +173,7 @@ export default function Berita() {
                     {(activeCategory !== 'Semua' || isSearching) && (
                         <button
                             onClick={handleResetAll}
-                            className="hidden shrink-0 items-center gap-1 rounded-full border border-neutral-200 px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary hover:text-primary sm:inline-flex"
+                            className="hidden shrink-0 items-center gap-1 rounded-full border border-neutral-200 dark:border-neutral-800 px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary hover:text-primary sm:inline-flex"
                         >
                             <X className="size-3.5" />
                             Reset Filter
@@ -183,7 +183,7 @@ export default function Berita() {
             </div>
 
             {/* Konten Utama */}
-            <main className="min-h-[50vh] bg-neutral-50/50 pb-20">
+            <main className="min-h-[50vh] bg-neutral-50/50 dark:bg-neutral-950 pb-20">
                 {/* Status Filter / Pencarian Aktif */}
                 {(activeCategory !== 'Semua' || isSearching) && (
                     <div className="mx-auto max-w-7xl px-4 pt-8 md:px-6">
@@ -222,7 +222,7 @@ export default function Berita() {
                             </div>
                             <button
                                 onClick={handleResetAll}
-                                className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-primary shadow-sm transition-all hover:bg-primary-soft hover:shadow border border-primary/20"
+                                className="inline-flex items-center gap-1.5 rounded-full bg-white dark:bg-neutral-900 px-4 py-1.5 text-xs font-semibold text-primary shadow-sm transition-all hover:bg-primary-soft hover:shadow border border-primary/20"
                             >
                                 <Layers className="size-3.5" />
                                 Lihat Semua Berita
@@ -235,7 +235,7 @@ export default function Berita() {
                 {filtered.length === 0 ? (
                     <div className="mx-auto max-w-md px-4 py-24 text-center">
                         <Reveal>
-                            <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-neutral-100 text-muted-foreground/60">
+                            <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-neutral-100 dark:bg-neutral-800 text-muted-foreground/60">
                                 <Search className="size-8" />
                             </div>
                             <h2 className="text-xl font-bold text-foreground">
@@ -264,9 +264,9 @@ export default function Berita() {
                                     {/* 1. BERITA UTAMA (Sebelah Kiri - Ukuran Besar) */}
                                     <div className="lg:col-span-7 xl:col-span-8">
                                         <Reveal>
-                                            <div className="group flex h-full flex-col overflow-hidden rounded-3xl border border-neutral-200/80 bg-white shadow-sm transition-all duration-300 hover:shadow-xl hover:shadow-primary/10">
+                                            <div className="group flex h-full flex-col overflow-hidden rounded-3xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-sm transition-all duration-300 hover:shadow-xl hover:shadow-primary/10">
                                                 {/* Gambar Berita Utama Berukuran Besar */}
-                                                <div className="relative aspect-[16/10] w-full overflow-hidden bg-neutral-100 sm:aspect-[16/9]">
+                                                <div className="relative aspect-[16/10] w-full overflow-hidden bg-neutral-100 dark:bg-neutral-800 sm:aspect-[16/9]">
                                                     <img
                                                         src={mainPost.thumbnail}
                                                         alt={mainPost.title}
@@ -331,7 +331,7 @@ export default function Berita() {
                                                     </p>
 
                                                     {/* Tombol Baca Selengkapnya */}
-                                                    <div className="mt-6 flex items-center justify-between border-t border-neutral-100 pt-5">
+                                                    <div className="mt-6 flex items-center justify-between border-t border-neutral-100 dark:border-neutral-800 pt-5">
                                                         <Link
                                                             href={`/berita/${mainPost.slug}`}
                                                             className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:gap-3 hover:bg-primary-strong hover:shadow-md"
@@ -351,9 +351,9 @@ export default function Berita() {
                                     {/* 2. BERITA TERBARU (Sebelah Kanan - Ukuran Lebih Kecil & Vertikal) */}
                                     <div className="flex flex-col lg:col-span-5 xl:col-span-4">
                                         <Reveal delay={0.1}>
-                                            <div className="flex h-full flex-col rounded-3xl border border-neutral-200/80 bg-white p-6 shadow-sm">
+                                            <div className="flex h-full flex-col rounded-3xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 shadow-sm">
                                                 {/* Header Berita Terbaru */}
-                                                <div className="mb-4 flex items-center justify-between border-b border-neutral-100 pb-4">
+                                                <div className="mb-4 flex items-center justify-between border-b border-neutral-100 dark:border-neutral-800 pb-4">
                                                     <div className="flex items-center gap-2">
                                                         <span className="size-2 rounded-full bg-primary animate-pulse" />
                                                         <h3 className="text-lg font-bold tracking-tight text-foreground md:text-xl">
@@ -373,7 +373,7 @@ export default function Berita() {
                                                         lain dalam kategori ini.
                                                     </p>
                                                 ) : (
-                                                    <div className="divide-y divide-neutral-100">
+                                                    <div className="divide-y divide-neutral-100 dark:divide-neutral-800">
                                                         {latestSidePosts.map(
                                                             (post) => (
                                                                 <Link
@@ -384,7 +384,7 @@ export default function Berita() {
                                                                     className="group flex items-start gap-3 py-3.5 first:pt-1 last:pb-1 transition-colors"
                                                                 >
                                                                     {/* Thumbnail Kecil */}
-                                                                    <div className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-neutral-100 sm:size-22">
+                                                                    <div className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-800 sm:size-22">
                                                                         <img
                                                                             src={
                                                                                 post.thumbnail
@@ -434,7 +434,7 @@ export default function Berita() {
                             className="mx-auto max-w-7xl px-4 pt-10 pb-16 md:px-6 md:pt-14 md:pb-24"
                         >
                             {/* Heading Section Berita Lainnya */}
-                            <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-neutral-200/60 pb-4">
+                            <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-neutral-200/60 dark:border-neutral-800 pb-4">
                                 <div>
                                     <p className="text-xs font-bold tracking-[0.18em] text-primary uppercase">
                                         {isSearching
@@ -466,7 +466,7 @@ export default function Berita() {
 
                             {/* Grid 3 Kolom untuk Desktop (1 Kolom Mobile, 2 Kolom Tablet) */}
                             {paginatedPosts.length === 0 ? (
-                                <div className="rounded-2xl border border-dashed border-neutral-200 bg-white py-14 text-center">
+                                <div className="rounded-2xl border border-dashed border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 py-14 text-center">
                                     <p className="text-sm text-muted-foreground">
                                         Semua berita dalam kategori ini sudah
                                         ditampilkan pada bagian Berita Utama &
@@ -486,10 +486,10 @@ export default function Berita() {
                                         <Reveal key={post.id} delay={0.05 * i}>
                                             <Link
                                                 href={`/berita/${post.slug}`}
-                                                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10"
+                                                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10"
                                             >
                                                 {/* Gambar / Thumbnail dengan Kategori */}
-                                                <div className="relative aspect-video w-full overflow-hidden bg-neutral-100">
+                                                <div className="relative aspect-video w-full overflow-hidden bg-neutral-100 dark:bg-neutral-800">
                                                     <img
                                                         src={post.thumbnail}
                                                         alt={post.title}
@@ -527,7 +527,7 @@ export default function Berita() {
                                                     </p>
 
                                                     {/* Tautan Baca Selengkapnya */}
-                                                    <div className="mt-4 pt-3 border-t border-neutral-100">
+                                                    <div className="mt-4 pt-3 border-t border-neutral-100 dark:border-neutral-800">
                                                         <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary group-hover:underline">
                                                             Baca Selengkapnya
                                                             <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -542,7 +542,7 @@ export default function Berita() {
 
                             {/* 4. BERITA ARSIP & PAGINATION */}
                             {totalPages > 1 && (
-                                <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-neutral-200/60 pt-8 sm:flex-row">
+                                <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-neutral-200/60 dark:border-neutral-800 pt-8 sm:flex-row">
                                     <p className="text-xs text-muted-foreground">
                                         Menampilkan halaman{' '}
                                         <span className="font-semibold text-foreground">
@@ -564,7 +564,7 @@ export default function Berita() {
                                                 )
                                             }
                                             disabled={page === 1}
-                                            className="inline-flex items-center gap-1 rounded-full border border-neutral-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary-soft hover:text-primary disabled:pointer-events-none disabled:opacity-40"
+                                            className="inline-flex items-center gap-1 rounded-full border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary-soft hover:text-primary disabled:pointer-events-none disabled:opacity-40"
                                         >
                                             <ChevronLeft className="size-4" />
                                             <span>Sebelumnya</span>
@@ -584,7 +584,7 @@ export default function Berita() {
                                                     className={`size-8 rounded-full text-xs font-bold transition-all ${
                                                         p === page
                                                             ? 'bg-primary text-primary-foreground shadow-sm'
-                                                            : 'border border-neutral-200 bg-white text-foreground hover:border-primary hover:bg-primary-soft hover:text-primary'
+                                                            : 'border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-foreground hover:border-primary hover:bg-primary-soft hover:text-primary'
                                                     }`}
                                                 >
                                                     {p}
@@ -603,7 +603,7 @@ export default function Berita() {
                                                 )
                                             }
                                             disabled={page === totalPages}
-                                            className="inline-flex items-center gap-1 rounded-full border border-neutral-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary-soft hover:text-primary disabled:pointer-events-none disabled:opacity-40"
+                                            className="inline-flex items-center gap-1 rounded-full border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary-soft hover:text-primary disabled:pointer-events-none disabled:opacity-40"
                                         >
                                             <span>Berikutnya</span>
                                             <ChevronRight className="size-4" />

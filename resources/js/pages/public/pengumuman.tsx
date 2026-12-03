@@ -86,7 +86,7 @@ export default function Pengumuman() {
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 placeholder="Cari surat edaran, beasiswa, atau pengumuman..."
-                                className="h-12 w-full rounded-full border border-white/20 bg-white/10 pr-12 pl-11 text-sm text-white placeholder:text-white/50 backdrop-blur-sm outline-none transition-all focus:border-brand-yellow focus:bg-white/15 focus:ring-2 focus:ring-brand-yellow/30"
+                                className="h-12 w-full rounded-full border border-white/20 bg-white/10 pr-12 pl-11 text-sm text-white placeholder:text-white/50 backdrop-blur-sm outline-none transition-all focus:border-brand-yellow focus:bg-white dark:focus:bg-neutral-900/15 focus:ring-2 focus:ring-brand-yellow/30"
                             />
                             {search && (
                                 <button
@@ -102,7 +102,7 @@ export default function Pengumuman() {
             </section>
 
             {/* Filter Kategori Sticky */}
-            <div className="sticky top-0 z-20 border-b bg-white/95 shadow-sm backdrop-blur-md">
+            <div className="sticky top-0 z-20 border-b bg-white/95 dark:bg-neutral-950/90 shadow-sm backdrop-blur-md">
                 <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 md:px-6">
                     <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
                         <span className="mr-1 text-xs font-bold text-muted-foreground uppercase tracking-wider hidden sm:inline-block">
@@ -115,7 +115,7 @@ export default function Pengumuman() {
                                 className={`rounded-full px-4 py-1.5 text-xs font-bold transition-all ${
                                     selectedCategory === cat
                                         ? 'bg-primary text-white shadow-sm'
-                                        : 'bg-neutral-100 text-foreground/70 hover:bg-neutral-200'
+                                        : 'bg-neutral-100 dark:bg-neutral-800 text-foreground/70 hover:bg-neutral-200 dark:hover:bg-neutral-700'
                                 }`}
                             >
                                 {cat}
@@ -138,10 +138,10 @@ export default function Pengumuman() {
             </div>
 
             {/* Konten Pengumuman */}
-            <main className="min-h-[50vh] bg-neutral-50/50 py-12 md:py-20">
+            <main className="min-h-[50vh] bg-neutral-50/50 dark:bg-neutral-950 py-12 md:py-20">
                 <div className="mx-auto max-w-4xl px-4 md:px-6">
                     {filtered.length === 0 ? (
-                        <div className="rounded-3xl border border-dashed border-neutral-200 bg-white p-12 text-center">
+                        <div className="rounded-3xl border border-dashed border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-12 text-center">
                             <Bell className="mx-auto size-12 text-muted-foreground/40 mb-3" />
                             <h3 className="text-lg font-bold text-foreground">
                                 Pengumuman tidak ditemukan
@@ -155,14 +155,14 @@ export default function Pengumuman() {
                             {filtered.map((item, idx) => (
                                 <Reveal key={item.id} delay={0.05 * idx}>
                                     <div
-                                        className={`overflow-hidden rounded-3xl border bg-white p-6 shadow-sm transition-all md:p-8 ${
+                                        className={`overflow-hidden rounded-3xl border bg-white dark:bg-neutral-900 p-6 shadow-sm transition-all md:p-8 ${
                                             item.isPinned
                                                 ? 'border-brand-yellow/60 shadow-md shadow-brand-yellow/5'
-                                                : 'border-neutral-200/80 hover:shadow-lg'
+                                                : 'border-neutral-200/80 dark:border-neutral-800 hover:shadow-lg'
                                         }`}
                                     >
                                         {/* Header Info */}
-                                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 pb-3">
+                                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 dark:border-neutral-800 pb-3">
                                             <div className="flex flex-wrap items-center gap-2">
                                                 {item.isPinned && (
                                                     <span className="inline-flex items-center gap-1 rounded-full bg-brand-yellow px-2.5 py-0.5 text-xs font-black text-brand-yellow-foreground">
@@ -198,21 +198,21 @@ export default function Pengumuman() {
 
                                         {/* Isi Lengkap Expandable */}
                                         {expandedId === item.id && (
-                                            <div className="mt-4 rounded-2xl bg-neutral-50 p-5 text-xs sm:text-sm leading-relaxed text-foreground border border-neutral-200/60">
+                                            <div className="mt-4 rounded-2xl bg-neutral-50 dark:bg-neutral-800/60 p-5 text-xs sm:text-sm leading-relaxed text-foreground border border-neutral-200/60 dark:border-neutral-800">
                                                 <div
                                                     className="prose prose-sm max-w-none"
                                                     dangerouslySetInnerHTML={{
                                                         __html: item.content,
                                                     }}
                                                 />
-                                                <p className="mt-4 pt-3 border-t border-neutral-200/80 text-xs text-muted-foreground font-semibold">
+                                                <p className="mt-4 pt-3 border-t border-neutral-200/80 dark:border-neutral-800 text-xs text-muted-foreground font-semibold">
                                                     Diterbitkan oleh: {item.issuer}
                                                 </p>
                                             </div>
                                         )}
 
                                         {/* Footer Action Bar */}
-                                        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-neutral-100">
+                                        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-neutral-100 dark:border-neutral-800">
                                             <button
                                                 onClick={() => toggleExpand(item.id)}
                                                 className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
