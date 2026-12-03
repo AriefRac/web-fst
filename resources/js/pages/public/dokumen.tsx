@@ -74,7 +74,7 @@ export default function Dokumen() {
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 placeholder="Cari nama formulir, pedoman skripsi, atau SK..."
-                                className="h-12 w-full rounded-full border border-white/20 bg-white/10 pr-12 pl-11 text-sm text-white placeholder:text-white/50 backdrop-blur-sm outline-none transition-all focus:border-brand-yellow focus:bg-white/15 focus:ring-2 focus:ring-brand-yellow/30"
+                                className="h-12 w-full rounded-full border border-white/20 bg-white/10 pr-12 pl-11 text-sm text-white placeholder:text-white/50 backdrop-blur-sm outline-none transition-all focus:border-brand-yellow focus:bg-white dark:focus:bg-neutral-900/15 focus:ring-2 focus:ring-brand-yellow/30"
                             />
                             {search && (
                                 <button
@@ -90,7 +90,7 @@ export default function Dokumen() {
             </section>
 
             {/* Filter Kategori Sticky */}
-            <div className="sticky top-0 z-20 border-b bg-white/95 shadow-sm backdrop-blur-md">
+            <div className="sticky top-0 z-20 border-b bg-white/95 dark:bg-neutral-950/90 shadow-sm backdrop-blur-md">
                 <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 md:px-6">
                     <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
                         <span className="mr-1 text-xs font-bold text-muted-foreground uppercase tracking-wider hidden sm:inline-block">
@@ -103,7 +103,7 @@ export default function Dokumen() {
                                 className={`rounded-full px-4 py-1.5 text-xs font-bold transition-all ${
                                     selectedCategory === cat
                                         ? 'bg-primary text-white shadow-sm'
-                                        : 'bg-neutral-100 text-foreground/70 hover:bg-neutral-200'
+                                        : 'bg-neutral-100 dark:bg-neutral-800 text-foreground/70 hover:bg-neutral-200 dark:hover:bg-neutral-700'
                                 }`}
                             >
                                 {cat}
@@ -126,7 +126,7 @@ export default function Dokumen() {
             </div>
 
             {/* List Dokumen */}
-            <main className="min-h-[50vh] bg-neutral-50/50 py-12 md:py-20">
+            <main className="min-h-[50vh] bg-neutral-50/50 dark:bg-neutral-950 py-12 md:py-20">
                 <div className="mx-auto max-w-5xl px-4 md:px-6">
                     <div className="mb-6 flex items-center justify-between">
                         <p className="text-xs font-semibold text-muted-foreground">
@@ -139,7 +139,7 @@ export default function Dokumen() {
                     </div>
 
                     {filtered.length === 0 ? (
-                        <div className="rounded-3xl border border-dashed border-neutral-200 bg-white p-12 text-center">
+                        <div className="rounded-3xl border border-dashed border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-12 text-center">
                             <FileText className="mx-auto size-12 text-muted-foreground/40 mb-3" />
                             <h3 className="text-lg font-bold text-foreground">
                                 Dokumen tidak ditemukan
@@ -155,9 +155,9 @@ export default function Dokumen() {
                                 const isWord = doc.fileType === 'DOCX';
                                 return (
                                     <Reveal key={doc.id} delay={0.04 * idx}>
-                                        <div className="flex h-full flex-col justify-between rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/5">
+                                        <div className="flex h-full flex-col justify-between rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/5">
                                             <div>
-                                                <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
+                                                <div className="flex items-center justify-between border-b border-neutral-100 dark:border-neutral-800 pb-3">
                                                     <span
                                                         className={`rounded-lg px-2.5 py-0.5 text-[11px] font-black tracking-wider ${
                                                             isPdf
@@ -187,7 +187,7 @@ export default function Dokumen() {
                                                 </p>
                                             </div>
 
-                                            <div className="mt-6 border-t border-neutral-100 pt-3">
+                                            <div className="mt-6 border-t border-neutral-100 dark:border-neutral-800 pt-3">
                                                 <div className="mb-3 flex items-center justify-between text-[11px] text-muted-foreground">
                                                     <span>Diperbarui: {doc.updatedAt}</span>
                                                     <span>{doc.downloadCount}x diunduh</span>

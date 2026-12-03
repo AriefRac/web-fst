@@ -42,7 +42,7 @@ export default function BeritaDetail({ slug }: Props) {
             <Head title={post.title} />
 
             {/* Breadcrumb */}
-            <div className="border-b bg-neutral-50">
+            <div className="border-b bg-neutral-50 dark:bg-neutral-800/60">
                 <div className="mx-auto max-w-4xl px-4 py-3 md:px-6">
                     <nav className="flex items-center gap-2 text-sm text-muted-foreground">
                         <Link href="/" className="hover:text-primary">Beranda</Link>
@@ -139,7 +139,7 @@ export default function BeritaDetail({ slug }: Props) {
                             <div className="mt-8 flex flex-wrap items-center gap-3 border-t pt-6">
                                 <Link
                                     href="/berita"
-                                    className="inline-flex items-center gap-2 rounded-full border px-5 py-2 text-sm font-semibold hover:bg-neutral-50"
+                                    className="inline-flex items-center gap-2 rounded-full border px-5 py-2 text-sm font-semibold hover:bg-neutral-50 dark:bg-neutral-800/60"
                                 >
                                     <ArrowLeft className="size-4" />
                                     Kembali ke Berita
@@ -218,7 +218,7 @@ export default function BeritaDetail({ slug }: Props) {
                                             className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                                                 post.category === cat
                                                     ? 'bg-primary text-white'
-                                                    : 'bg-neutral-100 hover:bg-primary-soft hover:text-primary'
+                                                    : 'bg-neutral-100 dark:bg-neutral-800 hover:bg-primary-soft hover:text-primary'
                                             }`}
                                         >
                                             {cat}

@@ -121,7 +121,7 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
             </section>
 
             {/* Navigasi Tab Sticky */}
-            <div className="sticky top-0 z-20 border-b bg-white/95 shadow-sm backdrop-blur-md">
+            <div className="sticky top-0 z-20 border-b bg-white/95 dark:bg-neutral-950/90 shadow-sm backdrop-blur-md">
                 <div className="mx-auto flex max-w-7xl items-center justify-center overflow-x-auto no-scrollbar px-4 py-3 md:px-6">
                     <div className="flex items-center gap-2">
                         <button
@@ -129,7 +129,7 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                             className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-all sm:text-sm ${
                                 activeTab === 'layanan'
                                     ? 'bg-primary text-white shadow-sm scale-105'
-                                    : 'bg-neutral-100 text-foreground/80 hover:bg-primary-soft hover:text-primary'
+                                    : 'bg-neutral-100 dark:bg-neutral-800 text-foreground/80 hover:bg-primary-soft hover:text-primary'
                             }`}
                         >
                             <FileText className="size-4" />
@@ -141,7 +141,7 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                             className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-all sm:text-sm ${
                                 activeTab === 'integritas'
                                     ? 'bg-primary text-white shadow-sm scale-105'
-                                    : 'bg-neutral-100 text-foreground/80 hover:bg-primary-soft hover:text-primary'
+                                    : 'bg-neutral-100 dark:bg-neutral-800 text-foreground/80 hover:bg-primary-soft hover:text-primary'
                             }`}
                         >
                             <ShieldCheck className="size-4" />
@@ -153,7 +153,7 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                             className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-all sm:text-sm ${
                                 activeTab === 'mutu'
                                     ? 'bg-primary text-white shadow-sm scale-105'
-                                    : 'bg-neutral-100 text-foreground/80 hover:bg-primary-soft hover:text-primary'
+                                    : 'bg-neutral-100 dark:bg-neutral-800 text-foreground/80 hover:bg-primary-soft hover:text-primary'
                             }`}
                         >
                             <Award className="size-4" />
@@ -165,7 +165,7 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                             className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-all sm:text-sm ${
                                 activeTab === 'pengaduan'
                                     ? 'bg-primary text-white shadow-sm scale-105'
-                                    : 'bg-neutral-100 text-foreground/80 hover:bg-primary-soft hover:text-primary'
+                                    : 'bg-neutral-100 dark:bg-neutral-800 text-foreground/80 hover:bg-primary-soft hover:text-primary'
                             }`}
                         >
                             <MessageSquare className="size-4" />
@@ -176,7 +176,7 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
             </div>
 
             {/* Isi Konten Berdasarkan Tab */}
-            <main className="min-h-[60vh] bg-neutral-50/50 py-12 md:py-20">
+            <main className="min-h-[60vh] bg-neutral-50/50 dark:bg-neutral-950 py-12 md:py-20">
                 <div className="mx-auto max-w-7xl px-4 md:px-6">
                     {/* ============================================================== */}
                     {/* TAB 1: LAYANAN ADMINISTRASI ONLINE */}
@@ -203,7 +203,7 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                                                 href={portal.url}
                                                 target="_blank"
                                                 rel="noreferrer"
-                                                className="group flex h-full flex-col justify-between rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10"
+                                                className="group flex h-full flex-col justify-between rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 shadow-sm transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10"
                                             >
                                                 <div>
                                                     <div className="flex items-center justify-between">
@@ -249,7 +249,7 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                                             {alurLayanan.map((alur) => (
                                                 <div
                                                     key={alur.step}
-                                                    className="relative flex flex-col rounded-2xl bg-white p-5 shadow-sm border border-neutral-100"
+                                                    className="relative flex flex-col rounded-2xl bg-white dark:bg-neutral-900 p-5 shadow-sm border border-neutral-100 dark:border-neutral-800"
                                                 >
                                                     <div className="mb-3 flex size-8 items-center justify-center rounded-full bg-primary font-black text-white text-xs">
                                                         {alur.step}
@@ -293,7 +293,7 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                                                         className={`rounded-full px-3.5 py-1.5 font-bold uppercase tracking-wider transition-all ${
                                                             filterCategory === cat
                                                                 ? 'bg-primary text-white shadow-sm'
-                                                                : 'bg-white border text-foreground/70 hover:bg-neutral-100'
+                                                                : 'bg-white dark:bg-neutral-900 border text-foreground/70 hover:bg-neutral-100 dark:bg-neutral-800'
                                                         }`}
                                                     >
                                                         {cat === 'semua'
@@ -309,7 +309,7 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                                     {filteredLayanan.map((layanan, i) => (
                                         <Reveal key={layanan.id} delay={0.05 * i}>
-                                            <div className="flex h-full flex-col justify-between rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-sm transition-all hover:shadow-lg">
+                                            <div className="flex h-full flex-col justify-between rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 shadow-sm transition-all hover:shadow-lg">
                                                 <div>
                                                     <div className="flex items-center justify-between gap-2">
                                                         <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-[11px] font-bold text-primary uppercase tracking-wide">
@@ -329,7 +329,7 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                                                     </p>
 
                                                     {/* Syarat Berkas */}
-                                                    <div className="mt-4 border-t border-neutral-100 pt-3">
+                                                    <div className="mt-4 border-t border-neutral-100 dark:border-neutral-800 pt-3">
                                                         <p className="mb-2 text-[11px] font-bold text-foreground uppercase tracking-wider">
                                                             Persyaratan Berkas:
                                                         </p>
@@ -349,7 +349,7 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                                                     </div>
                                                 </div>
 
-                                                <div className="mt-6 pt-4 border-t border-neutral-100">
+                                                <div className="mt-6 pt-4 border-t border-neutral-100 dark:border-neutral-800">
                                                     <a
                                                         href={layanan.targetUrl}
                                                         target="_blank"
@@ -388,7 +388,7 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                                     <p className="mx-auto mt-4 max-w-3xl text-sm leading-relaxed text-foreground/80 md:text-base italic">
                                         &ldquo;Dengan ini, kami pimpinan dan seluruh civitas akademika Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin Banten menyatakan sanggup menyelenggarakan pelayanan publik sesuai standar pelayanan yang telah ditetapkan, dan apabila tidak menepati janji ini, kami siap menerima sanksi sesuai ketentuan peraturan perundang-undangan.&rdquo;
                                     </p>
-                                    <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2 text-xs font-bold text-primary shadow-sm border border-neutral-200">
+                                    <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-white dark:bg-neutral-900 px-5 py-2 text-xs font-bold text-primary shadow-sm border border-neutral-200 dark:border-neutral-800">
                                         <CheckCircle2 className="size-4 text-emerald-600" />
                                         <span>Dekan & Jajaran Pimpinan FST UIN Banten</span>
                                     </div>
@@ -414,8 +414,8 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                                     {pilarZonaIntegritas.map((pilar, idx) => (
                                         <Reveal key={pilar.number} delay={0.05 * idx}>
-                                            <div className="flex h-full flex-col rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-sm transition-all hover:shadow-lg">
-                                                <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
+                                            <div className="flex h-full flex-col rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 shadow-sm transition-all hover:shadow-lg">
+                                                <div className="flex items-center justify-between border-b border-neutral-100 dark:border-neutral-800 pb-3">
                                                     <span className="text-xl font-black text-primary font-mono">
                                                         {pilar.number}
                                                     </span>
@@ -442,7 +442,7 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                         <div className="space-y-16">
                             {/* Pengantar SPMI */}
                             <Reveal>
-                                <div className="grid gap-8 rounded-3xl border border-neutral-200/80 bg-white p-6 shadow-sm md:grid-cols-12 md:p-10">
+                                <div className="grid gap-8 rounded-3xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 shadow-sm md:grid-cols-12 md:p-10">
                                     <div className="md:col-span-8">
                                         <span className="text-xs font-bold tracking-widest text-primary uppercase">
                                             Gugus Penjaminan Mutu (GPM)
@@ -454,11 +454,11 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                                             Gugus Penjaminan Mutu FST memastikan siklus penetapan, pelaksanaan, evaluasi, pengendalian, dan peningkatan (PPEPP) standar pendidikan tinggi berjalan secara konsisten di seluruh program studi.
                                         </p>
                                         <div className="mt-6 flex flex-wrap gap-4 text-xs font-semibold">
-                                            <div className="flex items-center gap-2 rounded-xl bg-neutral-100 px-3.5 py-2">
+                                            <div className="flex items-center gap-2 rounded-xl bg-neutral-100 dark:bg-neutral-800 px-3.5 py-2">
                                                 <Award className="size-4 text-primary" />
                                                 <span>Siklus PPEPP Aktif</span>
                                             </div>
-                                            <div className="flex items-center gap-2 rounded-xl bg-neutral-100 px-3.5 py-2">
+                                            <div className="flex items-center gap-2 rounded-xl bg-neutral-100 dark:bg-neutral-800 px-3.5 py-2">
                                                 <CheckCircle2 className="size-4 text-emerald-600" />
                                                 <span>Audit Mutu Internal (AMI) Tahunan</span>
                                             </div>
@@ -496,9 +496,9 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                                 <div className="grid gap-6 sm:grid-cols-2">
                                     {standarMutu.map((doc, idx) => (
                                         <Reveal key={doc.code} delay={0.05 * idx}>
-                                            <div className="flex h-full flex-col justify-between rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-sm transition-all hover:shadow-md">
+                                            <div className="flex h-full flex-col justify-between rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 shadow-sm transition-all hover:shadow-md">
                                                 <div>
-                                                    <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
+                                                    <div className="flex items-center justify-between border-b border-neutral-100 dark:border-neutral-800 pb-3">
                                                         <span className="font-mono text-xs font-bold text-primary">
                                                             {doc.code}
                                                         </span>
@@ -513,7 +513,7 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                                                         {doc.desc}
                                                     </p>
                                                 </div>
-                                                <div className="mt-5 pt-3 border-t border-neutral-100">
+                                                <div className="mt-5 pt-3 border-t border-neutral-100 dark:border-neutral-800">
                                                     <button
                                                         onClick={() => alert(`Mengunduh dokumen: ${doc.title}`)}
                                                         className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
@@ -539,7 +539,7 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                             <div className="grid gap-6 md:grid-cols-3">
                                 {/* PPID */}
                                 <Reveal delay={0.05}>
-                                    <div className="flex h-full flex-col justify-between rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-sm">
+                                    <div className="flex h-full flex-col justify-between rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 shadow-sm">
                                         <div>
                                             <div className="mb-3 inline-flex size-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600 font-bold">
                                                 <BookOpen className="size-5" />
@@ -551,7 +551,7 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                                                 Pejabat Pengelola Informasi dan Dokumentasi (PPID) menjamin hak publik untuk memperoleh informasi yang transparan dan akuntabel sesuai UU KIP No. 14 Tahun 2008.
                                             </p>
                                         </div>
-                                        <div className="mt-6 border-t border-neutral-100 pt-3">
+                                        <div className="mt-6 border-t border-neutral-100 dark:border-neutral-800 pt-3">
                                             <span className="text-[11px] font-semibold text-muted-foreground block">
                                                 Email: ppid.fst@uinbanten.ac.id
                                             </span>
@@ -561,7 +561,7 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
 
                                 {/* WBS */}
                                 <Reveal delay={0.1}>
-                                    <div className="flex h-full flex-col justify-between rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-sm">
+                                    <div className="flex h-full flex-col justify-between rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 shadow-sm">
                                         <div>
                                             <div className="mb-3 inline-flex size-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600 font-bold">
                                                 <ShieldAlert className="size-5" />
@@ -573,7 +573,7 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                                                 Kanal pelaporan dugaan penyimpangan, maladministrasi, atau pungutan liar dengan perlindungan kerahasiaan identitas pelapor (*whistleblower protection*).
                                             </p>
                                         </div>
-                                        <div className="mt-6 border-t border-neutral-100 pt-3">
+                                        <div className="mt-6 border-t border-neutral-100 dark:border-neutral-800 pt-3">
                                             <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700">
                                                 <Lock className="size-3" />
                                                 100% Identitas Terlindungi & Rahasia
@@ -614,7 +614,7 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                             {/* Formulir Pengaduan, Kritik & Saran */}
                             <section>
                                 <Reveal>
-                                    <div className="overflow-hidden rounded-3xl border border-neutral-200/80 bg-white p-6 shadow-sm md:p-10">
+                                    <div className="overflow-hidden rounded-3xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 shadow-sm md:p-10">
                                         <div className="mb-6">
                                             <span className="text-xs font-bold tracking-widest text-primary uppercase">
                                                 Kanal Aspirasi & Pengaduan
@@ -656,7 +656,7 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                                                             }
                                                             placeholder="Nama Anda..."
                                                             required={!complaintForm.anonim}
-                                                            className="h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 text-xs outline-none focus:border-primary focus:bg-white"
+                                                            className="h-10 w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/60 px-3.5 text-xs outline-none focus:border-primary focus:bg-white dark:bg-neutral-900"
                                                         />
                                                     </div>
 
@@ -675,7 +675,7 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                                                             }
                                                             placeholder="email@uinbanten.ac.id / WhatsApp..."
                                                             required
-                                                            className="h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 text-xs outline-none focus:border-primary focus:bg-white"
+                                                            className="h-10 w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/60 px-3.5 text-xs outline-none focus:border-primary focus:bg-white dark:bg-neutral-900"
                                                         />
                                                     </div>
                                                 </div>
@@ -693,7 +693,7 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                                                                     tipePengaduan: e.target.value,
                                                                 })
                                                             }
-                                                            className="h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 text-xs outline-none focus:border-primary focus:bg-white"
+                                                            className="h-10 w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/60 px-3 text-xs outline-none focus:border-primary focus:bg-white dark:bg-neutral-900"
                                                         >
                                                             <option value="Kritik & Saran">Kritik & Saran Perbaikan Layanan</option>
                                                             <option value="Pengaduan Layanan">Keluhan Keterlambatan Layanan</option>
@@ -714,7 +714,7 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                                                                     kategori: e.target.value,
                                                                 })
                                                             }
-                                                            className="h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 text-xs outline-none focus:border-primary focus:bg-white"
+                                                            className="h-10 w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/60 px-3 text-xs outline-none focus:border-primary focus:bg-white dark:bg-neutral-900"
                                                         >
                                                             <option value="Layanan Akademik">Layanan Tata Usaha & Akademik</option>
                                                             <option value="Sarana & Lab">Fasilitas Kelas & Laboratorium</option>
@@ -739,7 +739,7 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                                                         }
                                                         placeholder="Sampaikan pesan, keluhan, kronologi, atau saran perbaikan Anda secara terperinci..."
                                                         required
-                                                        className="w-full rounded-xl border border-neutral-200 bg-neutral-50 p-3.5 text-xs outline-none focus:border-primary focus:bg-white"
+                                                        className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800/60 p-3.5 text-xs outline-none focus:border-primary focus:bg-white dark:bg-neutral-900"
                                                     />
                                                 </div>
 
