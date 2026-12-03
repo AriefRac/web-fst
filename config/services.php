@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    'translator' => [
+        'driver' => env('TRANSLATOR_DRIVER', 'google_gtx'),
+        'google_cloud_key' => env('GOOGLE_TRANSLATE_API_KEY'),
+        'libre_url' => env('LIBRETRANSLATE_URL', 'https://libretranslate.com/translate'),
+        'libre_key' => env('LIBRETRANSLATE_API_KEY'),
+        'timeout' => (int) env('TRANSLATOR_TIMEOUT', 8),
+    ],
+
 ];

@@ -47,6 +47,13 @@ export const publicNav: NavItem[] = [
                     { label: 'Alumni', href: '/alumni' },
                 ],
             },
+            {
+                group: 'Tata Kelola',
+                links: [
+                    { label: 'Fasilitas', href: '/fasilitas' },
+                    { label: 'Zona Integritas', href: '/zona-integritas' },
+                ],
+            },
         ],
     },
     {
@@ -54,6 +61,7 @@ export const publicNav: NavItem[] = [
         children: [
             { label: 'Program Studi', href: '/program-studi' },
             { label: 'Kalender Akademik', href: '/kalender' },
+            { label: 'Panduan Akademik', href: '/panduan-akademik' },
             { label: 'Beasiswa', href: '/beasiswa' },
             { label: 'Etika Mahasiswa', href: '/etika-mahasiswa' },
             { label: 'Portal Akademik', href: site.links.portalAkademik },

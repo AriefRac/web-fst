@@ -123,7 +123,11 @@ export function NavDropdown({
                 <div
                     className={cn(
                         'overflow-hidden rounded-xl border bg-popover p-3 text-popover-foreground shadow-xl shadow-primary/10',
-                        hasSubgroups ? 'w-[520px]' : 'w-60',
+                        hasSubgroups
+                            ? links.length >= 3
+                                ? 'w-[680px]'
+                                : 'w-[520px]'
+                            : 'w-60',
                     )}
                 >
                     {/* Garis aksen di atas panel */}
@@ -133,7 +137,14 @@ export function NavDropdown({
                     </div>
 
                     {hasSubgroups ? (
-                        <div className="grid grid-cols-2 divide-x divide-border">
+                        <div
+                            className={cn(
+                                'grid divide-x divide-border',
+                                links.length >= 3
+                                    ? 'grid-cols-3'
+                                    : 'grid-cols-2',
+                            )}
+                        >
                             {links.map((item, idx) => {
                                 if (isSubGroup(item)) {
                                     return (
@@ -141,7 +152,9 @@ export function NavDropdown({
                                             key={item.group}
                                             className={cn(
                                                 'flex flex-col gap-1.5',
-                                                idx === 0 ? 'pr-3' : 'pl-3',
+                                                idx > 0 && 'pl-3',
+                                                idx < links.length - 1 &&
+                                                    'pr-3',
                                             )}
                                         >
                                             <div className="mb-1 border-b border-border px-3 pt-1 pb-2 text-xs font-extrabold tracking-wide text-primary uppercase">

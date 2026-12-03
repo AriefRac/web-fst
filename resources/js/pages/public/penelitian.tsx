@@ -2,51 +2,82 @@ import { Head, Link } from '@inertiajs/react';
 import {
     Award,
     BookOpen,
-    Building2,
     Calendar,
-    ChevronDown,
+    ChevronLeft,
+    ChevronRight,
     ExternalLink,
     FileText,
-    FlaskConical,
-    Microscope,
     Search,
-    Share2,
-    Sparkles,
     User,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { AnimatePresence, m } from 'motion/react';
+import { useMemo, useRef, useState } from 'react';
+import { CountUp } from '@/components/motion/count-up';
 import { Reveal } from '@/components/motion/reveal';
+import { DnaAtomEmblem } from '@/components/public/dna-atom-emblem';
 import { researchData } from '@/data/research';
+import { useLanguage } from '@/hooks/use-language';
+import { translateStudyProgram } from '@/i18n/core';
+import { localizeResearchData } from '@/i18n/research';
 import type { ProgramStudiKey } from '@/types/research';
 
 type Props = {
     prodiKey?: ProgramStudiKey;
 };
 
-const PRODI_LIST: { key: ProgramStudiKey; label: string; icon: string }[] = [
-    { key: 'informatika', label: 'Informatika', icon: '💻' },
-    { key: 'matematika', label: 'Matematika', icon: '📐' },
-    { key: 'fisika', label: 'Fisika', icon: '⚡' },
-    { key: 'kimia', label: 'Kimia', icon: '🧪' },
-    { key: 'biologi', label: 'Biologi', icon: '🔬' },
+const ARTICLES_PER_PAGE = 5;
+
+const bookPageVariants = {
+    enter: (direction: number) => ({
+        x: direction >= 0 ? '14%' : '-14%',
+        rotateY: direction >= 0 ? 16 : -16,
+        opacity: 0,
+        scale: 0.985,
+    }),
+    center: {
+        x: 0,
+        rotateY: 0,
+        opacity: 1,
+        scale: 1,
+    },
+    exit: (direction: number) => ({
+        x: direction >= 0 ? '-14%' : '14%',
+        rotateY: direction >= 0 ? -16 : 16,
+        opacity: 0,
+        scale: 0.985,
+    }),
+};
+
+const PRODI_LIST: { key: ProgramStudiKey; label: string }[] = [
+    { key: 'informatika', label: 'Informatika' },
+    { key: 'matematika', label: 'Matematika' },
+    { key: 'fisika', label: 'Fisika' },
+    { key: 'kimia', label: 'Kimia' },
+    { key: 'biologi', label: 'Biologi' },
 ];
 
 export default function Penelitian({ prodiKey = 'informatika' }: Props) {
+    const { language, t } = useLanguage();
     const [selectedProdi, setSelectedProdi] =
         useState<ProgramStudiKey>(prodiKey);
     const [searchPub, setSearchPub] = useState('');
     const [selectedYear, setSelectedYear] = useState<string>('Semua');
-    const [expandedAbstract, setExpandedAbstract] = useState<number | null>(
-        null,
-    );
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageDirection, setPageDirection] = useState(1);
+    const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
-    const prodi = researchData[selectedProdi] || researchData.informatika;
+    const rawProdi = researchData[selectedProdi] || researchData.informatika;
+    const prodi = useMemo(
+        () => localizeResearchData(rawProdi, language),
+        [language, rawProdi],
+    );
 
     // Filter publikasi berdasarkan pencarian dan tahun
     const filteredPublications = useMemo(() => {
         return prodi.publications.filter((pub) => {
             const matchYear =
-                selectedYear === 'Semua' || pub.year.toString() === selectedYear;
+                selectedYear === 'Semua' ||
+                pub.year.toString() === selectedYear;
             const q = searchPub.trim().toLowerCase();
             const matchSearch =
                 !q ||
@@ -66,8 +97,62 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
         return ['Semua', ...years.sort().reverse()];
     }, [prodi.publications]);
 
-    function toggleAbstract(id: number) {
-        setExpandedAbstract((prev) => (prev === id ? null : id));
+    const totalPages = Math.max(
+        1,
+        Math.ceil(filteredPublications.length / ARTICLES_PER_PAGE),
+    );
+    const safePage = Math.min(currentPage, totalPages);
+
+    const paginatedPublications = useMemo(() => {
+        const start = (safePage - 1) * ARTICLES_PER_PAGE;
+        return filteredPublications.slice(start, start + ARTICLES_PER_PAGE);
+    }, [filteredPublications, safePage]);
+
+    const startEntry =
+        filteredPublications.length === 0
+            ? 0
+            : (safePage - 1) * ARTICLES_PER_PAGE + 1;
+    const endEntry = Math.min(
+        safePage * ARTICLES_PER_PAGE,
+        filteredPublications.length,
+    );
+
+    const publicationStats = useMemo(() => {
+        const total = prodi.publications.length;
+        const scopus = prodi.publications.filter((pub) =>
+            pub.indexing.toLowerCase().includes('scopus'),
+        ).length;
+        const sinta = prodi.publications.filter((pub) =>
+            pub.indexing.toLowerCase().includes('sinta'),
+        ).length;
+
+        return [
+            {
+                key: 'total',
+                value: total,
+                label: t('Total Publikasi', 'Total Publications'),
+                icon: BookOpen,
+            },
+            {
+                key: 'scopus',
+                value: scopus,
+                label: t('Scopus Terindeks', 'Scopus Indexed'),
+                icon: Award,
+            },
+            {
+                key: 'sinta',
+                value: sinta,
+                label: t('SINTA Terakreditasi', 'SINTA Accredited'),
+                icon: FileText,
+            },
+        ];
+    }, [prodi.publications, t]);
+
+    function goToPage(nextPage: number) {
+        const clamped = Math.max(1, Math.min(nextPage, totalPages));
+        if (clamped === safePage) return;
+        setPageDirection(clamped > safePage ? 1 : -1);
+        setCurrentPage(clamped);
     }
 
     return (
@@ -75,85 +160,116 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
             <Head title={`${prodi.title} - FST UIN Banten`} />
 
             {/* Hero Section */}
-            <section className="relative overflow-hidden bg-gradient-to-br from-primary-strong via-primary to-primary/85 py-16 md:py-24">
-                <div className="pointer-events-none absolute -top-32 -right-32 size-96 rounded-full bg-brand-yellow/20 blur-3xl" />
-                <div className="pointer-events-none absolute -bottom-32 -left-32 size-96 rounded-full bg-white/10 blur-3xl" />
+            <section className="relative overflow-hidden bg-gradient-to-br from-[#68429e] via-[#7c53b8] to-[#9068cc] pt-16 pb-24 md:pt-20 md:pb-28 dark:from-[#3d1c63] dark:via-[#4e277a] dark:to-[#5f3591]">
+                <div className="pointer-events-none absolute -top-32 -right-32 size-96 rounded-full bg-brand-yellow/25 blur-3xl" />
+                <div className="pointer-events-none absolute -bottom-32 -left-32 size-96 rounded-full bg-white/20 blur-3xl" />
 
-                <div className="relative mx-auto max-w-5xl px-4 text-center md:px-6">
+                {/* Dekorasi Emblem 3D FST — Kiri Teks Utama */}
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1/2 -left-6 size-40 -translate-y-1/2 opacity-20 select-none sm:-left-2 sm:size-48 sm:opacity-35 md:left-2 md:size-52 md:opacity-55 lg:left-3 lg:size-56 lg:opacity-90 xl:left-6 xl:size-60"
+                >
+                    <div className="pointer-events-none absolute inset-4 rounded-full bg-white/20 blur-2xl" />
+                    <DnaAtomEmblem
+                        decorative
+                        className="relative size-full max-w-none"
+                        stageClassName="size-full"
+                    />
+                </div>
+
+                {/* Dekorasi Emblem 3D FST — Kanan Teks Utama */}
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1/2 -right-6 size-40 -translate-y-1/2 opacity-20 select-none sm:-right-2 sm:size-48 sm:opacity-35 md:right-2 md:size-52 md:opacity-55 lg:right-3 lg:size-56 lg:opacity-90 xl:right-6 xl:size-60"
+                >
+                    <div className="pointer-events-none absolute inset-4 rounded-full bg-white/20 blur-2xl" />
+                    <DnaAtomEmblem
+                        decorative
+                        className="relative size-full max-w-none"
+                        stageClassName="size-full"
+                    />
+                </div>
+
+                <div className="relative z-10 mx-auto max-w-4xl px-4 text-center md:px-6">
                     <Reveal>
-                        <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1 text-xs font-bold tracking-wider text-brand-yellow uppercase backdrop-blur-md">
-                            <Sparkles className="size-3.5" />
-                            Riset & Publikasi Ilmiah FST
-                        </span>
+                        <p className="mb-2 text-xs font-bold tracking-[0.18em] text-brand-yellow uppercase">
+                            {t(
+                                'Riset & Publikasi Ilmiah FST',
+                                'FST Research & Scientific Publications',
+                            )}
+                        </p>
                         <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl md:text-5xl">
                             {prodi.title}
                         </h1>
-                        <p className="mx-auto mt-4 max-w-3xl text-base text-white/80 md:text-lg">
+                        <p className="mx-auto mt-4 max-w-2xl text-base text-white/90 md:text-lg">
                             {prodi.subtitle}
                         </p>
-                    </Reveal>
-
-                    {/* Stats Ringkas */}
-                    <Reveal delay={0.1}>
-                        <div className="mx-auto mt-8 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4 md:gap-4">
-                            <div className="rounded-2xl border border-white/15 bg-white/10 p-3.5 text-center backdrop-blur-md">
-                                <p className="text-2xl font-black text-brand-yellow md:text-3xl">
-                                    {prodi.stats.publicationsCount}+
-                                </p>
-                                <p className="mt-1 text-xs font-medium text-white/80">
-                                    Total Publikasi
-                                </p>
-                            </div>
-                            <div className="rounded-2xl border border-white/15 bg-white/10 p-3.5 text-center backdrop-blur-md">
-                                <p className="text-2xl font-black text-brand-yellow md:text-3xl">
-                                    {prodi.stats.scopusCount}
-                                </p>
-                                <p className="mt-1 text-xs font-medium text-white/80">
-                                    Scopus Terindeks
-                                </p>
-                            </div>
-                            <div className="rounded-2xl border border-white/15 bg-white/10 p-3.5 text-center backdrop-blur-md">
-                                <p className="text-2xl font-black text-brand-yellow md:text-3xl">
-                                    {prodi.stats.sintaCount}
-                                </p>
-                                <p className="mt-1 text-xs font-medium text-white/80">
-                                    SINTA Terakreditasi
-                                </p>
-                            </div>
-                            <div className="rounded-2xl border border-white/15 bg-white/10 p-3.5 text-center backdrop-blur-md">
-                                <p className="text-2xl font-black text-brand-yellow md:text-3xl">
-                                    {prodi.stats.labCount}
-                                </p>
-                                <p className="mt-1 text-xs font-medium text-white/80">
-                                    Laboratorium Riset
-                                </p>
-                            </div>
-                        </div>
                     </Reveal>
                 </div>
             </section>
 
+            {/* Kartu Akumulasi Publikasi (Gaya StatsBand Beranda) */}
+            <section className="relative z-20 mx-auto -mt-12 max-w-5xl px-3 pb-6 sm:px-4 md:-mt-16 md:px-6 md:pb-8">
+                <Reveal y={28}>
+                    <div className="grid grid-cols-3 overflow-hidden rounded-2xl border-2 border-border bg-card shadow-xl shadow-primary/10 [&>*+*]:border-l [&>*+*]:border-border">
+                        {publicationStats.map((stat, i) => {
+                            const Icon = stat.icon;
+
+                            return (
+                                <div
+                                    key={stat.key}
+                                    className="group relative flex flex-col items-center gap-1.5 p-3.5 text-center sm:gap-2 sm:p-5 md:flex-row md:gap-4 md:p-7 md:text-left"
+                                >
+                                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-primary-foreground md:size-12">
+                                        <Icon className="size-5 md:size-6" />
+                                    </span>
+                                    <div className="min-w-0">
+                                        <CountUp
+                                            key={`${selectedProdi}-${stat.key}-${stat.value}`}
+                                            to={stat.value}
+                                            duration={1.4 + i * 0.15}
+                                            className="block text-2xl font-extrabold tracking-tight text-primary-strong tabular-nums md:text-4xl"
+                                        />
+                                        <span className="block text-[11px] leading-tight font-medium text-muted-foreground sm:text-xs md:text-sm">
+                                            {stat.label}
+                                        </span>
+                                    </div>
+                                    <span className="absolute inset-x-4 bottom-0 h-[3px] origin-center scale-x-0 rounded-t-full bg-brand-yellow transition-transform duration-300 group-hover:scale-x-100 md:inset-x-6" />
+                                </div>
+                            );
+                        })}
+                    </div>
+                </Reveal>
+            </section>
+
             {/* Tab Navigasi Antar Program Studi (Sticky) */}
-            <div className="sticky top-0 z-20 border-b bg-white/95 shadow-sm backdrop-blur-md">
+            <div className="sticky top-0 z-20 border-b-2 border-border bg-background/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 md:px-6">
-                    <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-                        <span className="mr-1 text-xs font-bold text-muted-foreground uppercase tracking-wider hidden sm:inline-block">
-                            Program Studi:
+                    <div className="no-scrollbar flex items-center gap-2 overflow-x-auto py-0.5">
+                        <span className="mr-1 hidden text-xs font-bold tracking-wider text-muted-foreground uppercase sm:inline-block">
+                            {t('Program Studi:', 'Study Program:')}
                         </span>
                         {PRODI_LIST.map((item) => (
                             <Link
                                 key={item.key}
                                 href={`/${item.key}`}
                                 preserveState={false}
-                                onClick={() => setSelectedProdi(item.key)}
-                                className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold transition-all sm:text-sm ${
+                                onClick={() => {
+                                    setSelectedProdi(item.key);
+                                    setCurrentPage(1);
+                                }}
+                                className={`inline-flex shrink-0 items-center gap-2 rounded-none px-4 py-1.5 text-xs font-bold transition-all sm:text-sm ${
                                     selectedProdi === item.key
-                                        ? 'bg-primary text-primary-foreground shadow-sm scale-105'
-                                        : 'bg-neutral-100 text-foreground/80 hover:bg-primary-soft hover:text-primary'
+                                        ? 'scale-105 border-2 border-primary-strong bg-primary-strong text-white shadow-sm dark:border-primary dark:bg-primary dark:text-primary-foreground'
+                                        : 'border-2 border-neutral-300 bg-white text-foreground hover:border-primary hover:bg-primary hover:text-primary-foreground dark:border-neutral-700 dark:bg-card dark:text-foreground dark:hover:border-primary dark:hover:bg-primary dark:hover:text-primary-foreground'
                                 }`}
                             >
-                                <span>{item.icon}</span>
-                                <span>{item.label}</span>
+                                <span>
+                                    {translateStudyProgram(
+                                        item.label,
+                                        language,
+                                    )}
+                                </span>
                             </Link>
                         ))}
                     </div>
@@ -162,50 +278,52 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
                         href={prodi.journal.ojsUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="hidden shrink-0 items-center gap-1.5 rounded-full border border-primary/30 bg-primary-soft/50 px-3.5 py-1.5 text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-white md:inline-flex"
+                        className="hidden shrink-0 items-center gap-1.5 rounded-none border-2 border-neutral-300 bg-white px-3.5 py-1.5 text-xs font-bold text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground md:inline-flex dark:border-neutral-700 dark:bg-card dark:text-foreground dark:hover:border-primary dark:hover:bg-primary dark:hover:text-primary-foreground"
                     >
                         <BookOpen className="size-3.5" />
-                        <span>Portal OJS ({prodi.journal.shortName})</span>
+                        <span>{t('Portal OJS', 'OJS Portal')}</span>
                         <ExternalLink className="size-3" />
                     </a>
                 </div>
             </div>
 
             {/* Konten Halaman Penelitian */}
-            <main className="bg-neutral-50/50 py-12 md:py-20">
-                <div className="mx-auto max-w-7xl space-y-16 px-4 md:px-6 md:space-y-24">
+            <main className="bg-muted/25 py-12 md:py-20 dark:bg-background">
+                <div className="mx-auto max-w-7xl space-y-16 px-4 md:space-y-24 md:px-6">
                     {/* SECTION 1: JURNAL ILMIAH RESMI PRODI */}
                     <section>
                         <Reveal>
                             <div className="mb-6 flex items-center justify-between">
                                 <div>
                                     <p className="text-xs font-bold tracking-[0.18em] text-primary uppercase">
-                                        Publikasi Berkala
+                                        {t(
+                                            'Publikasi Berkala',
+                                            'Periodic Publications',
+                                        )}
                                     </p>
                                     <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-                                        Jurnal Ilmiah Program Studi
+                                        {t(
+                                            'Jurnal Ilmiah Program Studi',
+                                            'Study Program Scientific Journal',
+                                        )}
                                     </h2>
                                 </div>
                             </div>
                         </Reveal>
 
                         <Reveal delay={0.1}>
-                            <div className="overflow-hidden rounded-3xl border border-neutral-200/80 bg-white p-6 shadow-sm transition-all hover:shadow-xl hover:shadow-primary/5 sm:p-8 md:p-10">
+                            <div className="overflow-hidden rounded-3xl border-2 border-border bg-card p-6 shadow-sm transition-all hover:shadow-xl hover:shadow-primary/5 sm:p-8 md:p-10">
                                 <div className="grid gap-8 md:grid-cols-12 md:items-center md:gap-10">
                                     {/* Cover Jurnal */}
                                     <div className="flex justify-center md:col-span-4 lg:col-span-3">
-                                        <div className="group relative w-48 overflow-hidden rounded-2xl border-2 border-primary/20 bg-primary-soft shadow-lg transition-transform duration-300 hover:scale-105 sm:w-56">
+                                        <div className="group relative w-48 overflow-hidden rounded-2xl border-2 border-primary/25 bg-primary-soft shadow-lg transition-transform duration-300 hover:scale-105 sm:w-56">
                                             <img
                                                 src={prodi.journal.cover}
                                                 alt={`Cover ${prodi.journal.name}`}
                                                 className="aspect-[3/4] size-full object-cover"
                                             />
-                                            <div className="absolute inset-0 bg-gradient-to-t from-primary-strong/80 via-transparent to-transparent opacity-60" />
-                                            <div className="absolute top-3 right-3 rounded-full bg-brand-yellow px-2.5 py-0.5 text-[11px] font-black text-brand-yellow-foreground shadow">
+                                            <div className="absolute top-3 right-3 rounded-none bg-brand-yellow px-2.5 py-0.5 text-[11px] font-black text-brand-yellow-foreground shadow">
                                                 {prodi.journal.sintaRank}
-                                            </div>
-                                            <div className="absolute bottom-3 inset-x-3 text-center text-xs font-bold text-white">
-                                                {prodi.journal.shortName}
                                             </div>
                                         </div>
                                     </div>
@@ -213,12 +331,13 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
                                     {/* Detail Informasi Jurnal */}
                                     <div className="space-y-4 md:col-span-8 lg:col-span-9">
                                         <div className="flex flex-wrap items-center gap-2">
-                                            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-bold text-white shadow-sm">
+                                            <span className="inline-flex items-center gap-1.5 rounded-none bg-primary px-3 py-1 text-xs font-bold text-primary-foreground shadow-sm">
                                                 <Award className="size-3.5" />
-                                                Terakreditasi {prodi.journal.sintaRank}
-                                            </span>
-                                            <span className="inline-flex items-center rounded-full bg-neutral-100 px-3 py-1 text-xs font-semibold text-foreground">
-                                                Peer-Reviewed Journal
+                                                {t(
+                                                    'Terakreditasi',
+                                                    'Accredited',
+                                                )}{' '}
+                                                {prodi.journal.sintaRank}
                                             </span>
                                         </div>
 
@@ -231,27 +350,27 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
                                         </p>
 
                                         {/* Metadata Jurnal */}
-                                        <div className="grid grid-cols-1 gap-2 border-y border-neutral-100 py-3 text-xs sm:grid-cols-2 md:grid-cols-3">
+                                        <div className="grid grid-cols-1 gap-2 border-y-2 border-border/80 py-3 text-xs sm:grid-cols-2">
                                             <div>
-                                                <span className="text-muted-foreground">e-ISSN:</span>{' '}
+                                                <span className="text-muted-foreground">
+                                                    e-ISSN:
+                                                </span>{' '}
                                                 <span className="font-semibold text-foreground">
                                                     {prodi.journal.issnOnline}
                                                 </span>
                                             </div>
                                             <div>
-                                                <span className="text-muted-foreground">p-ISSN:</span>{' '}
+                                                <span className="text-muted-foreground">
+                                                    p-ISSN:
+                                                </span>{' '}
                                                 <span className="font-semibold text-foreground">
                                                     {prodi.journal.issnPrint}
                                                 </span>
                                             </div>
-                                            <div>
-                                                <span className="text-muted-foreground">Frekuensi:</span>{' '}
-                                                <span className="font-semibold text-foreground">
-                                                    {prodi.journal.frequency}
-                                                </span>
-                                            </div>
-                                            <div className="sm:col-span-2 md:col-span-3">
-                                                <span className="text-muted-foreground">Editor-in-Chief:</span>{' '}
+                                            <div className="sm:col-span-2">
+                                                <span className="text-muted-foreground">
+                                                    Editor-in-Chief:
+                                                </span>{' '}
                                                 <span className="font-semibold text-foreground">
                                                     {prodi.journal.chiefEditor}
                                                 </span>
@@ -260,18 +379,23 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
 
                                         {/* Indeksasi */}
                                         <div>
-                                            <p className="mb-2 text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                                                Terindeks Pada:
+                                            <p className="mb-2 text-xs font-bold tracking-wider text-muted-foreground uppercase">
+                                                {t(
+                                                    'Terindeks Pada:',
+                                                    'Indexed In:',
+                                                )}
                                             </p>
                                             <div className="flex flex-wrap gap-1.5">
-                                                {prodi.journal.indexing.map((idx) => (
-                                                    <span
-                                                        key={idx}
-                                                        className="inline-flex items-center rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-[11px] font-semibold text-neutral-700"
-                                                    >
-                                                        {idx}
-                                                    </span>
-                                                ))}
+                                                {prodi.journal.indexing.map(
+                                                    (idx) => (
+                                                        <span
+                                                            key={idx}
+                                                            className="inline-flex items-center rounded-none border border-border bg-muted/50 px-2.5 py-1 text-[11px] font-semibold text-foreground/85"
+                                                        >
+                                                            {idx}
+                                                        </span>
+                                                    ),
+                                                )}
                                             </div>
                                         </div>
 
@@ -281,19 +405,29 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
                                                 href={prodi.journal.ojsUrl}
                                                 target="_blank"
                                                 rel="noreferrer"
-                                                className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs font-bold text-white shadow-sm transition-all hover:gap-3 hover:bg-primary-strong"
+                                                className="inline-flex items-center gap-2 rounded-none bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-sm transition-all hover:gap-3 hover:bg-primary/90"
                                             >
-                                                <span>Kunjungi Portal Jurnal (OJS)</span>
+                                                <span>
+                                                    {t(
+                                                        'Kunjungi Portal Jurnal (OJS)',
+                                                        'Visit Journal Portal (OJS)',
+                                                    )}
+                                                </span>
                                                 <ExternalLink className="size-3.5" />
                                             </a>
                                             <a
                                                 href={`${prodi.journal.ojsUrl}/about/submissions`}
                                                 target="_blank"
                                                 rel="noreferrer"
-                                                className="inline-flex items-center gap-1.5 rounded-full border border-neutral-300 bg-white px-5 py-2.5 text-xs font-bold text-foreground transition-colors hover:border-primary hover:text-primary"
+                                                className="inline-flex items-center gap-1.5 rounded-none border-2 border-border bg-card px-5 py-2.5 text-xs font-bold text-foreground transition-colors hover:border-primary hover:text-primary"
                                             >
                                                 <FileText className="size-3.5" />
-                                                <span>Petunjuk Penulisan / Submit Paper</span>
+                                                <span>
+                                                    {t(
+                                                        'Petunjuk Penulisan / Submit Paper',
+                                                        'Author Guidelines / Submit Paper',
+                                                    )}
+                                                </span>
                                             </a>
                                         </div>
                                     </div>
@@ -302,70 +436,25 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
                         </Reveal>
                     </section>
 
-                    {/* SECTION 2: KLASTER & FOKUS RISET UNGGULAN */}
-                    <section>
-                        <Reveal>
-                            <div className="mb-6">
-                                <p className="text-xs font-bold tracking-[0.18em] text-primary uppercase">
-                                    Roadmap Penelitian
-                                </p>
-                                <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-                                    Fokus & Klaster Riset Unggulan
-                                </h2>
-                                <p className="mt-1 text-sm text-muted-foreground">
-                                    Bidang-bidang penelitian prioritas yang dikembangkan oleh kelompok dosen dan mahasiswa {prodi.fullName}.
-                                </p>
-                            </div>
-                        </Reveal>
-
-                        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                            {prodi.clusters.map((cluster, i) => (
-                                <Reveal key={cluster.id} delay={0.05 * i}>
-                                    <div className="flex h-full flex-col rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/10">
-                                        <div className="mb-4 inline-flex size-11 items-center justify-center rounded-xl bg-primary-soft text-primary font-bold">
-                                            <FlaskConical className="size-5" />
-                                        </div>
-                                        <h3 className="text-lg font-bold tracking-tight text-foreground">
-                                            {cluster.title}
-                                        </h3>
-                                        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                                            {cluster.description}
-                                        </p>
-                                        <div className="mt-4 flex-1 border-t border-neutral-100 pt-3">
-                                            <p className="mb-2 text-[11px] font-bold text-foreground uppercase tracking-wider">
-                                                Topik Spesifik:
-                                            </p>
-                                            <ul className="space-y-1.5 text-xs text-muted-foreground">
-                                                {cluster.topics.map((t) => (
-                                                    <li
-                                                        key={t}
-                                                        className="flex items-start gap-1.5"
-                                                    >
-                                                        <span className="text-primary font-bold">•</span>
-                                                        <span>{t}</span>
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        </div>
-                                    </div>
-                                </Reveal>
-                            ))}
-                        </div>
-                    </section>
-
-                    {/* SECTION 3: ARTIKEL & PUBLIKASI JURNAL TERBARU */}
+                    {/* SECTION 2: ARTIKEL & PUBLIKASI JURNAL TERBARU */}
                     <section>
                         <Reveal>
                             <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
                                 <div>
                                     <p className="text-xs font-bold tracking-[0.18em] text-primary uppercase">
-                                        Hasil Riset
+                                        {t('Hasil Riset', 'Research Outputs')}
                                     </p>
                                     <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-                                        Artikel & Publikasi Jurnal Terbaru
+                                        {t(
+                                            'Artikel & Publikasi Jurnal Terbaru',
+                                            'Latest Journal Articles & Publications',
+                                        )}
                                     </h2>
                                     <p className="mt-1 text-sm text-muted-foreground">
-                                        Koleksi karya ilmiah dosen dan mahasiswa yang telah terbit di jurnal nasional dan internasional bereputasi.
+                                        {t(
+                                            'Koleksi karya ilmiah dosen dan mahasiswa yang telah terbit di jurnal nasional dan internasional bereputasi.',
+                                            'Collection of scholarly papers by lecturers and students published in reputable national and international journals.',
+                                        )}
                                     </p>
                                 </div>
                             </div>
@@ -373,181 +462,354 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
 
                         {/* Filter Bar Publikasi */}
                         <Reveal delay={0.05}>
-                            <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-neutral-200/80 bg-white p-4 shadow-sm">
+                            <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-border bg-card p-4 shadow-sm">
                                 {/* Search */}
                                 <div className="relative min-w-[240px] flex-1 sm:max-w-md">
                                     <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                                     <input
                                         type="text"
                                         value={searchPub}
-                                        onChange={(e) => setSearchPub(e.target.value)}
-                                        placeholder="Cari judul artikel, nama penulis, atau jurnal..."
-                                        className="h-10 w-full rounded-full border border-neutral-200 bg-neutral-50 pr-4 pl-9 text-xs outline-none focus:border-primary focus:bg-white focus:ring-1 focus:ring-primary"
+                                        onChange={(e) => {
+                                            setSearchPub(e.target.value);
+                                            setCurrentPage(1);
+                                        }}
+                                        placeholder={t(
+                                            'Cari judul artikel, nama penulis, atau jurnal...',
+                                            'Search article title, author, or journal...',
+                                        )}
+                                        className="h-10 w-full rounded-none border border-input bg-background/70 pr-4 pl-9 text-xs text-foreground outline-none placeholder:text-muted-foreground focus:border-primary focus:bg-background focus:ring-1 focus:ring-primary"
                                     />
                                 </div>
 
                                 {/* Filter Tahun */}
                                 <div className="flex items-center gap-1.5 overflow-x-auto text-xs">
-                                    <span className="font-semibold text-muted-foreground mr-1">
-                                        Tahun:
+                                    <span className="mr-1 font-semibold text-muted-foreground">
+                                        {t('Tahun:', 'Year:')}
                                     </span>
                                     {publicationYears.map((yr) => (
                                         <button
                                             key={yr}
-                                            onClick={() => setSelectedYear(yr)}
-                                            className={`rounded-full px-3 py-1 font-semibold transition-colors ${
+                                            onClick={() => {
+                                                setSelectedYear(yr);
+                                                setCurrentPage(1);
+                                            }}
+                                            className={`rounded-none px-3 py-1 font-semibold transition-colors ${
                                                 selectedYear === yr
-                                                    ? 'bg-primary text-white shadow-sm'
-                                                    : 'bg-neutral-100 text-foreground/80 hover:bg-neutral-200'
+                                                    ? 'bg-primary text-primary-foreground shadow-sm'
+                                                    : 'bg-muted text-foreground/80 hover:bg-accent'
                                             }`}
                                         >
-                                            {yr}
+                                            {yr === 'Semua'
+                                                ? t('Semua', 'All')
+                                                : yr}
                                         </button>
                                     ))}
                                 </div>
                             </div>
                         </Reveal>
 
-                        {/* List Publikasi */}
+                        {/* Buku Publikasi (5 Artikel per Halaman) */}
                         {filteredPublications.length === 0 ? (
-                            <div className="rounded-2xl border border-dashed border-neutral-200 bg-white py-12 text-center text-sm text-muted-foreground">
-                                Tidak ada publikasi yang cocok dengan pencarian atau filter tahun yang dipilih.
+                            <div className="rounded-2xl border-2 border-dashed border-border bg-card py-12 text-center text-sm text-muted-foreground">
+                                {t(
+                                    'Tidak ada publikasi yang cocok dengan pencarian atau filter tahun yang dipilih.',
+                                    'No publications match the selected search or year filter.',
+                                )}
                             </div>
                         ) : (
-                            <div className="space-y-4">
-                                {filteredPublications.map((pub, idx) => (
-                                    <Reveal key={pub.id} delay={0.05 * idx}>
-                                        <div className="rounded-2xl border border-neutral-200/80 bg-white p-5 shadow-sm transition-all hover:shadow-md md:p-6">
-                                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 pb-3">
-                                                <div className="flex flex-wrap items-center gap-2">
-                                                    <span className="inline-flex items-center rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-bold text-primary">
-                                                        {pub.indexing}
-                                                    </span>
-                                                    <span className="text-xs font-semibold text-muted-foreground">
-                                                        {pub.journalName} ({pub.year}) {pub.volume} {pub.issue}
-                                                    </span>
-                                                </div>
-                                                <span className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                                                    <Calendar className="size-3.5 text-primary" />
-                                                    Tahun {pub.year}
+                            <div className="relative pr-2 pb-3 sm:pr-3">
+                                {/* Lapisan Tumpukan Kertas Buku */}
+                                <div
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-0 translate-x-2 translate-y-2 border-2 border-border bg-muted/80 dark:bg-neutral-900"
+                                />
+                                <div
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-0 translate-x-1 translate-y-1 border-2 border-border bg-card/90"
+                                />
+
+                                {/* Bingkai Utama Buku */}
+                                <div className="relative flex overflow-hidden border-2 border-border bg-card shadow-lg">
+                                    {/* Punggung / Jilid Buku (Spine) */}
+                                    <div
+                                        aria-hidden="true"
+                                        className="relative w-3 shrink-0 border-r-2 border-primary-strong/40 bg-gradient-to-b from-surface-purple via-primary to-surface-purple shadow-[inset_-4px_0_10px_rgba(0,0,0,0.25)] sm:w-5"
+                                    >
+                                        <div className="absolute inset-x-0 top-12 h-0.5 bg-brand-yellow/60" />
+                                        <div className="absolute inset-x-0 bottom-12 h-0.5 bg-brand-yellow/60" />
+                                    </div>
+
+                                    {/* Isi Halaman Buku */}
+                                    <div className="min-w-0 flex-1 bg-card">
+                                        {/* Header Buku (Running Header) */}
+                                        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-border bg-muted/40 px-4 py-3 sm:px-6 dark:bg-muted/20">
+                                            <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-foreground">
+                                                <BookOpen className="size-4 shrink-0 text-primary" />
+                                                <span className="tracking-wide uppercase">
+                                                    {selectedYear === 'Semua'
+                                                        ? t(
+                                                              'Katalog Publikasi — Semua Tahun',
+                                                              'Publication Catalog — All Years',
+                                                          )
+                                                        : `${t('Edisi Tahun', 'Year Edition')} ${selectedYear}`}
                                                 </span>
                                             </div>
 
-                                            <h4 className="mt-3 text-base font-bold leading-snug text-foreground sm:text-lg">
-                                                {pub.title}
-                                            </h4>
+                                            <div className="font-mono text-xs font-bold text-muted-foreground">
+                                                {t('Halaman', 'Page')}{' '}
+                                                <span className="text-foreground">
+                                                    {safePage}
+                                                </span>{' '}
+                                                / {totalPages}
+                                            </div>
+                                        </div>
 
-                                            <p className="mt-2 text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-                                                <User className="size-3.5 text-primary shrink-0" />
-                                                <span>Penulis: {pub.authors.join(', ')}</span>
-                                            </p>
+                                        {/* Area Geser / Balik Halaman Buku */}
+                                        <div
+                                            className="relative overflow-hidden p-4 [perspective:1600px] sm:p-6 md:p-7"
+                                            onTouchStart={(e) => {
+                                                const touch =
+                                                    e.changedTouches[0];
+                                                if (!touch) return;
+                                                touchStartRef.current = {
+                                                    x: touch.clientX,
+                                                    y: touch.clientY,
+                                                };
+                                            }}
+                                            onTouchEnd={(e) => {
+                                                const start =
+                                                    touchStartRef.current;
+                                                const touch =
+                                                    e.changedTouches[0];
+                                                touchStartRef.current = null;
+                                                if (!start || !touch) return;
+                                                const dx =
+                                                    touch.clientX - start.x;
+                                                const dy =
+                                                    touch.clientY - start.y;
+                                                if (
+                                                    Math.abs(dx) > 50 &&
+                                                    Math.abs(dx) > Math.abs(dy)
+                                                ) {
+                                                    goToPage(
+                                                        dx < 0
+                                                            ? safePage + 1
+                                                            : safePage - 1,
+                                                    );
+                                                }
+                                            }}
+                                        >
+                                            {/* Bayangan lipatan jilid sebelah kiri */}
+                                            <div
+                                                aria-hidden="true"
+                                                className="pointer-events-none absolute inset-y-0 left-0 z-10 w-5 bg-gradient-to-r from-black/10 to-transparent dark:from-black/35"
+                                            />
 
-                                            {/* Abstrak Collapsible */}
-                                            {expandedAbstract === pub.id && (
-                                                <div className="mt-3 rounded-xl bg-neutral-50 p-4 text-xs leading-relaxed text-muted-foreground border border-neutral-200/60">
-                                                    <p className="font-bold text-foreground mb-1">
-                                                        Abstrak:
-                                                    </p>
-                                                    <p>{pub.abstract}</p>
-                                                </div>
-                                            )}
-
-                                            {/* Action bar */}
-                                            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-neutral-100 text-xs">
-                                                <button
-                                                    onClick={() => toggleAbstract(pub.id)}
-                                                    className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+                                            <AnimatePresence
+                                                mode="wait"
+                                                custom={pageDirection}
+                                            >
+                                                <m.div
+                                                    key={`${selectedProdi}-${selectedYear}-${searchPub}-${safePage}`}
+                                                    custom={pageDirection}
+                                                    variants={bookPageVariants}
+                                                    initial="enter"
+                                                    animate="center"
+                                                    exit="exit"
+                                                    transition={{
+                                                        duration: 0.34,
+                                                        ease: [
+                                                            0.22, 1, 0.36, 1,
+                                                        ],
+                                                    }}
+                                                    style={{
+                                                        transformOrigin:
+                                                            'left center',
+                                                    }}
+                                                    className="space-y-3"
                                                 >
-                                                    <span>
-                                                        {expandedAbstract === pub.id
-                                                            ? 'Sembunyikan Abstrak'
-                                                            : 'Baca Ringkasan Abstrak'}
-                                                    </span>
-                                                    <ChevronDown
-                                                        className={`size-3.5 transition-transform ${
-                                                            expandedAbstract === pub.id
-                                                                ? 'rotate-180'
-                                                                : ''
-                                                        }`}
-                                                    />
-                                                </button>
+                                                    {paginatedPublications.map(
+                                                        (pub, idx) => {
+                                                            const articleNumber =
+                                                                String(
+                                                                    (safePage -
+                                                                        1) *
+                                                                        ARTICLES_PER_PAGE +
+                                                                        idx +
+                                                                        1,
+                                                                ).padStart(
+                                                                    2,
+                                                                    '0',
+                                                                );
 
-                                                <div className="flex items-center gap-3">
-                                                    <a
-                                                        href={pub.doiUrl}
-                                                        target="_blank"
-                                                        rel="noreferrer"
-                                                        className="inline-flex items-center gap-1 font-mono text-xs text-primary hover:underline"
-                                                    >
-                                                        <span>DOI: {pub.doi}</span>
-                                                        <ExternalLink className="size-3" />
-                                                    </a>
+                                                            return (
+                                                                <article
+                                                                    key={pub.id}
+                                                                    className="border-2 border-primary-strong/40 bg-gradient-to-br from-surface-purple via-primary to-primary/90 p-4 text-white shadow-sm transition-all hover:shadow-lg hover:shadow-primary/20 sm:p-5 dark:border-primary/45 dark:from-surface-purple dark:via-[#2b0b47] dark:to-[#1b082e]"
+                                                                >
+                                                                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/20 pb-2.5">
+                                                                        <div className="flex flex-wrap items-center gap-2">
+                                                                            <span className="inline-flex items-center rounded-none bg-white/15 px-2 py-0.5 font-mono text-xs font-bold text-brand-yellow">
+                                                                                #
+                                                                                {
+                                                                                    articleNumber
+                                                                                }
+                                                                            </span>
+                                                                            <span className="inline-flex items-center rounded-none bg-brand-yellow px-2.5 py-0.5 text-xs font-bold text-brand-yellow-foreground">
+                                                                                {
+                                                                                    pub.indexing
+                                                                                }
+                                                                            </span>
+                                                                            <span className="text-xs font-semibold text-white/85">
+                                                                                {
+                                                                                    pub.journalName
+                                                                                }{' '}
+                                                                                (
+                                                                                {
+                                                                                    pub.year
+                                                                                }
+                                                                                ){' '}
+                                                                                {
+                                                                                    pub.volume
+                                                                                }{' '}
+                                                                                {
+                                                                                    pub.issue
+                                                                                }
+                                                                            </span>
+                                                                        </div>
+                                                                        <span className="flex items-center gap-1 text-xs font-medium text-white/85">
+                                                                            <Calendar className="size-3.5 text-brand-yellow" />
+                                                                            {t(
+                                                                                'Tahun',
+                                                                                'Year',
+                                                                            )}{' '}
+                                                                            {
+                                                                                pub.year
+                                                                            }
+                                                                        </span>
+                                                                    </div>
+
+                                                                    <h4 className="mt-2.5 text-sm leading-snug font-bold text-white sm:text-base">
+                                                                        {
+                                                                            pub.title
+                                                                        }
+                                                                    </h4>
+
+                                                                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/20 pt-2.5 text-xs">
+                                                                        <p className="flex items-center gap-1.5 font-medium text-white/80">
+                                                                            <User className="size-3.5 shrink-0 text-brand-yellow" />
+                                                                            <span>
+                                                                                {t(
+                                                                                    'Penulis:',
+                                                                                    'Authors:',
+                                                                                )}{' '}
+                                                                                {pub.authors.join(
+                                                                                    ', ',
+                                                                                )}
+                                                                            </span>
+                                                                        </p>
+
+                                                                        <a
+                                                                            href={
+                                                                                pub.doiUrl
+                                                                            }
+                                                                            target="_blank"
+                                                                            rel="noreferrer"
+                                                                            className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-brand-yellow hover:text-brand-yellow/80 hover:underline"
+                                                                        >
+                                                                            <span>
+                                                                                DOI:{' '}
+                                                                                {
+                                                                                    pub.doi
+                                                                                }
+                                                                            </span>
+                                                                            <ExternalLink className="size-3" />
+                                                                        </a>
+                                                                    </div>
+                                                                </article>
+                                                            );
+                                                        },
+                                                    )}
+                                                </m.div>
+                                            </AnimatePresence>
+                                        </div>
+
+                                        {/* Footer Navigasi Halaman Buku */}
+                                        <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-border bg-muted/40 px-4 py-3.5 sm:px-6 dark:bg-muted/20">
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    goToPage(safePage - 1)
+                                                }
+                                                disabled={safePage <= 1}
+                                                className="inline-flex items-center gap-1.5 rounded-none border-2 border-border bg-card px-3.5 py-2 text-xs font-bold text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground disabled:pointer-events-none disabled:opacity-40"
+                                            >
+                                                <ChevronLeft className="size-3.5" />
+                                                <span>
+                                                    {t(
+                                                        'Sebelumnya',
+                                                        'Previous',
+                                                    )}
+                                                </span>
+                                            </button>
+
+                                            <div className="flex flex-wrap items-center justify-center gap-2">
+                                                <span className="hidden text-xs font-medium text-muted-foreground sm:inline">
+                                                    {t(
+                                                        `Menampilkan ${startEntry}–${endEntry} dari ${filteredPublications.length} artikel`,
+                                                        `Showing ${startEntry}–${endEntry} of ${filteredPublications.length} articles`,
+                                                    )}
+                                                </span>
+                                                <div className="flex items-center gap-1">
+                                                    {Array.from(
+                                                        { length: totalPages },
+                                                        (_, i) => i + 1,
+                                                    ).map((pageNum) => (
+                                                        <button
+                                                            key={pageNum}
+                                                            type="button"
+                                                            onClick={() =>
+                                                                goToPage(
+                                                                    pageNum,
+                                                                )
+                                                            }
+                                                            aria-label={t(
+                                                                `Halaman ${pageNum}`,
+                                                                `Page ${pageNum}`,
+                                                            )}
+                                                            className={`min-w-8 rounded-none px-2.5 py-1.5 font-mono text-xs font-bold transition-colors ${
+                                                                safePage ===
+                                                                pageNum
+                                                                    ? 'bg-primary text-primary-foreground shadow-sm'
+                                                                    : 'border-2 border-border bg-card text-foreground hover:border-primary hover:text-primary'
+                                                            }`}
+                                                        >
+                                                            {pageNum}
+                                                        </button>
+                                                    ))}
                                                 </div>
                                             </div>
-                                        </div>
-                                    </Reveal>
-                                ))}
-                            </div>
-                        )}
-                    </section>
 
-                    {/* SECTION 4: LABORATORIUM & FASILITAS RISET */}
-                    <section>
-                        <Reveal>
-                            <div className="mb-6">
-                                <p className="text-xs font-bold tracking-[0.18em] text-primary uppercase">
-                                    Fasilitas Riset
-                                </p>
-                                <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-                                    Laboratorium Riset {prodi.name}
-                                </h2>
-                                <p className="mt-1 text-sm text-muted-foreground">
-                                    Infrastruktur laboratorium pendukung praktikum dan riset skripsi/tugas akhir mahasiswa serta penelitian dosen.
-                                </p>
-                            </div>
-                        </Reveal>
-
-                        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                            {prodi.labs.map((lab, i) => (
-                                <Reveal key={lab.code} delay={0.05 * i}>
-                                    <div className="flex h-full flex-col rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-sm transition-all hover:shadow-lg hover:shadow-primary/5">
-                                        <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
-                                            <span className="font-mono text-xs font-bold text-primary">
-                                                {lab.code}
-                                            </span>
-                                            <Building2 className="size-4 text-primary" />
-                                        </div>
-                                        <h3 className="mt-3 text-base font-bold text-foreground">
-                                            {lab.name}
-                                        </h3>
-                                        <p className="mt-1 text-xs text-muted-foreground">
-                                            Kepala Lab:{' '}
-                                            <span className="font-semibold text-foreground">
-                                                {lab.head}
-                                            </span>
-                                        </p>
-                                        <p className="mt-3 flex-1 text-xs leading-relaxed text-muted-foreground">
-                                            {lab.description}
-                                        </p>
-                                        <div className="mt-4 border-t border-neutral-100 pt-3">
-                                            <p className="mb-1.5 text-[11px] font-bold text-foreground uppercase tracking-wider">
-                                                Bidang Kajian:
-                                            </p>
-                                            <div className="flex flex-wrap gap-1">
-                                                {lab.focusAreas.map((f) => (
-                                                    <span
-                                                        key={f}
-                                                        className="rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-semibold text-neutral-600"
-                                                    >
-                                                        {f}
-                                                    </span>
-                                                ))}
-                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    goToPage(safePage + 1)
+                                                }
+                                                disabled={
+                                                    safePage >= totalPages
+                                                }
+                                                className="inline-flex items-center gap-1.5 rounded-none border-2 border-border bg-card px-3.5 py-2 text-xs font-bold text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground disabled:pointer-events-none disabled:opacity-40"
+                                            >
+                                                <span>
+                                                    {t('Berikutnya', 'Next')}
+                                                </span>
+                                                <ChevronRight className="size-3.5" />
+                                            </button>
                                         </div>
                                     </div>
-                                </Reveal>
-                            ))}
-                        </div>
+                                </div>
+                            </div>
+                        )}
                     </section>
                 </div>
             </main>

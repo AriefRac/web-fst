@@ -23,7 +23,7 @@ export function PageHeader({
     children,
 }: PageHeaderProps) {
     return (
-        <section className="relative flex min-h-[260px] items-center overflow-hidden border-b bg-muted/30 py-14 sm:min-h-[300px] md:min-h-[340px] md:py-20 dark:bg-neutral-900/40">
+        <section className="relative flex min-h-[260px] items-center overflow-hidden bg-muted/30 py-14 sm:min-h-[300px] md:min-h-[340px] md:py-20 dark:bg-neutral-900/40">
             <div className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-[radial-gradient(circle,var(--primary-soft)_0%,transparent_70%)]" />
             <div className="pointer-events-none absolute -bottom-24 -left-24 size-96 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--brand-yellow)_18%,transparent)_0%,transparent_70%)]" />
 
@@ -66,7 +66,7 @@ export function PageHeader({
                     {title}
                 </h1>
                 {description && (
-                    <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
+                    <p className="mt-3 max-w-2xl text-xs leading-relaxed font-medium text-foreground/85 sm:text-sm md:mt-4 md:text-lg md:font-normal md:text-foreground/75">
                         {description}
                     </p>
                 )}

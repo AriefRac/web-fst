@@ -1,36 +1,63 @@
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, Calendar, Clock, Share2, Tag, User } from 'lucide-react';
 import { Reveal } from '@/components/motion/reveal';
-import { allPosts } from '@/data/news';
+import { allPosts, type PostDetail } from '@/data/news';
+import { useLanguage } from '@/hooks/use-language';
+import { translateCategory } from '@/i18n/core';
+import { useLocalizedPosts } from '@/i18n/use-localized-content';
 import { formatDate } from '@/lib/format';
 
 type Props = {
     slug: string;
+    post?: PostDetail;
+    relatedPosts?: PostDetail[];
 };
 
-export default function BeritaDetail({ slug }: Props) {
-    // Ambil dari data dummy berdasarkan slug (nanti diganti props dari controller)
-    const post = allPosts.find((p) => p.slug === slug);
-    const related = post?.relatedSlugs
-        ? allPosts.filter((p) => post.relatedSlugs!.includes(p.slug)).slice(0, 3)
-        : allPosts.filter((p) => p.slug !== slug).slice(0, 3);
+export default function BeritaDetail({
+    slug,
+    post: initialPost,
+    relatedPosts,
+}: Props) {
+    const { language, t } = useLanguage();
+
+    // Ambil dari props controller atau data dummy berdasarkan slug
+    const rawPost = initialPost ?? allPosts.find((p) => p.slug === slug);
+    const rawRelated =
+        relatedPosts ??
+        (rawPost?.relatedSlugs
+            ? allPosts
+                  .filter((p) => rawPost.relatedSlugs!.includes(p.slug))
+                  .slice(0, 3)
+            : allPosts.filter((p) => p.slug !== slug).slice(0, 3));
+
+    const [post] = useLocalizedPosts(rawPost ? [rawPost] : [], language, true);
+    const related = useLocalizedPosts(rawRelated, language, false);
 
     if (!post) {
         return (
             <>
-                <Head title="Berita Tidak Ditemukan" />
+                <Head
+                    title={t('Berita Tidak Ditemukan', 'Article Not Found')}
+                />
                 <section className="mx-auto max-w-2xl px-4 py-32 text-center">
-                    <p className="text-6xl font-extrabold text-primary/20">404</p>
-                    <h1 className="mt-4 text-2xl font-bold">Berita tidak ditemukan</h1>
+                    <p className="text-6xl font-extrabold text-primary/20">
+                        404
+                    </p>
+                    <h1 className="mt-4 text-2xl font-bold">
+                        {t('Berita tidak ditemukan', 'Article not found')}
+                    </h1>
                     <p className="mt-2 text-muted-foreground">
-                        Berita yang kamu cari tidak ada atau sudah dihapus.
+                        {t(
+                            'Berita yang kamu cari tidak ada atau sudah dihapus.',
+                            'The article you are looking for does not exist or has been removed.',
+                        )}
                     </p>
                     <Link
                         href="/berita"
-                        className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-white hover:bg-primary-strong"
+                        className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
                     >
                         <ArrowLeft className="size-4" />
-                        Kembali ke Berita
+                        {t('Kembali ke Berita', 'Back to News')}
                     </Link>
                 </section>
             </>
@@ -42,21 +69,26 @@ export default function BeritaDetail({ slug }: Props) {
             <Head title={post.title} />
 
             {/* Breadcrumb */}
-            <div className="border-b bg-neutral-50">
+            <div className="border-b border-border bg-muted/40">
                 <div className="mx-auto max-w-4xl px-4 py-3 md:px-6">
                     <nav className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Link href="/" className="hover:text-primary">Beranda</Link>
+                        <Link href="/" className="hover:text-primary">
+                            {t('Beranda', 'Home')}
+                        </Link>
                         <span>/</span>
-                        <Link href="/berita" className="hover:text-primary">Berita</Link>
+                        <Link href="/berita" className="hover:text-primary">
+                            {t('Berita', 'News')}
+                        </Link>
                         <span>/</span>
-                        <span className="line-clamp-1 text-foreground font-medium">{post.title}</span>
+                        <span className="line-clamp-1 font-medium text-foreground">
+                            {post.title}
+                        </span>
                     </nav>
                 </div>
             </div>
 
             <div className="mx-auto max-w-7xl px-4 py-10 md:px-6 md:py-16">
                 <div className="grid gap-10 lg:grid-cols-3">
-
                     {/* Artikel Utama */}
                     <article className="lg:col-span-2">
                         <Reveal>
@@ -64,12 +96,12 @@ export default function BeritaDetail({ slug }: Props) {
                             <div className="flex flex-wrap items-center gap-2">
                                 <span className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">
                                     <Tag className="size-3" />
-                                    {post.category}
+                                    {translateCategory(post.category, language)}
                                 </span>
                             </div>
 
                             {/* Judul */}
-                            <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-foreground md:text-4xl">
+                            <h1 className="mt-4 text-3xl leading-tight font-extrabold tracking-tight text-foreground md:text-4xl">
                                 {post.title}
                             </h1>
 
@@ -77,7 +109,7 @@ export default function BeritaDetail({ slug }: Props) {
                             <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
                                 <span className="flex items-center gap-1.5">
                                     <Calendar className="size-4 text-primary" />
-                                    {formatDate(post.publishedAt)}
+                                    {formatDate(post.publishedAt, language)}
                                 </span>
                                 <span className="flex items-center gap-1.5">
                                     <User className="size-4 text-primary" />
@@ -85,7 +117,8 @@ export default function BeritaDetail({ slug }: Props) {
                                 </span>
                                 <span className="flex items-center gap-1.5">
                                     <Clock className="size-4 text-primary" />
-                                    {post.readingTime} menit baca
+                                    {post.readingTime}{' '}
+                                    {t('menit baca', 'min read')}
                                 </span>
                             </div>
                         </Reveal>
@@ -104,16 +137,10 @@ export default function BeritaDetail({ slug }: Props) {
                         {/* Konten artikel */}
                         <Reveal delay={0.15}>
                             <div
-                                className="prose prose-neutral mt-8 max-w-none
-                                    prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-foreground
-                                    prose-h2:mt-8 prose-h2:text-2xl prose-h2:border-l-4 prose-h2:border-brand-yellow prose-h2:pl-4
-                                    prose-p:text-foreground/80 prose-p:leading-relaxed
-                                    prose-li:text-foreground/80
-                                    prose-blockquote:border-l-4 prose-blockquote:border-primary prose-blockquote:bg-primary-soft prose-blockquote:rounded-r-xl prose-blockquote:py-1 prose-blockquote:px-4
-                                    prose-blockquote:text-foreground/80 prose-blockquote:not-italic
-                                    prose-strong:text-foreground
-                                    prose-a:text-primary prose-a:no-underline hover:prose-a:underline"
-                                dangerouslySetInnerHTML={{ __html: post.content }}
+                                className="prose prose-neutral prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-foreground prose-h2:mt-8 prose-h2:text-2xl prose-h2:border-l-4 prose-h2:border-brand-yellow prose-h2:pl-4 prose-p:text-foreground/80 prose-p:leading-relaxed prose-li:text-foreground/80 prose-blockquote:border-l-4 prose-blockquote:border-primary prose-blockquote:bg-primary-soft prose-blockquote:rounded-r-xl prose-blockquote:py-1 prose-blockquote:px-4 prose-blockquote:text-foreground/80 prose-blockquote:not-italic prose-strong:text-foreground prose-a:text-primary prose-a:no-underline hover:prose-a:underline mt-8 max-w-none"
+                                dangerouslySetInnerHTML={{
+                                    __html: post.content,
+                                }}
                             />
                         </Reveal>
 
@@ -121,7 +148,9 @@ export default function BeritaDetail({ slug }: Props) {
                         {post.tags.length > 0 && (
                             <Reveal delay={0.2}>
                                 <div className="mt-8 flex flex-wrap items-center gap-2 border-t pt-6">
-                                    <span className="text-sm font-semibold text-muted-foreground">Tag:</span>
+                                    <span className="text-sm font-semibold text-muted-foreground">
+                                        {t('Tag:', 'Tags:')}
+                                    </span>
                                     {post.tags.map((tag) => (
                                         <span
                                             key={tag}
@@ -139,23 +168,28 @@ export default function BeritaDetail({ slug }: Props) {
                             <div className="mt-8 flex flex-wrap items-center gap-3 border-t pt-6">
                                 <Link
                                     href="/berita"
-                                    className="inline-flex items-center gap-2 rounded-full border px-5 py-2 text-sm font-semibold hover:bg-neutral-50"
+                                    className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-5 py-2 text-sm font-semibold hover:bg-accent"
                                 >
                                     <ArrowLeft className="size-4" />
-                                    Kembali ke Berita
+                                    {t('Kembali ke Berita', 'Back to News')}
                                 </Link>
                                 <button
                                     onClick={() => {
                                         if (navigator.share) {
-                                            navigator.share({ title: post.title, url: window.location.href });
+                                            navigator.share({
+                                                title: post.title,
+                                                url: window.location.href,
+                                            });
                                         } else {
-                                            navigator.clipboard.writeText(window.location.href);
+                                            navigator.clipboard.writeText(
+                                                window.location.href,
+                                            );
                                         }
                                     }}
-                                    className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primary-strong"
+                                    className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
                                 >
                                     <Share2 className="size-4" />
-                                    Bagikan
+                                    {t('Bagikan', 'Share')}
                                 </button>
                             </div>
                         </Reveal>
@@ -166,7 +200,9 @@ export default function BeritaDetail({ slug }: Props) {
                         {/* Berita Terkait */}
                         <Reveal delay={0.1}>
                             <div className="rounded-2xl border p-5">
-                                <h2 className="mb-4 font-bold text-foreground">Berita Terkait</h2>
+                                <h2 className="mb-4 font-bold text-foreground">
+                                    {t('Berita Terkait', 'Related Articles')}
+                                </h2>
                                 <ul className="flex flex-col gap-4">
                                     {related.map((r) => (
                                         <li key={r.id}>
@@ -184,13 +220,19 @@ export default function BeritaDetail({ slug }: Props) {
                                                 </div>
                                                 <div className="min-w-0">
                                                     <span className="text-xs font-semibold text-primary">
-                                                        {r.category}
+                                                        {translateCategory(
+                                                            r.category,
+                                                            language,
+                                                        )}
                                                     </span>
-                                                    <p className="line-clamp-2 text-sm font-semibold leading-snug transition-colors group-hover:text-primary">
+                                                    <p className="line-clamp-2 text-sm leading-snug font-semibold transition-colors group-hover:text-primary">
                                                         {r.title}
                                                     </p>
                                                     <p className="mt-1 text-xs text-muted-foreground">
-                                                        {formatDate(r.publishedAt)}
+                                                        {formatDate(
+                                                            r.publishedAt,
+                                                            language,
+                                                        )}
                                                     </p>
                                                 </div>
                                             </Link>
@@ -199,29 +241,47 @@ export default function BeritaDetail({ slug }: Props) {
                                 </ul>
                                 <Link
                                     href="/berita"
-                                    className="mt-4 inline-flex w-full items-center justify-center gap-1 rounded-full bg-primary-soft py-2 text-xs font-semibold text-primary hover:bg-primary hover:text-white transition-colors"
+                                    className="mt-4 inline-flex w-full items-center justify-center gap-1 rounded-full bg-primary-soft py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
                                 >
-                                    Lihat Semua Berita →
+                                    {t(
+                                        'Lihat Semua Berita →',
+                                        'View All News →',
+                                    )}
                                 </Link>
                             </div>
                         </Reveal>
 
                         {/* Kategori */}
                         <Reveal delay={0.15}>
-                            <div className="rounded-2xl border p-5">
-                                <h2 className="mb-4 font-bold text-foreground">Kategori</h2>
+                            <div className="rounded-2xl border border-border bg-card p-5">
+                                <h2 className="mb-4 font-bold text-foreground">
+                                    {t('Kategori', 'Categories')}
+                                </h2>
                                 <div className="flex flex-wrap gap-2">
-                                    {['Semua', 'Prestasi', 'Kegiatan', 'Akademik', 'Kerja Sama', 'Pengabdian', 'Fasilitas', 'Kemahasiswaan'].map((cat) => (
+                                    {[
+                                        'Semua',
+                                        'Prestasi',
+                                        'Kegiatan',
+                                        'Akademik',
+                                        'Kerja Sama',
+                                        'Pengabdian',
+                                        'Fasilitas',
+                                        'Kemahasiswaan',
+                                    ].map((cat) => (
                                         <Link
                                             key={cat}
-                                            href={cat === 'Semua' ? '/berita' : `/berita?kategori=${cat}`}
+                                            href={
+                                                cat === 'Semua'
+                                                    ? '/berita'
+                                                    : `/berita?kategori=${cat}`
+                                            }
                                             className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                                                 post.category === cat
-                                                    ? 'bg-primary text-white'
-                                                    : 'bg-neutral-100 hover:bg-primary-soft hover:text-primary'
+                                                    ? 'bg-primary text-primary-foreground'
+                                                    : 'bg-muted hover:bg-primary-soft hover:text-primary'
                                             }`}
                                         >
-                                            {cat}
+                                            {translateCategory(cat, language)}
                                         </Link>
                                     ))}
                                 </div>

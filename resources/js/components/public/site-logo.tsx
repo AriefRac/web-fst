@@ -1,5 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { site } from '@/data/site';
+import { useLanguage } from '@/hooks/use-language';
+import { getFacultyName } from '@/i18n/core';
 import { cn } from '@/lib/utils';
 
 export function SiteLogo({
@@ -9,6 +11,9 @@ export function SiteLogo({
     className?: string;
     inverted?: boolean;
 }) {
+    const { language } = useLanguage();
+    const facultyName = getFacultyName(language);
+
     return (
         <Link href="/" className={cn('flex items-center gap-3', className)}>
             <img
@@ -26,7 +31,7 @@ export function SiteLogo({
                         inverted ? 'text-white' : 'text-primary-strong',
                     )}
                 >
-                    {site.facultyName}
+                    {facultyName}
                 </span>
                 <span
                     className={cn(

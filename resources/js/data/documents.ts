@@ -1,12 +1,18 @@
 export type DocumentItem = {
     id: number;
     title: string;
-    category: 'Formulir' | 'Panduan & Pedoman' | 'SK & Peraturan' | 'Akreditasi';
+    titleEn?: string | null;
+    category:
+        | 'Formulir'
+        | 'Panduan & Pedoman'
+        | 'SK & Peraturan'
+        | 'Akreditasi';
     fileType: 'PDF' | 'DOCX' | 'XLSX';
     fileSize: string;
     downloadCount: number;
     updatedAt: string;
     description: string;
+    descriptionEn?: string | null;
     downloadUrl: string;
 };
 

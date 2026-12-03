@@ -7,12 +7,12 @@ export type ProgramStudiKey =
 
 export type JournalInfo = {
     name: string;
-    shortName: string;
+    shortName?: string;
     description: string;
     issnOnline: string;
     issnPrint: string;
     sintaRank: string;
-    frequency: string;
+    frequency?: string;
     publisher: string;
     ojsUrl: string;
     cover: string;
@@ -39,7 +39,7 @@ export type PublicationItem = {
     indexing: string; // 'Scopus Q1' | 'Scopus Q2' | 'SINTA 2' | 'SINTA 3' | dll.
     doi: string;
     doiUrl: string;
-    abstract: string;
+    abstract?: string;
     pdfUrl?: string;
 };
 

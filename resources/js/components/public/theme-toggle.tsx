@@ -1,7 +1,8 @@
-import { Check, Moon, Sun } from 'lucide-react';
+import { Check, Globe, Moon, Sun } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useAppearance } from '@/hooks/use-appearance';
+import { useLanguage } from '@/hooks/use-language';
 import { cn } from '@/lib/utils';
 
 /**
@@ -9,6 +10,7 @@ import { cn } from '@/lib/utils';
  */
 export function ThemeToggleButton({ className }: { className?: string }) {
     const { resolvedAppearance, updateAppearance } = useAppearance();
+    const { t } = useLanguage();
     const isDark = resolvedAppearance === 'dark';
 
     const toggleTheme = () => {
@@ -21,8 +23,16 @@ export function ThemeToggleButton({ className }: { className?: string }) {
             variant="outline"
             size="icon"
             onClick={toggleTheme}
-            aria-label={isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
-            title={isDark ? 'Ganti ke Light Mode' : 'Ganti ke Dark Mode'}
+            aria-label={
+                isDark
+                    ? t('Aktifkan mode terang', 'Switch to light mode')
+                    : t('Aktifkan mode gelap', 'Switch to dark mode')
+            }
+            title={
+                isDark
+                    ? t('Ganti ke Light Mode', 'Switch to Light Mode')
+                    : t('Ganti ke Dark Mode', 'Switch to Dark Mode')
+            }
             className={cn(
                 'size-9 rounded-full border-white/25 bg-white/10 text-white transition-colors hover:border-brand-yellow/70 hover:bg-white/20 hover:text-brand-yellow',
                 className,
@@ -38,10 +48,40 @@ export function ThemeToggleButton({ className }: { className?: string }) {
 }
 
 /**
- * Pop-up kotak kecil di pojok kanan bawah untuk mengatur Dark dan Light mode pada tampilan mobile/HP.
+ * Tombol pengalih bahasa (ID / EN) di sebelah kanan tombol Dark/Light mode untuk tampilan PC.
+ */
+export function LanguageToggleButton({ className }: { className?: string }) {
+    const { language, toggleLanguage, t } = useLanguage();
+    const label = t(
+        'Alih bahasa ke Bahasa Inggris (EN)',
+        'Switch language to Indonesian (ID)',
+    );
+
+    return (
+        <Button
+            type="button"
+            variant="outline"
+            onClick={toggleLanguage}
+            aria-label={label}
+            title={label}
+            className={cn(
+                'h-9 gap-1.5 rounded-full border-white/25 bg-white/10 px-2.5 text-xs font-bold tracking-wide text-white transition-colors hover:border-brand-yellow/70 hover:bg-white/20 hover:text-brand-yellow',
+                className,
+            )}
+        >
+            <Globe className="size-3.5 text-brand-yellow" />
+            <span>{language.toUpperCase()}</span>
+        </Button>
+    );
+}
+
+/**
+ * Kontrol mengambang ringkas di pojok kanan bawah untuk tampilan mobile/HP:
+ * tombol Dark/Light mode di atas (ukuran diperkecil) dan tombol alih bahasa tepat di bawahnya.
  */
 export function MobileThemePopup() {
     const { resolvedAppearance, updateAppearance } = useAppearance();
+    const { language, toggleLanguage, t } = useLanguage();
     const [open, setOpen] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
     const isDark = resolvedAppearance === 'dark';
@@ -77,21 +117,29 @@ export function MobileThemePopup() {
         };
     }, [open]);
 
+    const languageAriaLabel = t(
+        'Alih bahasa ke Bahasa Inggris (EN)',
+        'Switch language to Indonesian (ID)',
+    );
+
     return (
         <div
             ref={containerRef}
-            className="fixed right-4 bottom-4 z-50 flex flex-col items-end lg:hidden"
+            className="fixed right-3.5 bottom-3.5 z-50 flex flex-col items-end gap-1.5 lg:hidden"
         >
             {open && (
                 <div
                     role="dialog"
-                    aria-label="Pengaturan tema tampilan"
-                    className="mb-2 w-40 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-xl shadow-black/20"
+                    aria-label={t(
+                        'Pengaturan tema tampilan',
+                        'Display theme settings',
+                    )}
+                    className="mb-1 w-36 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-xl shadow-black/20"
                 >
-                    <p className="px-2.5 py-1 text-[11px] font-bold tracking-wide text-muted-foreground uppercase">
-                        Tema Tampilan
+                    <p className="px-2 py-1 text-[10px] font-bold tracking-wide text-muted-foreground uppercase">
+                        {t('Tema Tampilan', 'Theme')}
                     </p>
-                    <div className="mt-1 flex flex-col gap-1">
+                    <div className="mt-0.5 flex flex-col gap-1">
                         <button
                             type="button"
                             onClick={() => {
@@ -99,13 +147,13 @@ export function MobileThemePopup() {
                                 setOpen(false);
                             }}
                             className={cn(
-                                'flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors',
+                                'flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors',
                                 !isDark
                                     ? 'bg-primary-soft text-primary'
                                     : 'text-foreground/80 hover:bg-muted',
                             )}
                         >
-                            <span className="flex items-center gap-2">
+                            <span className="flex items-center gap-1.5">
                                 <Sun className="size-3.5 text-amber-500" />
                                 Light Mode
                             </span>
@@ -118,13 +166,13 @@ export function MobileThemePopup() {
                                 setOpen(false);
                             }}
                             className={cn(
-                                'flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors',
+                                'flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors',
                                 isDark
                                     ? 'bg-primary-soft text-primary'
                                     : 'text-foreground/80 hover:bg-muted',
                             )}
                         >
-                            <span className="flex items-center gap-2">
+                            <span className="flex items-center gap-1.5">
                                 <Moon className="size-3.5 text-primary" />
                                 Dark Mode
                             </span>
@@ -134,20 +182,40 @@ export function MobileThemePopup() {
                 </div>
             )}
 
+            {/* Tombol Dark/Light mode (atas, diperkecil agar ringkas) */}
             <Button
                 type="button"
                 variant="outline"
                 size="icon"
                 onClick={() => setOpen((value) => !value)}
                 aria-expanded={open}
-                aria-label="Pengaturan tema Dark dan Light mode"
-                className="size-11 rounded-xl border-border bg-card/95 text-foreground shadow-lg shadow-black/15 backdrop-blur-md hover:border-primary/40 hover:bg-primary-soft hover:text-primary"
+                aria-label={t(
+                    'Pengaturan tema Dark dan Light mode',
+                    'Dark and Light theme settings',
+                )}
+                className="size-8 rounded-lg border-border bg-card/95 text-foreground shadow-md shadow-black/15 backdrop-blur-md hover:border-primary/40 hover:bg-primary-soft hover:text-primary"
             >
                 {isDark ? (
-                    <Moon className="size-5 text-primary" />
+                    <Moon className="size-4 text-primary" />
                 ) : (
-                    <Sun className="size-5 text-amber-500" />
+                    <Sun className="size-4 text-amber-500" />
                 )}
+            </Button>
+
+            {/* Tombol alih bahasa tepat di bawah tombol Dark/Light mode */}
+            <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={() => {
+                    setOpen(false);
+                    toggleLanguage();
+                }}
+                aria-label={languageAriaLabel}
+                title={languageAriaLabel}
+                className="size-8 rounded-lg border-border bg-card/95 text-[11px] font-extrabold tracking-tight text-foreground shadow-md shadow-black/15 backdrop-blur-md hover:border-primary/40 hover:bg-primary-soft hover:text-primary"
+            >
+                {language.toUpperCase()}
             </Button>
         </div>
     );

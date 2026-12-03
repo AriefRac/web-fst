@@ -4,6 +4,9 @@ import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Meteors } from '@/components/ui/meteors';
+import { useLanguage } from '@/hooks/use-language';
+import { getFacultyName } from '@/i18n/core';
+import { localizeBanner } from '@/i18n/dummy-content';
 import { cn } from '@/lib/utils';
 import type { Banner } from '@/types/content';
 
@@ -14,6 +17,7 @@ type HeroSliderProps = {
 };
 
 export function HeroSlider({ banners, interval = 6000 }: HeroSliderProps) {
+    const { language, t } = useLanguage();
     const reduceMotion = useReducedMotion();
     const [selected, setSelected] = useState(0);
     const [paused, setPaused] = useState(false);
@@ -77,13 +81,13 @@ export function HeroSlider({ banners, interval = 6000 }: HeroSliderProps) {
         return null;
     }
 
-    const active = banners[activeIndex];
+    const active = localizeBanner(banners[activeIndex], language);
 
     return (
         <section
             className="relative isolate overflow-hidden bg-surface-purple dark:bg-neutral-950"
             aria-roledescription="carousel"
-            aria-label="Banner utama"
+            aria-label={t('Banner utama', 'Main banner')}
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
             onTouchStart={(e) => {
@@ -136,7 +140,10 @@ export function HeroSlider({ banners, interval = 6000 }: HeroSliderProps) {
                                 'bg-white dark:bg-transparent',
                         )}
                         aria-roledescription="slide"
-                        aria-label={`${activeIndex + 1} dari ${slideCount}`}
+                        aria-label={t(
+                            `${activeIndex + 1} dari ${slideCount}`,
+                            `${activeIndex + 1} of ${slideCount}`,
+                        )}
                     >
                         <picture>
                             {active.imageMobile && (
@@ -220,7 +227,7 @@ export function HeroSlider({ banners, interval = 6000 }: HeroSliderProps) {
                                 className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide backdrop-blur"
                             >
                                 <span className="size-1.5 rounded-full bg-brand-yellow" />
-                                Fakultas Sains dan Teknologi
+                                {getFacultyName(language)}
                             </m.span>
                             <m.h1
                                 variants={fadeUp}
@@ -348,7 +355,7 @@ export function HeroSlider({ banners, interval = 6000 }: HeroSliderProps) {
                             variant="ghost"
                             className="hidden size-10 rounded-full bg-transparent text-white/90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.8)] transition-all hover:scale-110 hover:bg-transparent hover:text-brand-yellow md:inline-flex"
                             onClick={scrollPrev}
-                            aria-label="Slide sebelumnya"
+                            aria-label={t('Slide sebelumnya', 'Previous slide')}
                         >
                             <ChevronLeft className="size-6 stroke-[2.75]" />
                         </Button>
@@ -359,7 +366,10 @@ export function HeroSlider({ banners, interval = 6000 }: HeroSliderProps) {
                                     key={banner.id}
                                     type="button"
                                     onClick={() => scrollTo(index)}
-                                    aria-label={`Ke slide ${index + 1}`}
+                                    aria-label={t(
+                                        `Ke slide ${index + 1}`,
+                                        `Go to slide ${index + 1}`,
+                                    )}
                                     aria-current={activeIndex === index}
                                     className={cn(
                                         'h-1.5 rounded-full bg-white/55 transition-all duration-300',
@@ -377,7 +387,7 @@ export function HeroSlider({ banners, interval = 6000 }: HeroSliderProps) {
                             variant="ghost"
                             className="hidden size-10 rounded-full bg-transparent text-white/90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.8)] transition-all hover:scale-110 hover:bg-transparent hover:text-brand-yellow md:inline-flex"
                             onClick={scrollNext}
-                            aria-label="Slide berikutnya"
+                            aria-label={t('Slide berikutnya', 'Next slide')}
                         >
                             <ChevronRight className="size-6 stroke-[2.75]" />
                         </Button>

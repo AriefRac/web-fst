@@ -4,6 +4,8 @@ import { AnimatedTestimonials } from '@/components/public/animated-testimonials'
 import { PageHeader } from '@/components/public/page-header';
 import { alumniTestimonials } from '@/data/dummy';
 import { site } from '@/data/site';
+import { useLanguage } from '@/hooks/use-language';
+import { translateStudyProgram } from '@/i18n/core';
 import { cn } from '@/lib/utils';
 
 const studyProgramFilters = [
@@ -16,6 +18,7 @@ const studyProgramFilters = [
 ] as const;
 
 export default function Alumni() {
+    const { language, t } = useLanguage();
     const [activeProdi, setActiveProdi] = useState<string>('Semua');
     const [activeIndex, setActiveIndex] = useState(0);
 
@@ -37,9 +40,12 @@ export default function Alumni() {
 
             {/* Tajuk halaman */}
             <PageHeader
-                eyebrow="Sivitas & Lulusan"
+                eyebrow={t('Sivitas & Lulusan', 'Community & Graduates')}
                 title={`Alumni ${site.facultyShort}`}
-                description={`Pandangan mereka tentang ${site.facultyShort} ${site.university}`}
+                description={t(
+                    `Pandangan mereka tentang ${site.facultyShort} ${site.university}`,
+                    `Their perspectives on ${site.facultyShort}, ${site.university}`,
+                )}
                 decoration="building"
             />
 
@@ -49,7 +55,10 @@ export default function Alumni() {
                     {/* Filter Program Studi */}
                     <div
                         role="tablist"
-                        aria-label="Filter testimoni alumni berdasarkan Program Studi"
+                        aria-label={t(
+                            'Filter testimoni alumni berdasarkan Program Studi',
+                            'Filter alumni testimonials by Study Program',
+                        )}
                         className="mb-8 flex flex-wrap justify-center gap-2"
                     >
                         {studyProgramFilters.map((prodi) => {
@@ -75,7 +84,9 @@ export default function Alumni() {
                                             : 'border-neutral-300/90 bg-card text-foreground hover:border-primary/40 hover:text-primary dark:border-neutral-700',
                                     )}
                                 >
-                                    <span>{prodi}</span>
+                                    <span>
+                                        {translateStudyProgram(prodi, language)}
+                                    </span>
                                     <span
                                         className={cn(
                                             'rounded-full px-1.5 py-0.5 text-[10px] leading-none font-bold tabular-nums',

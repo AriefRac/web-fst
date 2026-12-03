@@ -2,6 +2,8 @@ import { Link } from '@inertiajs/react';
 import { ZoomIn, ZoomOut } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/hooks/use-language';
+import { translateStudyProgram } from '@/i18n/core';
 import {
     resolveSlotVisual,
     type ChartThemeKey,
@@ -87,7 +89,11 @@ function ParentCapsuleNode({
     badge?: string;
     onSelect: (slot: OrgPositionSlot) => void;
 }) {
-    const { photoSrc, isFallbackPhoto, holderName } = resolveSlotVisual(slot);
+    const { language, t } = useLanguage();
+    const { photoSrc, isFallbackPhoto, holderName } = resolveSlotVisual(
+        slot,
+        language,
+    );
 
     return (
         <button
@@ -103,7 +109,7 @@ function ParentCapsuleNode({
             >
                 <img
                     src={photoSrc}
-                    alt={`Foto ${holderName}`}
+                    alt={t(`Foto ${holderName}`, `Photo of ${holderName}`)}
                     className={cn(
                         'size-full object-cover',
                         isFallbackPhoto
@@ -158,9 +164,16 @@ function LeafCapsuleNode({
     badge?: string;
     onSelect: (slot: OrgPositionSlot) => void;
 }) {
-    const { photoSrc, isFallbackPhoto, holderName } = resolveSlotVisual(slot);
+    const { language, t } = useLanguage();
+    const { photoSrc, isFallbackPhoto, holderName } = resolveSlotVisual(
+        slot,
+        language,
+    );
 
     if (slot.divisionCode === 'jabatan-fungsional') {
+        const prodiDisplay = slot.studyProgram
+            ? translateStudyProgram(slot.studyProgram, language)
+            : '';
         return (
             <Link
                 href="/dosen"
@@ -172,7 +185,9 @@ function LeafCapsuleNode({
                         theme.ringBg,
                     )}
                 >
-                    {slot.studyProgram?.slice(0, 3).toUpperCase() ?? 'KJF'}
+                    {prodiDisplay
+                        ? prodiDisplay.slice(0, 3).toUpperCase()
+                        : 'KJF'}
                 </div>
 
                 <div
@@ -187,7 +202,10 @@ function LeafCapsuleNode({
                             theme.pillText,
                         )}
                     >
-                        Prodi {slot.studyProgram}
+                        {t(
+                            `Prodi ${slot.studyProgram}`,
+                            `${prodiDisplay} Program`,
+                        )}
                     </span>
                     <p className="mt-0.5 text-[10px] font-semibold text-white/95">
                         {slot.title}
@@ -211,7 +229,7 @@ function LeafCapsuleNode({
             >
                 <img
                     src={photoSrc}
-                    alt={`Foto ${holderName}`}
+                    alt={t(`Foto ${holderName}`, `Photo of ${holderName}`)}
                     className={cn(
                         'size-full object-cover',
                         isFallbackPhoto
@@ -262,6 +280,7 @@ function ProdiPairCapsuleNode({
     node: Extract<OrgChartTreeNode, { kind: 'prodi-pair' }>;
     onSelect: (slot: OrgPositionSlot) => void;
 }) {
+    const { language, t } = useLanguage();
     const slots = [node.chair, node.secretary].filter(
         (s): s is OrgPositionSlot => Boolean(s),
     );
@@ -274,11 +293,14 @@ function ProdiPairCapsuleNode({
                 </span>
             )}
             <p className="mb-1.5 text-[10px] font-extrabold tracking-wide uppercase">
-                Prodi {node.studyProgram}
+                {t(
+                    `Prodi ${node.studyProgram}`,
+                    `${translateStudyProgram(node.studyProgram, language)} Program`,
+                )}
             </p>
             <div className="space-y-1">
                 {slots.map((slot) => {
-                    const visual = resolveSlotVisual(slot);
+                    const visual = resolveSlotVisual(slot, language);
                     return (
                         <button
                             key={slot.slotCode}
@@ -509,6 +531,7 @@ type OrgChartViewProps = {
 
 /** Versi Bagan dinamis bergaya Color-Coded Hierarchy: garis sambung otomatis mengikuti struktur organisasi. */
 export function OrgChartView({ treeNodes, onSelectSlot }: OrgChartViewProps) {
+    const { t } = useLanguage();
     const [compactZoom, setCompactZoom] = useState(false);
 
     return (
@@ -525,12 +548,12 @@ export function OrgChartView({ treeNodes, onSelectSlot }: OrgChartViewProps) {
                     {compactZoom ? (
                         <>
                             <ZoomIn className="size-3.5" />
-                            Perbesar 100%
+                            {t('Perbesar 100%', 'Zoom 100%')}
                         </>
                     ) : (
                         <>
                             <ZoomOut className="size-3.5" />
-                            Perkecil 80%
+                            {t('Perkecil 80%', 'Zoom 80%')}
                         </>
                     )}
                 </Button>

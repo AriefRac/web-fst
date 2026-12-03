@@ -13,6 +13,8 @@ import type {
     OrgPositionSlot,
     OrgTier,
     PostSummary,
+    ProgramAccreditation,
+    ScholarshipSummary,
     SekilasFstContent,
     StudyProgramSummary,
 } from '@/types/content';
@@ -940,6 +942,9 @@ export const studyPrograms: StudyProgramSummary[] = [
         slug: 'matematika',
         degree: 'S1',
         accreditation: 'Unggul',
+        description:
+            'Mengembangkan fondasi matematika murni, komputasi, statistika, serta pemodelan analitis untuk pemecahan masalah sains dan industri.',
+        coverImage: img('prodi-matematika', 800, 800),
         href: '/program-studi/matematika',
     },
     {
@@ -948,6 +953,9 @@ export const studyPrograms: StudyProgramSummary[] = [
         slug: 'kimia',
         degree: 'S1',
         accreditation: 'Baik Sekali',
+        description:
+            'Mempelajari struktur materi, sintesis senyawa, kimia analisis, dan riset laboratorium terapan berwawasan lingkungan dan halal.',
+        coverImage: img('prodi-kimia', 800, 800),
         href: '/program-studi/kimia',
     },
     {
@@ -956,6 +964,9 @@ export const studyPrograms: StudyProgramSummary[] = [
         slug: 'biologi',
         degree: 'S1',
         accreditation: 'Unggul',
+        description:
+            'Mengkaji keanekaragaman hayati, bioteknologi, ekologi, dan konservasi sumber daya alam melalui riset lapangan dan laboratorium.',
+        coverImage: img('prodi-biologi', 800, 800),
         href: '/program-studi/biologi',
     },
     {
@@ -964,6 +975,9 @@ export const studyPrograms: StudyProgramSummary[] = [
         slug: 'fisika',
         degree: 'S1',
         accreditation: 'Baik Sekali',
+        description:
+            'Mendalami fisika teoretis, material, instrumentasi, dan energi terbarukan untuk inovasi teknologi berbasis prinsip fisis.',
+        coverImage: img('prodi-fisika', 800, 800),
         href: '/program-studi/fisika',
     },
     {
@@ -972,8 +986,122 @@ export const studyPrograms: StudyProgramSummary[] = [
         slug: 'informatika',
         degree: 'S1',
         accreditation: 'Unggul',
+        description:
+            'Pendidikan bidang rekayasa perangkat lunak, kecerdasan buatan, sistem informasi, dan keamanan siber untuk solusi teknologi modern.',
+        coverImage: img('prodi-informatika', 800, 800),
         logo: '/images/prodi/informatika.png',
         href: '/program-studi/informatika',
+    },
+];
+
+export const programAccreditations: ProgramAccreditation[] = [
+    {
+        id: 1,
+        studyProgram: 'Matematika',
+        degree: 'S1',
+        accreditation: 'Unggul',
+        validUntil: '14 Agustus 2030',
+        decreeNumber: 'SK LAMSAMA No. 042/SK/LAMSAMA/Akred/S/VIII/2025',
+        issuer: 'LAMSAMA',
+        certificateUrl: '#sertifikat-matematika',
+    },
+    {
+        id: 2,
+        studyProgram: 'Kimia',
+        degree: 'S1',
+        accreditation: 'Baik Sekali',
+        validUntil: '20 November 2028',
+        decreeNumber: 'SK LAMSAMA No. 118/SK/LAMSAMA/Akred/S/XI/2023',
+        issuer: 'LAMSAMA',
+        certificateUrl: '#sertifikat-kimia',
+    },
+    {
+        id: 3,
+        studyProgram: 'Biologi',
+        degree: 'S1',
+        accreditation: 'Unggul',
+        validUntil: '12 Juli 2030',
+        decreeNumber: 'SK LAMSAMA No. 031/SK/LAMSAMA/Akred/S/VII/2025',
+        issuer: 'LAMSAMA',
+        certificateUrl: '#sertifikat-biologi',
+    },
+    {
+        id: 4,
+        studyProgram: 'Fisika',
+        degree: 'S1',
+        accreditation: 'Baik Sekali',
+        validUntil: '28 September 2028',
+        decreeNumber: 'SK LAMSAMA No. 089/SK/LAMSAMA/Akred/S/IX/2023',
+        issuer: 'LAMSAMA',
+        certificateUrl: '#sertifikat-fisika',
+    },
+    {
+        id: 5,
+        studyProgram: 'Informatika',
+        degree: 'S1',
+        accreditation: 'Unggul',
+        validUntil: '19 Juni 2030',
+        decreeNumber: 'SK LAM-INFOKOM No. 074/SK/LAM-INFOKOM/Ak/S/VI/2025',
+        issuer: 'LAM-INFOKOM',
+        certificateUrl: '#sertifikat-informatika',
+    },
+];
+
+export const scholarships: ScholarshipSummary[] = [
+    {
+        id: 1,
+        title: 'Beasiswa KIP Kuliah Merdeka 2026',
+        provider: 'Kemendikbudristek & Kemenag RI',
+        shortDescription:
+            'Bantuan biaya pendidikan UKT penuh serta subsidi biaya hidup setiap semester bagi mahasiswa baru berprestasi dari keluarga kurang mampu.',
+        poster: img('beasiswa-kip', 800, 1000),
+        registrationStart: '2026-11-01',
+        registrationEnd: '2026-12-31',
+        registrationUrl: 'https://kip-kuliah.kemdikbud.go.id/',
+    },
+    {
+        id: 2,
+        title: 'Beasiswa Bank Indonesia (GenBI) 2026',
+        provider: 'Bank Indonesia KPw Provinsi Banten',
+        shortDescription:
+            'Program beasiswa dan pembinaan kepemimpinan bagi mahasiswa S1 FST berprestasi aktif berorganisasi untuk bergabung di komunitas Generasi Baru Indonesia.',
+        poster: img('beasiswa-genbi', 800, 1000),
+        registrationStart: '2026-11-15',
+        registrationEnd: '2026-12-20',
+        registrationUrl: 'https://www.bi.go.id/',
+    },
+    {
+        id: 3,
+        title: 'Beasiswa Cendekia BAZNAS (BCB)',
+        provider: 'BAZNAS Republik Indonesia',
+        shortDescription:
+            'Subsidi UKT dan pendampingan pengembangan diri bagi mahasiswa aktif semester 5 seluruh program studi sains dan teknologi yang memiliki komitmen riset dan dakwah.',
+        poster: img('beasiswa-baznas', 800, 1000),
+        registrationStart: '2027-01-10',
+        registrationEnd: '2027-02-20',
+        registrationUrl: 'https://baznas.go.id/pendayagunaan/beasiswa',
+    },
+    {
+        id: 4,
+        title: 'Beasiswa Prestasi Akademik & Tahfidz UIN SMH Banten',
+        provider: 'UIN Sultan Maulana Hasanuddin Banten',
+        shortDescription:
+            'Apresiasi keringanan UKT hingga 100% bagi mahasiswa FST peraih juara kompetisi sains/teknologi tingkat nasional maupun penghafal Al-Qur’an minimal 10 juz.',
+        poster: img('beasiswa-tahfidz', 800, 1000),
+        registrationStart: '2026-10-01',
+        registrationEnd: '2026-11-25',
+        registrationUrl: 'https://uinbanten.ac.id/',
+    },
+    {
+        id: 5,
+        title: 'Beasiswa Riset & Inovasi Sains Teknologi Mitra Industri',
+        provider: 'Konsorsium Mitra Industri Banten',
+        shortDescription:
+            'Dukungan dana tugas akhir dan bantuan biaya kuliah bagi mahasiswa tingkat akhir yang meneliti bidang energi terbarukan, bioteknologi, material, atau AI.',
+        poster: img('beasiswa-riset', 800, 1000),
+        registrationStart: '2026-12-15',
+        registrationEnd: '2027-01-31',
+        registrationUrl: 'https://pmb.uinbanten.ac.id/',
     },
 ];
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\TranslationController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -16,14 +17,28 @@ Route::inertia('/', 'public/home')->name('home');
 Route::inertia('/profil/sambutan-dekan', 'public/profil/sambutan-dekan')->name('profil.sambutan-dekan');
 Route::inertia('/profil/sekilas-fst', 'public/profil/sekilas-fst')->name('profil.sekilas-fst');
 Route::inertia('/struktur-organisasi', 'public/profil/struktur-organisasi')->name('struktur-organisasi.index');
+Route::inertia('/akreditasi', 'public/akreditasi')->name('akreditasi.index');
 
 // Halaman Sivitas
 Route::inertia('/dosen', 'public/dosen')->name('dosen.index');
 Route::inertia('/alumni', 'public/alumni')->name('alumni.index');
 
+// Halaman Tata Kelola
+Route::inertia('/fasilitas', 'public/fasilitas')->name('fasilitas.index');
+Route::inertia('/zona-integritas', 'public/zona-integritas')->name('zona-integritas.index');
+
 // Halaman Berita (data dummy di frontend, nanti diganti controller)
 Route::inertia('berita', 'public/berita')->name('berita.index');
 Route::inertia('berita/{slug}', 'public/berita-detail')->name('berita.show');
+
+// Halaman Akademik
+Route::inertia('/program-studi', 'public/program-studi')->name('program-studi.index');
+Route::inertia('/program-studi/{slug}', 'public/placeholder', [
+    'title' => 'Detail Program Studi',
+    'eyebrow' => 'Akademik',
+    'decoration' => 'dna-emblem',
+])->name('program-studi.show');
+Route::inertia('/beasiswa', 'public/beasiswa')->name('beasiswa.index');
 
 // Halaman Penelitian & Jurnal Ilmiah per Program Studi
 Route::inertia('penelitian', 'public/penelitian', ['prodiKey' => 'informatika'])->name('penelitian.index');
@@ -35,7 +50,7 @@ Route::inertia('informatika', 'public/penelitian', ['prodiKey' => 'informatika']
 
 // Halaman Layanan Administrasi, Zona Integritas & Pengaduan
 Route::inertia('layanan-administrasi', 'public/layanan-administrasi', ['initialTab' => 'layanan'])->name('layanan-administrasi.index');
-Route::inertia('kritik-saran', 'public/layanan-administrasi', ['initialTab' => 'pengaduan'])->name('kritik-saran.index');
+Route::inertia('kritik-saran', 'public/kritik-saran')->name('kritik-saran.index');
 
 // Halaman Informasi & Layanan: Agenda, Pengumuman, Dokumen
 Route::inertia('agenda', 'public/agenda')->name('agenda.index');
@@ -44,22 +59,18 @@ Route::inertia('dokumen', 'public/dokumen')->name('dokumen.index');
 
 $placeholders = [
     // Profil
-    'profil'               => 'Profil Fakultas',
+    'profil' => 'Profil Fakultas',
 
     // Akademik
-    'program-studi'        => 'Program Studi',
-    'kalender'             => 'Kalender Akademik',
-    'beasiswa'             => 'Beasiswa',
-    'etika-mahasiswa'      => 'Etika Mahasiswa',
-    'akreditasi'           => 'Akreditasi',
+    'kalender' => 'Kalender Akademik',
+    'panduan-akademik' => 'Panduan Akademik',
+    'etika-mahasiswa' => 'Etika Mahasiswa',
 ];
 
 $placeholderHeaders = [
-    'akreditasi'          => ['eyebrow' => 'Profil Fakultas', 'decoration' => 'building'],
-    'program-studi'       => ['eyebrow' => 'Akademik', 'decoration' => 'dna-emblem'],
-    'kalender'            => ['eyebrow' => 'Akademik', 'decoration' => 'dna-emblem'],
-    'beasiswa'            => ['eyebrow' => 'Akademik', 'decoration' => 'dna-emblem'],
-    'etika-mahasiswa'     => ['eyebrow' => 'Akademik', 'decoration' => 'dna-emblem'],
+    'kalender' => ['eyebrow' => 'Akademik', 'decoration' => 'dna-emblem'],
+    'panduan-akademik' => ['eyebrow' => 'Akademik', 'decoration' => 'dna-emblem'],
+    'etika-mahasiswa' => ['eyebrow' => 'Akademik', 'decoration' => 'dna-emblem'],
 ];
 
 foreach ($placeholders as $path => $title) {
@@ -74,6 +85,10 @@ foreach ($placeholders as $path => $title) {
 | CMS (sementara memakai dashboard bawaan starter kit)
 |--------------------------------------------------------------------------
 */
+
+Route::post('/api/translate-batch', TranslationController::class)
+    ->middleware('throttle:60,1')
+    ->name('api.translate-batch');
 
 Route::middleware(['auth'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');

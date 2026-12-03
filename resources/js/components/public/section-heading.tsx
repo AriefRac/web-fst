@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
+import { useLanguage } from '@/hooks/use-language';
 import { cn } from '@/lib/utils';
 
 type SectionHeadingProps = {
@@ -14,10 +15,12 @@ export function SectionHeading({
     eyebrow,
     title,
     moreHref,
-    moreLabel = 'Lihat semua',
+    moreLabel,
     align = 'left',
 }: SectionHeadingProps) {
+    const { t } = useLanguage();
     const centered = align === 'center';
+    const resolvedMoreLabel = moreLabel ?? t('Lihat semua', 'View all');
 
     return (
         <div
@@ -41,7 +44,7 @@ export function SectionHeading({
                     href={moreHref}
                     className="group inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary hover:text-primary-strong"
                 >
-                    {moreLabel}
+                    {resolvedMoreLabel}
                     <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                 </Link>
             )}

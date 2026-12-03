@@ -12,13 +12,9 @@ import { PageHeader } from '@/components/public/page-header';
 import { SectionHeading } from '@/components/public/section-heading';
 import { sekilasFst } from '@/data/dummy';
 import { site } from '@/data/site';
-
-const sectionAnchors = [
-    { href: '#sejarah', label: 'Timeline & Sejarah' },
-    { href: '#visi-misi', label: 'Visi & Misi' },
-    { href: '#tujuan', label: 'Tujuan FST' },
-    { href: '#sasaran-strategis', label: 'Sasaran Strategis' },
-];
+import { useLanguage } from '@/hooks/use-language';
+import { getFacultyName } from '@/i18n/core';
+import { localizeSekilasFst } from '@/i18n/dummy-content';
 
 const objectiveIcons: LucideIcon[] = [
     GraduationCap,
@@ -36,20 +32,46 @@ function scrollToSection(hash: string) {
 }
 
 export default function SekilasFst() {
+    const { language, t } = useLanguage();
+    const facultyName = getFacultyName(language);
+    const content = localizeSekilasFst(sekilasFst, language);
+
+    const sectionAnchors = [
+        {
+            href: '#sejarah',
+            label: t('Timeline & Sejarah', 'Timeline & History'),
+        },
+        { href: '#visi-misi', label: t('Visi & Misi', 'Vision & Mission') },
+        { href: '#tujuan', label: t('Tujuan FST', 'FST Objectives') },
+        {
+            href: '#sasaran-strategis',
+            label: t('Sasaran Strategis', 'Strategic Targets'),
+        },
+    ];
+
     return (
         <>
-            <Head title="Sekilas FST" />
+            <Head title={t('Sekilas FST', 'About FST')} />
 
             {/* Tajuk halaman & navigasi cepat antar bagian */}
             <PageHeader
-                eyebrow="Profil Fakultas"
-                title={`Sekilas ${site.facultyShort}`}
-                description={`Mengenal perjalanan sejarah, tonggak perkembangan, visi dan misi, tujuan, serta sasaran strategis ${site.facultyName} ${site.university}.`}
+                eyebrow={t('Profil Fakultas', 'Faculty Profile')}
+                title={t(
+                    `Sekilas ${site.facultyShort}`,
+                    `About ${site.facultyShort}`,
+                )}
+                description={t(
+                    `Mengenal perjalanan sejarah, tonggak perkembangan, visi dan misi, tujuan, serta sasaran strategis ${facultyName} ${site.university}.`,
+                    `Discover the historical journey, key milestones, vision and mission, objectives, and strategic targets of the ${facultyName}, ${site.university}.`,
+                )}
                 containerClassName="max-w-6xl"
                 decoration="building"
             >
                 <nav
-                    aria-label="Navigasi bagian Sekilas FST"
+                    aria-label={t(
+                        'Navigasi bagian Sekilas FST',
+                        'About FST section navigation',
+                    )}
                     className="mt-7 flex flex-wrap gap-2.5"
                 >
                     {sectionAnchors.map((item) => (
@@ -77,15 +99,18 @@ export default function SekilasFst() {
                             <div className="rounded-2xl border-2 border-neutral-300/90 bg-muted/30 p-5 md:p-6 dark:border-neutral-700 dark:bg-neutral-900/60">
                                 <div className="border-b-2 border-neutral-300/90 pb-4 dark:border-neutral-700">
                                     <p className="text-xs font-bold tracking-[0.18em] text-primary uppercase">
-                                        Jejak Langkah
+                                        {t('Jejak Langkah', 'Milestones')}
                                     </p>
                                     <h2 className="mt-1 text-xl font-bold tracking-tight text-foreground md:text-2xl">
-                                        Timeline Sejarah FST
+                                        {t(
+                                            'Timeline Sejarah FST',
+                                            'FST Historical Timeline',
+                                        )}
                                     </h2>
                                 </div>
 
                                 <ol className="relative mt-5 space-y-3.5 before:absolute before:top-2 before:bottom-3 before:left-[7px] before:w-0.5 before:bg-primary/40">
-                                    {sekilasFst.timeline.map((item) => (
+                                    {content.timeline.map((item) => (
                                         <li
                                             key={item.year}
                                             className="relative flex items-start gap-3 pl-6"
@@ -113,11 +138,14 @@ export default function SekilasFst() {
                             <div className="flex flex-col rounded-2xl border-2 border-neutral-300/90 bg-card p-5 md:p-6 lg:absolute lg:inset-0 dark:border-neutral-700">
                                 <div className="shrink-0 border-b-2 border-neutral-300/90 pb-4 dark:border-neutral-700">
                                     <p className="text-xs font-bold tracking-[0.18em] text-primary uppercase">
-                                        Latar Belakang &amp; Sejarah
+                                        {t(
+                                            'Latar Belakang & Sejarah',
+                                            'Background & History',
+                                        )}
                                     </p>
                                     <h2 className="mt-1 inline-flex max-w-full flex-col">
                                         <span className="text-lg font-bold tracking-tight text-foreground sm:text-xl md:text-2xl">
-                                            {site.facultyName}
+                                            {facultyName}
                                         </span>
                                         <span className="mt-0.5 text-[12.5px] font-semibold tracking-tight text-muted-foreground [text-align-last:justify] sm:text-[14px] md:text-[17px]">
                                             {site.university}
@@ -127,10 +155,13 @@ export default function SekilasFst() {
 
                                 <div
                                     tabIndex={0}
-                                    aria-label="Naskah Sejarah Fakultas Sains dan Teknologi"
+                                    aria-label={t(
+                                        'Naskah Sejarah Fakultas Sains dan Teknologi',
+                                        'History of the Faculty of Science and Technology',
+                                    )}
                                     className="mt-4 max-h-56 min-h-0 flex-1 [scrollbar-width:thin] space-y-3.5 overflow-y-auto pr-2 text-sm leading-relaxed text-foreground/85 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none sm:max-h-64 md:text-base lg:max-h-none"
                                 >
-                                    {sekilasFst.historyParagraphs.map(
+                                    {content.historyParagraphs.map(
                                         (paragraph, idx) => (
                                             <p key={idx}>{paragraph}</p>
                                         ),
@@ -149,8 +180,8 @@ export default function SekilasFst() {
             >
                 <div className="mx-auto max-w-6xl px-4 md:px-6">
                     <SectionHeading
-                        eyebrow="Arah & Komitmen"
-                        title="Visi & Misi FST"
+                        eyebrow={t('Arah & Komitmen', 'Direction & Commitment')}
+                        title={t('Visi & Misi FST', 'FST Vision & Mission')}
                     />
 
                     {/* Kartu Visi (rata tengah, tanpa ikon) */}
@@ -161,21 +192,21 @@ export default function SekilasFst() {
                         />
 
                         <span className="text-xs font-bold tracking-[0.18em] text-brand-yellow uppercase">
-                            Visi Fakultas
+                            {t('Visi Fakultas', 'Faculty Vision')}
                         </span>
                         <p className="mx-auto mt-3 max-w-4xl text-xl leading-snug font-bold text-balance md:text-2xl">
-                            &ldquo;{sekilasFst.vision}&rdquo;
+                            &ldquo;{content.vision}&rdquo;
                         </p>
                     </div>
 
                     {/* Daftar Misi */}
                     <div className="mt-10">
                         <h3 className="mb-5 text-lg font-bold tracking-tight text-foreground md:text-xl">
-                            Misi Fakultas
+                            {t('Misi Fakultas', 'Faculty Mission')}
                         </h3>
 
                         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                            {sekilasFst.missions.map((mission, idx) => (
+                            {content.missions.map((mission, idx) => (
                                 <div
                                     key={idx}
                                     className="flex h-full flex-col rounded-2xl border-2 border-neutral-300/90 bg-card p-6 dark:border-neutral-700"
@@ -201,21 +232,21 @@ export default function SekilasFst() {
                         <div className="lg:col-span-4">
                             <div className="lg:sticky lg:top-28">
                                 <SectionHeading
-                                    eyebrow="Arah Tujuan"
-                                    title="Tujuan FST"
+                                    eyebrow={t('Arah Tujuan', 'Core Goals')}
+                                    title={t('Tujuan FST', 'FST Objectives')}
                                 />
                                 <p className="-mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
-                                    Lima tujuan utama penyelenggaraan
-                                    pendidikan, penelitian, pengabdian kepada
-                                    masyarakat, kerja sama, dan tata kelola di{' '}
-                                    {site.facultyName}.
+                                    {t(
+                                        `Lima tujuan utama penyelenggaraan pendidikan, penelitian, pengabdian kepada masyarakat, kerja sama, dan tata kelola di ${facultyName}.`,
+                                        `Five core objectives guiding education, research, community service, partnerships, and governance at the ${facultyName}.`,
+                                    )}
                                 </p>
                             </div>
                         </div>
 
                         {/* 5 Poin Tujuan FST */}
                         <ol className="space-y-4 lg:col-span-8">
-                            {sekilasFst.objectives.map((objective, idx) => {
+                            {content.objectives.map((objective, idx) => {
                                 const Icon = objectiveIcons[idx] ?? Target;
 
                                 return (
@@ -252,12 +283,15 @@ export default function SekilasFst() {
             >
                 <div className="mx-auto max-w-6xl px-4 md:px-6">
                     <SectionHeading
-                        eyebrow="Target Capaian"
-                        title="Sasaran Strategis FST"
+                        eyebrow={t('Target Capaian', 'Performance Targets')}
+                        title={t(
+                            'Sasaran Strategis FST',
+                            'FST Strategic Targets',
+                        )}
                     />
 
                     <ol className="grid gap-4 md:grid-cols-2">
-                        {sekilasFst.strategicTargets.map((target, idx) => (
+                        {content.strategicTargets.map((target, idx) => (
                             <li key={idx}>
                                 <div className="flex h-full items-start gap-4 rounded-2xl border-2 border-neutral-300/90 bg-card p-5 md:p-6 dark:border-neutral-700">
                                     <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-xs font-extrabold text-primary tabular-nums">

@@ -1,3 +1,4 @@
+import type { Language } from '@/hooks/use-language';
 import {
     DEFAULT_AVATAR_SILHOUETTE,
     programPhotoBgClasses,
@@ -501,10 +502,15 @@ export function buildDynamicOrgTree(
 }
 
 /** Mengembalikan foto, warna latar foto, dan nama pemangku slot (aman saat slot masih kosong). */
-export function resolveSlotVisual(slot: OrgPositionSlot) {
+export function resolveSlotVisual(
+    slot: OrgPositionSlot,
+    lang: Language = 'id',
+) {
     const photoSrc = slot.holder?.photo || DEFAULT_AVATAR_SILHOUETTE;
     const isFallbackPhoto = !slot.holder?.photo;
-    const holderName = slot.holder?.name ?? 'Belum ditetapkan';
+    const holderName =
+        slot.holder?.name ??
+        (lang === 'en' ? 'Unassigned' : 'Belum ditetapkan');
     const photoBgClass = slot.studyProgram
         ? (programPhotoBgClasses[slot.studyProgram] ?? 'bg-primary-soft')
         : 'bg-gradient-to-br from-primary-soft to-primary/15 dark:from-primary/25 dark:to-primary/10';

@@ -1,6 +1,7 @@
 import { Play } from 'lucide-react';
 import { AnimatePresence, m } from 'motion/react';
 import { useState } from 'react';
+import { useLanguage } from '@/hooks/use-language';
 
 type YoutubeEmbedProps = {
     videoId: string;
@@ -15,6 +16,7 @@ type YoutubeEmbedProps = {
  * Memakai youtube-nocookie.com agar tidak memasang cookie pelacak sebelum diputar.
  */
 export function YoutubeEmbed({ videoId, title, start = 0 }: YoutubeEmbedProps) {
+    const { t } = useLanguage();
     const [playing, setPlaying] = useState(false);
     // Versi WebP dari YouTube ±30-40% lebih kecil dari JPG; fallback ke JPG
     // kualitas sedang jika video tidak punya thumbnail resolusi tinggi.
@@ -45,7 +47,10 @@ export function YoutubeEmbed({ videoId, title, start = 0 }: YoutubeEmbedProps) {
                         type="button"
                         onClick={() => setPlaying(true)}
                         className="group absolute inset-0 size-full cursor-pointer"
-                        aria-label={`Putar video: ${title}`}
+                        aria-label={t(
+                            `Putar video: ${title}`,
+                            `Play video: ${title}`,
+                        )}
                         exit={{ opacity: 0 }}
                     >
                         <img

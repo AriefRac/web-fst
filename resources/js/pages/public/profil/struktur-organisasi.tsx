@@ -9,7 +9,6 @@ import {
     GitFork,
     GraduationCap,
     LayoutGrid,
-    Sparkles,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { OrgChartView } from '@/components/public/org-chart-view';
@@ -25,6 +24,17 @@ import {
 } from '@/components/ui/dialog';
 import { lecturers, orgDivisions, orgPositionSlots } from '@/data/dummy';
 import { site } from '@/data/site';
+import { useLanguage } from '@/hooks/use-language';
+import {
+    getFacultyName,
+    translateFunctionalPosition,
+    translateStudyProgram,
+} from '@/i18n/core';
+import {
+    localizeLecturer,
+    localizeOrgDivision,
+    localizeOrgPositionSlot,
+} from '@/i18n/dummy-content';
 import {
     buildDynamicDirectorySections,
     buildDynamicOrgTree,
@@ -76,6 +86,7 @@ function SubordinateSection({
     slots: OrgPositionSlot[];
     onSelect: (slot: OrgPositionSlot) => void;
 }) {
+    const { t } = useLanguage();
     if (slots.length === 0) {
         return null;
     }
@@ -90,7 +101,7 @@ function SubordinateSection({
             <p className="mb-5 inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground sm:text-sm">
                 <CornerDownRight className="size-3.5 text-primary" />
                 <span>
-                    Di bawah naungan{' '}
+                    {t('Di bawah naungan', 'Under')}{' '}
                     <span className="font-bold text-foreground">
                         {parentLabel}
                     </span>
@@ -118,6 +129,7 @@ function DirectoryDivisionSection({
     section: OrgDirectorySection;
     onSelectSlot: (slot: OrgPositionSlot) => void;
 }) {
+    const { language, t } = useLanguage();
     const { division, mode, primarySlots, prodiGroups, subordinateGroups } =
         section;
     const sectionId = `div-${division.code}`;
@@ -162,7 +174,10 @@ function DirectoryDivisionSection({
 
                     <Button asChild className="shrink-0 gap-2">
                         <Link href="/dosen">
-                            Lihat Direktori Dosen
+                            {t(
+                                'Lihat Direktori Dosen',
+                                'View Lecturer Directory',
+                            )}
                             <ArrowRight className="size-4" />
                         </Link>
                     </Button>
@@ -186,7 +201,10 @@ function DirectoryDivisionSection({
                                             'border-primary/25 bg-primary-soft text-primary',
                                     )}
                                 >
-                                    Prodi {kjf.studyProgram}
+                                    {t(
+                                        `Prodi ${kjf.studyProgram}`,
+                                        `${translateStudyProgram(kjf.studyProgram, language)} Program`,
+                                    )}
                                 </span>
                             )}
                         </Link>
@@ -224,7 +242,10 @@ function DirectoryDivisionSection({
                 </div>
             ) : (
                 <div className="rounded-xl border border-dashed bg-muted/20 p-6 text-sm text-muted-foreground">
-                    Belum ada jabatan terdaftar pada divisi ini.
+                    {t(
+                        'Belum ada jabatan terdaftar pada divisi ini.',
+                        'No positions registered in this division yet.',
+                    )}
                 </div>
             )}
 
@@ -241,43 +262,81 @@ function DirectoryDivisionSection({
 }
 
 export default function StrukturOrganisasi() {
+    const { language, t } = useLanguage();
+    const facultyName = getFacultyName(language);
     const [viewMode, setViewMode] = useState<ViewMode>('direktori');
-    const [selectedSlot, setSelectedSlot] = useState<OrgPositionSlot | null>(
+    const [selectedSlotCode, setSelectedSlotCode] = useState<string | null>(
         null,
     );
 
+    const localizedSlots = useMemo(
+        () =>
+            orgPositionSlots.map((slot) =>
+                localizeOrgPositionSlot(slot, language),
+            ),
+        [language],
+    );
+    const localizedDivisions = useMemo(
+        () => orgDivisions.map((div) => localizeOrgDivision(div, language)),
+        [language],
+    );
+
     const { divisionsByCode, sections: directorySections } = useMemo(
-        () => buildDynamicDirectorySections(orgPositionSlots, orgDivisions),
-        [],
+        () => buildDynamicDirectorySections(localizedSlots, localizedDivisions),
+        [localizedDivisions, localizedSlots],
     );
     const chartTree = useMemo(
-        () => buildDynamicOrgTree(orgPositionSlots, orgDivisions),
-        [],
+        () => buildDynamicOrgTree(localizedSlots, localizedDivisions),
+        [localizedDivisions, localizedSlots],
     );
-    const linkedLecturer = useMemo(
+
+    const selectedSlot = useMemo(
+        () =>
+            selectedSlotCode
+                ? (localizedSlots.find(
+                      (s) => s.slotCode === selectedSlotCode,
+                  ) ?? null)
+                : null,
+        [localizedSlots, selectedSlotCode],
+    );
+    const rawLinkedLecturer = useMemo(
         () => findLinkedLecturer(selectedSlot, lecturers),
         [selectedSlot],
     );
+    const linkedLecturer = rawLinkedLecturer
+        ? localizeLecturer(rawLinkedLecturer, language)
+        : null;
 
     const selectedVisual = selectedSlot
-        ? resolveSlotVisual(selectedSlot)
+        ? resolveSlotVisual(selectedSlot, language)
         : null;
+
+    const handleSelectSlot = (slot: OrgPositionSlot) =>
+        setSelectedSlotCode(slot.slotCode);
 
     return (
         <>
-            <Head title="Struktur Organisasi" />
+            <Head
+                title={t('Struktur Organisasi', 'Organizational Structure')}
+            />
 
             {/* Tajuk halaman */}
             <PageHeader
-                eyebrow="Profil Fakultas"
-                title="Struktur Organisasi"
-                description={`Susunan pimpinan dekanat, pengelola program studi, unit laboratorium, dan layanan administrasi ${site.facultyName} ${site.university}.`}
+                eyebrow={t('Profil Fakultas', 'Faculty Profile')}
+                title={t('Struktur Organisasi', 'Organizational Structure')}
+                description={t(
+                    `Susunan pimpinan dekanat, pengelola program studi, unit laboratorium, dan layanan administrasi ${facultyName} ${site.university}.`,
+                    `Leadership structure of the Dean's Office, study program heads, laboratory units, and administrative services at the ${facultyName}, ${site.university}.`,
+                )}
                 decoration="building"
             >
                 {viewMode === 'direktori' && (
                     <nav
-                        aria-label="Navigasi bagian Struktur Organisasi"
-                        className="mt-7 flex flex-wrap gap-2.5"
+                        aria-label={t(
+                            'Navigasi bagian Struktur Organisasi',
+                            'Organizational structure section navigation',
+                        )}
+                        className="mt-6 flex max-w-xl flex-wrap gap-2"
                     >
                         {directorySections.map((section) => (
                             <a
@@ -289,7 +348,7 @@ export default function StrukturOrganisasi() {
                                         `#div-${section.division.code}`,
                                     );
                                 }}
-                                className="inline-flex items-center rounded-full border-2 border-neutral-300/90 bg-card px-4 py-2 text-xs font-semibold text-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-primary hover:text-primary-foreground md:text-sm dark:border-neutral-700"
+                                className="inline-flex items-center rounded-full border border-neutral-300/90 bg-card px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-primary hover:text-primary-foreground dark:border-neutral-700"
                             >
                                 {section.division.name}
                             </a>
@@ -303,26 +362,19 @@ export default function StrukturOrganisasi() {
                 <div className="mx-auto max-w-7xl px-4 md:px-6">
                     {/* Bar Pengalih Mode Tampilan */}
                     <div className="mb-12 flex flex-col gap-4 rounded-xl border bg-muted/25 p-4 sm:flex-row sm:items-center sm:justify-between dark:bg-neutral-900/40">
-                        <div>
-                            <p className="text-sm font-bold text-foreground">
-                                Tampilan Struktur Organisasi
-                            </p>
-                            <p className="text-xs text-muted-foreground">
-                                Pilih{' '}
-                                <span className="font-semibold text-foreground">
-                                    Versi Direktori
-                                </span>{' '}
-                                untuk tampilan kartu per divisi atau{' '}
-                                <span className="font-semibold text-foreground">
-                                    Versi Bagan
-                                </span>{' '}
-                                untuk melihat alur hierarki ringkas.
-                            </p>
-                        </div>
+                        <p className="text-sm font-bold text-foreground">
+                            {t(
+                                'Tampilan Struktur Organisasi',
+                                'Organizational Structure View',
+                            )}
+                        </p>
 
                         <div
                             role="tablist"
-                            aria-label="Pilih versi tampilan struktur organisasi"
+                            aria-label={t(
+                                'Pilih versi tampilan struktur organisasi',
+                                'Select organizational structure view mode',
+                            )}
                             className="inline-flex self-start rounded-lg border bg-card p-1 shadow-xs sm:self-auto"
                         >
                             <button
@@ -338,7 +390,7 @@ export default function StrukturOrganisasi() {
                                 )}
                             >
                                 <LayoutGrid className="size-4" />
-                                Versi Direktori
+                                {t('Versi Direktori', 'Directory View')}
                             </button>
                             <button
                                 type="button"
@@ -353,7 +405,7 @@ export default function StrukturOrganisasi() {
                                 )}
                             >
                                 <GitFork className="size-4" />
-                                Versi Bagan
+                                {t('Versi Bagan', 'Chart View')}
                             </button>
                         </div>
                     </div>
@@ -361,7 +413,7 @@ export default function StrukturOrganisasi() {
                     {viewMode === 'bagan' ? (
                         <OrgChartView
                             treeNodes={chartTree}
-                            onSelectSlot={setSelectedSlot}
+                            onSelectSlot={handleSelectSlot}
                         />
                     ) : (
                         <div className="space-y-16 md:space-y-20">
@@ -369,7 +421,7 @@ export default function StrukturOrganisasi() {
                                 <DirectoryDivisionSection
                                     key={section.division.code}
                                     section={section}
-                                    onSelectSlot={setSelectedSlot}
+                                    onSelectSlot={handleSelectSlot}
                                 />
                             ))}
                         </div>
@@ -382,7 +434,7 @@ export default function StrukturOrganisasi() {
                 open={selectedSlot !== null}
                 onOpenChange={(open) => {
                     if (!open) {
-                        setSelectedSlot(null);
+                        setSelectedSlotCode(null);
                     }
                 }}
             >
@@ -399,7 +451,10 @@ export default function StrukturOrganisasi() {
                                     >
                                         <img
                                             src={selectedVisual.photoSrc}
-                                            alt={`Foto ${selectedVisual.holderName}`}
+                                            alt={t(
+                                                `Foto ${selectedVisual.holderName}`,
+                                                `Photo of ${selectedVisual.holderName}`,
+                                            )}
                                             className={cn(
                                                 'size-full object-cover',
                                                 selectedVisual.isFallbackPhoto
@@ -420,8 +475,11 @@ export default function StrukturOrganisasi() {
                                                 selectedSlot.divisionCode
                                             ]?.name ??
                                                 (selectedSlot.studyProgram
-                                                    ? `Program Studi ${selectedSlot.studyProgram}`
-                                                    : site.facultyName)}
+                                                    ? t(
+                                                          `Program Studi ${selectedSlot.studyProgram}`,
+                                                          `${translateStudyProgram(selectedSlot.studyProgram, language)} Study Program`,
+                                                      )
+                                                    : facultyName)}
                                         </DialogDescription>
                                     </div>
                                 </div>
@@ -436,12 +494,16 @@ export default function StrukturOrganisasi() {
                                         ) : (
                                             <Building2 className="size-3.5 text-primary" />
                                         )}
-                                        Kode Slot: {selectedSlot.slotCode}
+                                        {t('Kode Slot', 'Slot Code')}:{' '}
+                                        {selectedSlot.slotCode}
                                     </span>
                                     {linkedLecturer && (
                                         <span className="inline-flex items-center gap-1 rounded-full border bg-muted/60 px-2.5 py-1 font-medium text-muted-foreground">
                                             <Briefcase className="size-3.5 text-primary" />
-                                            {linkedLecturer.functionalPosition}
+                                            {translateFunctionalPosition(
+                                                linkedLecturer.functionalPosition,
+                                                language,
+                                            )}
                                         </span>
                                     )}
                                 </div>
@@ -450,19 +512,16 @@ export default function StrukturOrganisasi() {
                                     'pranata-lab-pendidikan' && (
                                     <div className="rounded-xl border border-primary/20 bg-primary-soft/40 p-3.5 text-xs leading-relaxed text-foreground">
                                         <p className="font-bold text-primary">
-                                            Kedudukan &amp; Tugas (PermenPANRB
-                                            No. 7 Tahun 2019)
+                                            {t(
+                                                'Kedudukan & Tugas (PermenPANRB No. 7 Tahun 2019)',
+                                                'Role & Duties (PermenPANRB No. 7 of 2019)',
+                                            )}
                                         </p>
                                         <p className="mt-1 text-muted-foreground">
-                                            Berkedudukan sebagai pelaksana
-                                            teknis fungsional pengelolaan
-                                            laboratorium pendidikan di bawah
-                                            koordinasi Kepala Laboratorium dan
-                                            Pimpinan Fakultas, meliputi
-                                            perencanaan, pengoperasian peralatan
-                                            &amp; bahan, pemeliharaan, evaluasi
-                                            sistem kerja, serta pengembangan
-                                            kegiatan laboratorium.
+                                            {t(
+                                                'Berkedudukan sebagai pelaksana teknis fungsional pengelolaan laboratorium pendidikan di bawah koordinasi Kepala Laboratorium dan Pimpinan Fakultas, meliputi perencanaan, pengoperasian peralatan & bahan, pemeliharaan, evaluasi sistem kerja, serta pengembangan kegiatan laboratorium.',
+                                                'Serves as a functional technical officer managing educational laboratories under the coordination of the Head of Laboratory and Faculty Leadership, covering planning, operation of equipment and materials, maintenance, system evaluation, and development of laboratory activities.',
+                                            )}
                                         </p>
                                     </div>
                                 )}
@@ -470,9 +529,11 @@ export default function StrukturOrganisasi() {
                                 {linkedLecturer && (
                                     <>
                                         <div>
-                                            <h4 className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wider text-primary uppercase">
-                                                <Sparkles className="size-3.5" />
-                                                Bidang Keahlian
+                                            <h4 className="mb-2 text-xs font-bold tracking-wider text-primary uppercase">
+                                                {t(
+                                                    'Bidang Keahlian',
+                                                    'Areas of Expertise',
+                                                )}
                                             </h4>
                                             <div className="flex flex-wrap gap-1.5">
                                                 {linkedLecturer.expertise.map(
@@ -494,7 +555,10 @@ export default function StrukturOrganisasi() {
                                             <div>
                                                 <h4 className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wider text-primary uppercase">
                                                     <GraduationCap className="size-3.5" />
-                                                    Riwayat Pendidikan Terakhir
+                                                    {t(
+                                                        'Riwayat Pendidikan Terakhir',
+                                                        'Latest Education',
+                                                    )}
                                                 </h4>
                                                 <div className="rounded-lg border bg-muted/35 p-3">
                                                     <p className="text-sm font-semibold text-foreground">
@@ -536,8 +600,10 @@ export default function StrukturOrganisasi() {
                                                 className="w-full gap-2"
                                             >
                                                 <Link href="/dosen">
-                                                    Lihat Profil Lengkap di
-                                                    Halaman Dosen
+                                                    {t(
+                                                        'Lihat Profil Lengkap di Halaman Dosen',
+                                                        'View Full Profile on Lecturers Page',
+                                                    )}
                                                     <ArrowRight className="size-3.5" />
                                                 </Link>
                                             </Button>

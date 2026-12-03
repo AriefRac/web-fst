@@ -4,6 +4,8 @@ import {
     PageHeader,
     type PageHeaderDecoration,
 } from '@/components/public/page-header';
+import { useLanguage } from '@/hooks/use-language';
+import { translateNavLabel, translatePlaceholderTitle } from '@/i18n/core';
 
 type PlaceholderProps = {
     title: string;
@@ -17,14 +19,24 @@ export default function Placeholder({
     eyebrow,
     decoration,
 }: PlaceholderProps) {
+    const { language, t } = useLanguage();
+    const localizedTitle = translatePlaceholderTitle(title, language);
+    const localizedEyebrow = eyebrow
+        ? translateNavLabel(eyebrow, language)
+        : undefined;
+    const description = t(
+        'Halaman ini sedang dikerjakan.',
+        'This page is currently under construction.',
+    );
+
     if (decoration) {
         return (
             <>
-                <Head title={title} />
+                <Head title={localizedTitle} />
                 <PageHeader
-                    eyebrow={eyebrow}
-                    title={title}
-                    description="Halaman ini sedang dikerjakan."
+                    eyebrow={localizedEyebrow}
+                    title={localizedTitle}
+                    description={description}
                     decoration={decoration}
                 />
             </>
@@ -33,15 +45,13 @@ export default function Placeholder({
 
     return (
         <>
-            <Head title={title} />
+            <Head title={localizedTitle} />
             <section className="mx-auto max-w-7xl px-4 py-24 md:px-6">
                 <Reveal>
                     <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
-                        {title}
+                        {localizedTitle}
                     </h1>
-                    <p className="mt-4 text-muted-foreground">
-                        Halaman ini sedang dikerjakan.
-                    </p>
+                    <p className="mt-4 text-muted-foreground">{description}</p>
                 </Reveal>
             </section>
         </>

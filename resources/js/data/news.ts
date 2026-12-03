@@ -11,7 +11,9 @@ export type PostDetail = PostSummary & {
     author: string;
     readingTime: number; // menit
     content: string; // HTML string
+    contentEn?: string | null;
     tags: string[];
+    tagsEn?: string[] | null;
     relatedSlugs?: string[];
 };
 
@@ -49,7 +51,11 @@ export const allPosts: PostDetail[] = [
 
 <p>Dengan hadirnya SIRC, FST optimis mampu melipatgandakan publikasi internasional bereputasi serta hilirisasi produk inovasi berbasis sains dan teknologi yang ramah lingkungan dan bernilai manfaat tinggi.</p>
         `,
-        relatedSlugs: ['lab-komputasi-generasi-baru', 'juara-1-kompetisi-inovasi-nasional-2026', 'kerja-sama-tiga-universitas-mitra'],
+        relatedSlugs: [
+            'lab-komputasi-generasi-baru',
+            'juara-1-kompetisi-inovasi-nasional-2026',
+            'kerja-sama-tiga-universitas-mitra',
+        ],
     },
     {
         id: 1,
@@ -78,7 +84,10 @@ export const allPosts: PostDetail[] = [
 
 <p>Rektor UIN Banten menyampaikan apresiasinya atas pencapaian luar biasa ini dan berjanji akan memberikan dukungan penuh agar karya inovasi ini dapat diimplementasikan secara nyata bekerja sama dengan Pemerintah Daerah.</p>
         `,
-        relatedSlugs: ['kuliah-umum-praktisi-industri-digital', 'kerja-sama-tiga-universitas-mitra'],
+        relatedSlugs: [
+            'kuliah-umum-praktisi-industri-digital',
+            'kerja-sama-tiga-universitas-mitra',
+        ],
     },
     {
         id: 2,
@@ -107,7 +116,10 @@ export const allPosts: PostDetail[] = [
 
 <p>Dekan FST, dalam sambutannya, menyatakan bahwa kuliah umum seperti ini merupakan bagian dari program memperkuat jembatan antara dunia akademik dan industri yang akan terus diintensifkan ke depannya.</p>
         `,
-        relatedSlugs: ['juara-1-kompetisi-inovasi-nasional-2026', 'pengabdian-masyarakat-desa-binaan'],
+        relatedSlugs: [
+            'juara-1-kompetisi-inovasi-nasional-2026',
+            'pengabdian-masyarakat-desa-binaan',
+        ],
     },
     {
         id: 3,
@@ -137,7 +149,10 @@ export const allPosts: PostDetail[] = [
 
 <p>Dekan FST menyatakan optimismenya bahwa kemitraan ini akan membuka wawasan global bagi civitas akademika dan meningkatkan daya saing lulusan di kancah internasional.</p>
         `,
-        relatedSlugs: ['juara-1-kompetisi-inovasi-nasional-2026', 'seminar-nasional-energi-terbarukan'],
+        relatedSlugs: [
+            'juara-1-kompetisi-inovasi-nasional-2026',
+            'seminar-nasional-energi-terbarukan',
+        ],
     },
     {
         id: 4,
@@ -169,7 +184,10 @@ export const allPosts: PostDetail[] = [
 
 <p>Program PkM ini didanai oleh DIPA Lembaga Penelitian dan Pengabdian Masyarakat (LPPM) universitas dan mendapat sambutan hangat dari Kepala Desa Sukamaju.</p>
         `,
-        relatedSlugs: ['kuliah-umum-praktisi-industri-digital', 'kerja-sama-tiga-universitas-mitra'],
+        relatedSlugs: [
+            'kuliah-umum-praktisi-industri-digital',
+            'kerja-sama-tiga-universitas-mitra',
+        ],
     },
     {
         id: 5,
@@ -197,7 +215,10 @@ export const allPosts: PostDetail[] = [
 <li>Integrasi kurikulum keberlanjutan lingkungan ke dalam mata kuliah wajib seluruh program studi.</li>
 </ul>
         `,
-        relatedSlugs: ['juara-1-kompetisi-inovasi-nasional-2026', 'kerja-sama-tiga-universitas-mitra'],
+        relatedSlugs: [
+            'juara-1-kompetisi-inovasi-nasional-2026',
+            'kerja-sama-tiga-universitas-mitra',
+        ],
     },
     {
         id: 6,
@@ -226,7 +247,10 @@ export const allPosts: PostDetail[] = [
 
 <p>Laboratorium ini akan dapat digunakan oleh mahasiswa S1, S2, dan peneliti dosen mulai semester genap 2026/2027. Jadwal penggunaan dan prosedur booking dapat diakses melalui portal akademik.</p>
         `,
-        relatedSlugs: ['kuliah-umum-praktisi-industri-digital', 'juara-1-kompetisi-inovasi-nasional-2026'],
+        relatedSlugs: [
+            'kuliah-umum-praktisi-industri-digital',
+            'juara-1-kompetisi-inovasi-nasional-2026',
+        ],
     },
     {
         id: 7,
@@ -249,7 +273,10 @@ export const allPosts: PostDetail[] = [
 
 <p>Dekan FST menyampaikan kebanggaannya atas pencapaian Dr. Ahmad dan berharap hal ini akan menginspirasi dosen-dosen lain untuk terus meningkatkan produktivitas riset.</p>
         `,
-        relatedSlugs: ['juara-1-kompetisi-inovasi-nasional-2026', 'seminar-nasional-energi-terbarukan'],
+        relatedSlugs: [
+            'juara-1-kompetisi-inovasi-nasional-2026',
+            'seminar-nasional-energi-terbarukan',
+        ],
     },
     {
         id: 8,
@@ -273,7 +300,10 @@ export const allPosts: PostDetail[] = [
 
 <p>Program MBKM magang ini dikonversi sebagai 20 SKS sesuai ketentuan kurikulum yang berlaku. Mahasiswa akan mendapatkan pendampingan dari dosen pembimbing akademik dan mentor dari perusahaan secara rutin setiap dua minggu.</p>
         `,
-        relatedSlugs: ['kuliah-umum-praktisi-industri-digital', 'lab-komputasi-generasi-baru'],
+        relatedSlugs: [
+            'kuliah-umum-praktisi-industri-digital',
+            'lab-komputasi-generasi-baru',
+        ],
     },
     {
         id: 10,
@@ -294,7 +324,10 @@ export const allPosts: PostDetail[] = [
 
 <p>Wakil Dekan Bidang Kemahasiswaan menyampaikan apresiasi tinggi atas dedikasi dan semangat para atlet. "Kami bangga mahasiswa FST tidak hanya berprestasi di laboratorium dan kompetisi akademik, tetapi juga berjiwa ksatria dan berprestasi di bidang olahraga," ujarnya saat memimpin apel pelepasan.</p>
         `,
-        relatedSlugs: ['mahasiswa-magang-mbkm-teknologi-global', 'juara-1-kompetisi-inovasi-nasional-2026'],
+        relatedSlugs: [
+            'mahasiswa-magang-mbkm-teknologi-global',
+            'juara-1-kompetisi-inovasi-nasional-2026',
+        ],
     },
     {
         id: 11,
@@ -315,7 +348,10 @@ export const allPosts: PostDetail[] = [
 
 <p>Dengan penerapan kurikulum OBE penuh, metode penilaian mahasiswa akan lebih berfokus pada penguasaan kompetensi riil, portofolio pemecahan masalah, dan kesiapan berkarier profesional di tingkat global.</p>
         `,
-        relatedSlugs: ['kerja-sama-tiga-universitas-mitra', 'kuliah-umum-praktisi-industri-digital'],
+        relatedSlugs: [
+            'kerja-sama-tiga-universitas-mitra',
+            'kuliah-umum-praktisi-industri-digital',
+        ],
     },
     {
         id: 12,
@@ -336,7 +372,10 @@ export const allPosts: PostDetail[] = [
 
 <p>Kegiatan ditutup dengan sesi diskusi interaktif bersama para senior cloud engineer dan kesempatan networking program magang industri bagi mahasiswa semester akhir.</p>
         `,
-        relatedSlugs: ['lab-komputasi-generasi-baru', 'mahasiswa-magang-mbkm-teknologi-global'],
+        relatedSlugs: [
+            'lab-komputasi-generasi-baru',
+            'mahasiswa-magang-mbkm-teknologi-global',
+        ],
     },
     {
         id: 13,
@@ -357,7 +396,10 @@ export const allPosts: PostDetail[] = [
 
 <p>Pencapaian ini menjadi pemacu semangat tim teknologi informasi dan kehumasan FST untuk terus mempersembahkan portal digital terdepan yang informatif, modern, dan inklusif bagi seluruh civitas akademika.</p>
         `,
-        relatedSlugs: ['juara-1-kompetisi-inovasi-nasional-2026', 'peresmian-smart-integrated-research-center'],
+        relatedSlugs: [
+            'juara-1-kompetisi-inovasi-nasional-2026',
+            'peresmian-smart-integrated-research-center',
+        ],
     },
 ];
 

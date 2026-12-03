@@ -6,19 +6,24 @@
 export type Banner = {
     id: number;
     title: string;
+    titleEn?: string | null;
     subtitle?: string | null;
+    subtitleEn?: string | null;
     imageDesktop: string;
     imageMobile?: string | null;
     imageFit?: 'cover' | 'contain';
     ctaLabel?: string | null;
+    ctaLabelEn?: string | null;
     ctaUrl?: string | null;
 };
 
 export type PostSummary = {
     id: number;
     title: string;
+    titleEn?: string | null;
     slug: string;
     excerpt: string;
+    excerptEn?: string | null;
     thumbnail: string;
     category: string;
     publishedAt: string; // ISO 8601
@@ -30,18 +35,21 @@ export type EventExecutionStatus = 'scheduled' | 'postponed' | 'cancelled';
 export type EventSummary = {
     id: number;
     title: string;
+    titleEn?: string | null;
     slug: string;
     category: string;
     startsAt: string;
     endsAt: string;
     locationType: EventLocationType;
     venue?: string | null;
+    venueEn?: string | null;
     executionStatus: EventExecutionStatus;
 };
 
 export type AnnouncementSummary = {
     id: number;
     title: string;
+    titleEn?: string | null;
     slug: string;
     category: string;
     priority: 'normal' | 'important';
@@ -86,8 +94,43 @@ export type StudyProgramSummary = {
     slug: string;
     degree: string;
     accreditation: string;
+    description?: string;
+    coverImage?: string;
     logo?: string;
     href: string;
+};
+
+export type ProgramAccreditation = {
+    id: number;
+    studyProgram: string;
+    degree: string;
+    accreditation: string;
+    validUntil: string;
+    decreeNumber?: string | null;
+    issuer?: string | null;
+    certificateUrl?: string | null;
+};
+
+export type ScholarshipStatus = 'Dibuka' | 'Segera Dibuka' | 'Ditutup';
+
+export type ScholarshipSummary = {
+    id: number;
+    title: string;
+    titleEn?: string | null;
+    provider?: string | null;
+    providerEn?: string | null;
+    shortDescription: string;
+    shortDescriptionEn?: string | null;
+    poster: string;
+    /** Tanggal buka pendaftaran format YYYY-MM-DD (diatur admin di CMS). */
+    registrationStart: string;
+    /** Tanggal tutup pendaftaran format YYYY-MM-DD (diatur admin di CMS). */
+    registrationEnd: string;
+    /** Label periode opsional; jika kosong diformat otomatis dari start–end. */
+    registrationPeriod?: string;
+    registrationUrl: string;
+    /** Status opsional jika perlu override manual; default dihitung otomatis dari tanggal berjalan. */
+    status?: ScholarshipStatus;
 };
 
 export type HistoryTimelineItem = {

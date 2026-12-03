@@ -2,6 +2,9 @@ import { ChevronLeft, ChevronRight, Pause, Play, Quote } from 'lucide-react';
 import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/hooks/use-language';
+import { translateStudyProgram } from '@/i18n/core';
+import { localizeAlumniTestimonial } from '@/i18n/dummy-content';
 import {
     DEFAULT_AVATAR_SILHOUETTE,
     programBadgeClasses,
@@ -27,6 +30,7 @@ export function AnimatedTestimonials({
     onChangeIndex,
     interval = 5500,
 }: AnimatedTestimonialsProps) {
+    const { language, t } = useLanguage();
     const reduceMotion = useReducedMotion();
     const [paused, setPaused] = useState(false);
     const [hovered, setHovered] = useState(false);
@@ -55,7 +59,8 @@ export function AnimatedTestimonials({
         return null;
     }
 
-    const active = items[activeIndex] ?? items[0];
+    const rawActive = items[activeIndex] ?? items[0];
+    const active = localizeAlumniTestimonial(rawActive, language);
     const prevIndex = (activeIndex - 1 + items.length) % items.length;
     const nextIndex = (activeIndex + 1) % items.length;
 
@@ -156,10 +161,16 @@ export function AnimatedTestimonials({
                                             'border-border bg-primary-soft text-primary',
                                     )}
                                 >
-                                    Prodi {active.studyProgram}
+                                    {t(
+                                        `Prodi ${active.studyProgram}`,
+                                        `${translateStudyProgram(active.studyProgram, language)} Program`,
+                                    )}
                                 </span>
                                 <span className="inline-flex items-center rounded-full bg-brand-yellow px-3 py-0.5 text-xs font-bold text-brand-yellow-foreground tabular-nums">
-                                    Lulusan {active.graduationYear}
+                                    {t(
+                                        `Lulusan ${active.graduationYear}`,
+                                        `Class of ${active.graduationYear}`,
+                                    )}
                                 </span>
                             </div>
 
@@ -187,7 +198,10 @@ export function AnimatedTestimonials({
                                 variant="outline"
                                 size="icon"
                                 onClick={() => onChangeIndex(prevIndex)}
-                                aria-label="Testimoni alumni sebelumnya"
+                                aria-label={t(
+                                    'Testimoni alumni sebelumnya',
+                                    'Previous alumni testimonial',
+                                )}
                                 className="rounded-full border-2 border-neutral-300/90 dark:border-neutral-700"
                             >
                                 <ChevronLeft className="size-4" />
@@ -197,7 +211,10 @@ export function AnimatedTestimonials({
                                 variant="outline"
                                 size="icon"
                                 onClick={() => onChangeIndex(nextIndex)}
-                                aria-label="Testimoni alumni berikutnya"
+                                aria-label={t(
+                                    'Testimoni alumni berikutnya',
+                                    'Next alumni testimonial',
+                                )}
                                 className="rounded-full border-2 border-neutral-300/90 dark:border-neutral-700"
                             >
                                 <ChevronRight className="size-4" />
@@ -209,20 +226,26 @@ export function AnimatedTestimonials({
                                 onClick={() => setPaused((p) => !p)}
                                 aria-label={
                                     paused
-                                        ? 'Lanjutkan pergantian otomatis'
-                                        : 'Jeda pergantian otomatis'
+                                        ? t(
+                                              'Lanjutkan pergantian otomatis',
+                                              'Resume auto-play',
+                                          )
+                                        : t(
+                                              'Jeda pergantian otomatis',
+                                              'Pause auto-play',
+                                          )
                                 }
                                 className="ml-1 rounded-full text-xs font-semibold text-muted-foreground hover:text-foreground"
                             >
                                 {paused ? (
                                     <>
                                         <Play className="mr-1.5 size-3.5" />
-                                        Putar
+                                        {t('Putar', 'Play')}
                                     </>
                                 ) : (
                                     <>
                                         <Pause className="mr-1.5 size-3.5" />
-                                        Jeda
+                                        {t('Jeda', 'Pause')}
                                     </>
                                 )}
                             </Button>
@@ -235,7 +258,10 @@ export function AnimatedTestimonials({
                                         key={item.id}
                                         type="button"
                                         onClick={() => onChangeIndex(idx)}
-                                        aria-label={`Lihat komentar ${item.name}`}
+                                        aria-label={t(
+                                            `Lihat komentar ${item.name}`,
+                                            `View testimonial from ${item.name}`,
+                                        )}
                                         aria-current={idx === activeIndex}
                                         className={cn(
                                             'h-1.5 rounded-full transition-all duration-300',

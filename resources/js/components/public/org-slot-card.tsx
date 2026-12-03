@@ -1,3 +1,5 @@
+import { useLanguage } from '@/hooks/use-language';
+import { translateStudyProgram } from '@/i18n/core';
 import { resolveSlotVisual, type OrgProdiGroup } from '@/lib/org-structure';
 import { cn } from '@/lib/utils';
 import type { OrgPositionSlot } from '@/types/content';
@@ -32,8 +34,9 @@ export function OrgSlotCard({
     onSelect,
     className,
 }: OrgSlotCardProps) {
+    const { language, t } = useLanguage();
     const { photoSrc, isFallbackPhoto, holderName, photoBgClass } =
-        resolveSlotVisual(slot);
+        resolveSlotVisual(slot, language);
 
     return (
         <button
@@ -53,7 +56,7 @@ export function OrgSlotCard({
             >
                 <img
                     src={photoSrc}
-                    alt={`Foto ${holderName}`}
+                    alt={t(`Foto ${holderName}`, `Photo of ${holderName}`)}
                     loading="lazy"
                     decoding="async"
                     className={cn(
@@ -92,6 +95,7 @@ type OrgProdiCardProps = {
 
 /** Kartu Program Studi bergaya clean dengan aksen warna prodi dan foto 1:1 Ketua & Sekretaris. */
 export function OrgProdiCard({ group, onSelect }: OrgProdiCardProps) {
+    const { language, t } = useLanguage();
     const prodiSlots = [group.chair, group.secretary].filter(
         (s): s is OrgPositionSlot => Boolean(s),
     );
@@ -108,7 +112,10 @@ export function OrgProdiCard({ group, onSelect }: OrgProdiCardProps) {
         >
             <div className="border-b border-border/60 px-4 py-3">
                 <h3 className={cn('text-sm font-bold', labelText)}>
-                    Program Studi {group.studyProgram}
+                    {t(
+                        `Program Studi ${group.studyProgram}`,
+                        `${translateStudyProgram(group.studyProgram, language)} Study Program`,
+                    )}
                 </h3>
             </div>
 
@@ -119,7 +126,7 @@ export function OrgProdiCard({ group, onSelect }: OrgProdiCardProps) {
                         isFallbackPhoto,
                         holderName,
                         photoBgClass,
-                    } = resolveSlotVisual(slot);
+                    } = resolveSlotVisual(slot, language);
 
                     return (
                         <button
@@ -136,7 +143,10 @@ export function OrgProdiCard({ group, onSelect }: OrgProdiCardProps) {
                             >
                                 <img
                                     src={photoSrc}
-                                    alt={`Foto ${holderName}`}
+                                    alt={t(
+                                        `Foto ${holderName}`,
+                                        `Photo of ${holderName}`,
+                                    )}
                                     loading="lazy"
                                     decoding="async"
                                     className={cn(

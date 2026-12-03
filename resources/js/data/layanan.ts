@@ -14,21 +14,24 @@ export type LayananItem = {
 export const portalTautan = [
     {
         name: 'Neo-SIAKAD UIN Banten',
-        description: 'Sistem Informasi Akademik untuk pengisian KRS, KHS, jadwal kuliah, dan transkrip nilai mahasiswa.',
+        description:
+            'Sistem Informasi Akademik untuk pengisian KRS, KHS, jadwal kuliah, dan transkrip nilai mahasiswa.',
         url: 'https://neosiakad.uinbanten.ac.id',
         badge: 'Akademik Utama',
         icon: 'GraduationCap',
     },
     {
         name: 'PMB Mandiri UIN Banten',
-        description: 'Portal pendaftaran penerimaan mahasiswa baru jalur mandiri dan informasi program studi FST.',
+        description:
+            'Portal pendaftaran penerimaan mahasiswa baru jalur mandiri dan informasi program studi FST.',
         url: 'https://pmb.uinbanten.ac.id/',
         badge: 'Pendaftaran',
         icon: 'UserPlus',
     },
     {
         name: 'Perpustakaan Digital UIN',
-        description: 'Akses repository skripsi, jurnal ilmiah, dan e-book perpustakaan pusat universitas.',
+        description:
+            'Akses repository skripsi, jurnal ilmiah, dan e-book perpustakaan pusat universitas.',
         url: 'https://pustaka.uinbanten.ac.id',
         badge: 'Referensi',
         icon: 'BookOpen',

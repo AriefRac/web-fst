@@ -5,7 +5,6 @@ import {
     Briefcase,
     GraduationCap,
     Search,
-    Sparkles,
     UserRound,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -19,13 +18,15 @@ import {
 } from '@/components/ui/dialog';
 import { lecturers } from '@/data/dummy';
 import { site } from '@/data/site';
+import { useLanguage } from '@/hooks/use-language';
+import { getFacultyName, translateStudyProgram } from '@/i18n/core';
+import { localizeLecturer } from '@/i18n/dummy-content';
 import {
     DEFAULT_AVATAR_SILHOUETTE as DEFAULT_LECTURER_PHOTO,
     programBadgeClasses,
     programPhotoBgClasses,
 } from '@/lib/program-theme';
 import { cn } from '@/lib/utils';
-import type { LecturerSummary } from '@/types/content';
 
 const studyProgramFilters = [
     'Semua',
@@ -37,14 +38,22 @@ const studyProgramFilters = [
 ] as const;
 
 export default function Dosen() {
+    const { language, t } = useLanguage();
+    const facultyName = getFacultyName(language);
     const [activeProdi, setActiveProdi] = useState<string>('Semua');
     const [searchQuery, setSearchQuery] = useState('');
-    const [selectedLecturer, setSelectedLecturer] =
-        useState<LecturerSummary | null>(null);
+    const [selectedLecturerId, setSelectedLecturerId] = useState<number | null>(
+        null,
+    );
+
+    const localizedLecturers = lecturers.map((lecturer) =>
+        localizeLecturer(lecturer, language),
+    );
 
     const normalizedQuery = searchQuery.trim().toLowerCase();
 
-    const filteredLecturers = lecturers.filter((lecturer) => {
+    const filteredLecturers = localizedLecturers.filter((lecturer, idx) => {
+        const rawLecturer = lecturers[idx];
         const matchesProdi =
             activeProdi === 'Semua' || lecturer.studyProgram === activeProdi;
 
@@ -56,24 +65,45 @@ export default function Dosen() {
             return true;
         }
 
+        const translatedProdi = translateStudyProgram(
+            lecturer.studyProgram,
+            language,
+        );
+
         return (
             lecturer.name.toLowerCase().includes(normalizedQuery) ||
             lecturer.studyProgram.toLowerCase().includes(normalizedQuery) ||
+            translatedProdi.toLowerCase().includes(normalizedQuery) ||
             lecturer.expertise.some((skill) =>
+                skill.toLowerCase().includes(normalizedQuery),
+            ) ||
+            rawLecturer.expertise.some((skill) =>
                 skill.toLowerCase().includes(normalizedQuery),
             )
         );
     });
 
+    const selectedLecturer =
+        selectedLecturerId !== null
+            ? (localizedLecturers.find((l) => l.id === selectedLecturerId) ??
+              null)
+            : null;
+
     return (
         <>
-            <Head title="Dosen" />
+            <Head title={t('Dosen', 'Lecturers')} />
 
             {/* Tajuk halaman */}
             <PageHeader
-                eyebrow="Sivitas Akademika"
-                title={`Direktori Dosen ${site.facultyShort}`}
-                description={`Tenaga pendidik dan peneliti di ${site.facultyName} ${site.university}.`}
+                eyebrow={t('Sivitas Akademika', 'Academic Community')}
+                title={t(
+                    `Direktori Dosen ${site.facultyShort}`,
+                    `${site.facultyShort} Lecturer Directory`,
+                )}
+                description={t(
+                    `Tenaga pendidik dan peneliti di ${facultyName} ${site.university}.`,
+                    `Educators and researchers at the ${facultyName}, ${site.university}.`,
+                )}
                 decoration="building"
             />
 
@@ -84,7 +114,10 @@ export default function Dosen() {
                     <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                         <div
                             role="tablist"
-                            aria-label="Filter berdasarkan Program Studi"
+                            aria-label={t(
+                                'Filter berdasarkan Program Studi',
+                                'Filter by Study Program',
+                            )}
                             className="flex flex-wrap gap-2"
                         >
                             {studyProgramFilters.map((prodi) => {
@@ -111,7 +144,12 @@ export default function Dosen() {
                                                 : 'border-neutral-300/90 bg-card text-foreground hover:border-primary/40 hover:text-primary dark:border-neutral-700',
                                         )}
                                     >
-                                        <span>{prodi}</span>
+                                        <span>
+                                            {translateStudyProgram(
+                                                prodi,
+                                                language,
+                                            )}
+                                        </span>
                                         <span
                                             className={cn(
                                                 'rounded-full px-1.5 py-0.5 text-[10px] leading-none font-bold tabular-nums',
@@ -133,8 +171,14 @@ export default function Dosen() {
                                 type="search"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                placeholder="Cari nama atau keahlian..."
-                                aria-label="Cari nama dosen atau keahlian"
+                                placeholder={t(
+                                    'Cari nama atau keahlian...',
+                                    'Search name or expertise...',
+                                )}
+                                aria-label={t(
+                                    'Cari nama dosen atau keahlian',
+                                    'Search lecturer name or expertise',
+                                )}
                                 className="h-10 w-full rounded-full border-2 border-neutral-300/90 bg-card pr-4 pl-10 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none dark:border-neutral-700"
                             />
                         </div>
@@ -145,116 +189,146 @@ export default function Dosen() {
                         <div className="rounded-2xl border-2 border-dashed border-neutral-300/90 p-12 text-center dark:border-neutral-700">
                             <UserRound className="mx-auto size-10 text-muted-foreground" />
                             <p className="mt-3 text-base font-semibold text-foreground">
-                                Tidak ada data dosen yang sesuai
+                                {t(
+                                    'Tidak ada data dosen yang sesuai',
+                                    'No matching lecturers found',
+                                )}
                             </p>
                             <p className="mt-1 text-sm text-muted-foreground">
-                                Coba ubah filter program studi atau kata kunci
-                                pencarian.
+                                {t(
+                                    'Coba ubah filter program studi atau kata kunci pencarian.',
+                                    'Try changing the study program filter or search keywords.',
+                                )}
                             </p>
                         </div>
                     ) : (
                         <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
-                            {filteredLecturers.map((lecturer) => (
-                                <article
-                                    key={lecturer.id}
-                                    className="group flex flex-col overflow-hidden rounded-2xl border-2 border-neutral-300/90 bg-card transition-colors duration-200 hover:border-primary/50 dark:border-neutral-700"
-                                >
-                                    {/* Foto dosen yang dapat diklik untuk membuka popup detail */}
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            setSelectedLecturer(lecturer)
-                                        }
-                                        aria-label={`Lihat detail ${lecturer.name}`}
-                                        className={cn(
-                                            'relative block aspect-square w-full cursor-pointer overflow-hidden text-left focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none focus-visible:ring-inset',
-                                            programPhotoBgClasses[
-                                                lecturer.studyProgram
-                                            ] ?? 'bg-primary-soft',
-                                        )}
+                            {filteredLecturers.map((lecturer) => {
+                                const prodiLabel = translateStudyProgram(
+                                    lecturer.studyProgram,
+                                    language,
+                                );
+
+                                return (
+                                    <article
+                                        key={lecturer.id}
+                                        className="group flex flex-col overflow-hidden rounded-2xl border-2 border-neutral-300/90 bg-card transition-colors duration-200 hover:border-primary/50 dark:border-neutral-700"
                                     >
-                                        <img
-                                            src={
-                                                lecturer.photo ||
-                                                DEFAULT_LECTURER_PHOTO
+                                        {/* Foto dosen yang dapat diklik untuk membuka popup detail */}
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setSelectedLecturerId(
+                                                    lecturer.id,
+                                                )
                                             }
-                                            alt={lecturer.name}
-                                            loading="lazy"
-                                            decoding="async"
-                                            onError={(e) => {
-                                                e.currentTarget.onerror = null;
-                                                e.currentTarget.src =
-                                                    DEFAULT_LECTURER_PHOTO;
-                                            }}
-                                            className={cn(
-                                                'size-full transition-transform duration-300 group-hover:scale-105',
-                                                lecturer.photo
-                                                    ? 'object-cover object-top'
-                                                    : 'object-contain object-bottom',
+                                            aria-label={t(
+                                                `Lihat detail ${lecturer.name}`,
+                                                `View details for ${lecturer.name}`,
                                             )}
-                                        />
-                                        <div
-                                            aria-hidden="true"
-                                            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/20 via-transparent to-transparent"
-                                        />
-                                        <span className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-full bg-brand-yellow px-2 py-0.5 text-[10px] font-bold text-brand-yellow-foreground shadow-sm sm:right-3 sm:bottom-3 sm:px-2.5 sm:py-1 sm:text-[11px]">
-                                            Lihat Profil
-                                        </span>
-                                    </button>
-
-                                    {/* Info ringkas: Prodi, Nama & Gelar, Spesialisasi & Keahlian */}
-                                    <div className="flex flex-1 flex-col p-3 sm:p-4">
-                                        <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
-                                            <span
-                                                className={cn(
-                                                    'inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold sm:px-2.5 sm:text-[11px]',
-                                                    programBadgeClasses[
-                                                        lecturer.studyProgram
-                                                    ] ??
-                                                        'border-border bg-primary-soft text-primary',
-                                                )}
-                                            >
-                                                Prodi {lecturer.studyProgram}
-                                            </span>
-                                            <span className="text-[10px] font-semibold text-muted-foreground sm:text-[11px]">
-                                                {lecturer.functionalPosition}
-                                            </span>
-                                        </div>
-
-                                        <h2 className="mt-2 text-xs leading-snug font-bold tracking-tight text-foreground sm:mt-2.5 sm:text-sm md:text-base">
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    setSelectedLecturer(
-                                                        lecturer,
-                                                    )
+                                            className={cn(
+                                                'relative block aspect-square w-full cursor-pointer overflow-hidden text-left focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none focus-visible:ring-inset',
+                                                programPhotoBgClasses[
+                                                    lecturer.studyProgram
+                                                ] ?? 'bg-primary-soft',
+                                            )}
+                                        >
+                                            <img
+                                                src={
+                                                    lecturer.photo ||
+                                                    DEFAULT_LECTURER_PHOTO
                                                 }
-                                                className="cursor-pointer text-left transition-colors hover:text-primary focus-visible:underline focus-visible:outline-none"
-                                            >
-                                                {lecturer.name}
-                                            </button>
-                                        </h2>
-
-                                        <div className="mt-2.5 border-t border-border/70 pt-2.5 sm:mt-3 sm:pt-3">
-                                            <p className="mb-1.5 text-[10px] font-bold tracking-wide text-muted-foreground uppercase sm:text-[11px]">
-                                                Spesialisasi &amp; Keahlian
-                                            </p>
-                                            <div className="flex flex-wrap gap-1 sm:gap-1.5">
-                                                {lecturer.expertise.map(
-                                                    (skill) => (
-                                                        <span
-                                                            key={skill}
-                                                            className="inline-flex items-center rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-foreground/85 sm:px-2 sm:text-xs"
-                                                        >
-                                                            {skill}
-                                                        </span>
-                                                    ),
+                                                alt={lecturer.name}
+                                                loading="lazy"
+                                                decoding="async"
+                                                onError={(e) => {
+                                                    e.currentTarget.onerror =
+                                                        null;
+                                                    e.currentTarget.src =
+                                                        DEFAULT_LECTURER_PHOTO;
+                                                }}
+                                                className={cn(
+                                                    'size-full transition-transform duration-300 group-hover:scale-105',
+                                                    lecturer.photo
+                                                        ? 'object-cover object-top'
+                                                        : 'object-contain object-bottom',
                                                 )}
+                                            />
+                                            <div
+                                                aria-hidden="true"
+                                                className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/20 via-transparent to-transparent"
+                                            />
+                                            <span className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-full bg-brand-yellow px-2 py-0.5 text-[10px] font-bold text-brand-yellow-foreground shadow-sm sm:right-3 sm:bottom-3 sm:px-2.5 sm:py-1 sm:text-[11px]">
+                                                {t(
+                                                    'Lihat Profil',
+                                                    'View Profile',
+                                                )}
+                                            </span>
+                                        </button>
+
+                                        {/* Info ringkas: Prodi, Nama & Gelar, Spesialisasi & Keahlian */}
+                                        <div className="flex flex-1 flex-col p-3 sm:p-4">
+                                            <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
+                                                <span
+                                                    className={cn(
+                                                        'inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold sm:px-2.5 sm:text-[11px]',
+                                                        programBadgeClasses[
+                                                            lecturer
+                                                                .studyProgram
+                                                        ] ??
+                                                            'border-border bg-primary-soft text-primary',
+                                                    )}
+                                                >
+                                                    {t(
+                                                        `Prodi ${prodiLabel}`,
+                                                        `${prodiLabel} Program`,
+                                                    )}
+                                                </span>
+                                                <span className="text-[10px] font-semibold text-muted-foreground sm:text-[11px]">
+                                                    {
+                                                        lecturer.functionalPosition
+                                                    }
+                                                </span>
+                                            </div>
+
+                                            <h2 className="mt-2 text-xs leading-snug font-bold tracking-tight text-foreground sm:mt-2.5 sm:text-sm md:text-base">
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setSelectedLecturerId(
+                                                            lecturer.id,
+                                                        )
+                                                    }
+                                                    className="cursor-pointer text-left transition-colors hover:text-primary focus-visible:underline focus-visible:outline-none"
+                                                >
+                                                    {lecturer.name}
+                                                </button>
+                                            </h2>
+
+                                            <div className="mt-2.5 border-t border-border/70 pt-2.5 sm:mt-3 sm:pt-3">
+                                                <p className="mb-1.5 text-[10px] font-bold tracking-wide text-muted-foreground uppercase sm:text-[11px]">
+                                                    {t(
+                                                        'Spesialisasi & Keahlian',
+                                                        'Specialization & Expertise',
+                                                    )}
+                                                </p>
+                                                <div className="flex flex-wrap gap-1 sm:gap-1.5">
+                                                    {lecturer.expertise.map(
+                                                        (skill) => (
+                                                            <span
+                                                                key={skill}
+                                                                className="inline-flex items-center rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-foreground/85 sm:px-2 sm:text-xs"
+                                                            >
+                                                                {skill}
+                                                            </span>
+                                                        ),
+                                                    )}
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
-                                </article>
-                            ))}
+                                    </article>
+                                );
+                            })}
                         </div>
                     )}
                 </div>
@@ -265,7 +339,7 @@ export default function Dosen() {
                 open={selectedLecturer !== null}
                 onOpenChange={(open) => {
                     if (!open) {
-                        setSelectedLecturer(null);
+                        setSelectedLecturerId(null);
                     }
                 }}
             >
@@ -314,8 +388,10 @@ export default function Dosen() {
                                                     'border-border bg-primary-soft text-primary',
                                             )}
                                         >
-                                            Program Studi{' '}
-                                            {selectedLecturer.studyProgram}
+                                            {t(
+                                                `Program Studi ${selectedLecturer.studyProgram}`,
+                                                `${translateStudyProgram(selectedLecturer.studyProgram, language)} Study Program`,
+                                            )}
                                         </span>
                                         <span className="inline-flex items-center gap-1 rounded-full bg-brand-yellow px-2.5 py-0.5 text-xs font-bold text-brand-yellow-foreground">
                                             <Award className="size-3" />
@@ -331,8 +407,10 @@ export default function Dosen() {
 
                                     <DialogDescription className="mt-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                                         <BookOpen className="size-3.5 shrink-0 text-primary" />
-                                        Penanggung jawab pengajaran &amp; riset
-                                        di Prodi {selectedLecturer.studyProgram}
+                                        {t(
+                                            `Penanggung jawab pengajaran & riset di Prodi ${selectedLecturer.studyProgram}`,
+                                            `Teaching & research lead in ${translateStudyProgram(selectedLecturer.studyProgram, language)}`,
+                                        )}
                                     </DialogDescription>
 
                                     <div className="mt-3 flex flex-wrap gap-1.5">
@@ -340,9 +418,8 @@ export default function Dosen() {
                                             (skill) => (
                                                 <span
                                                     key={skill}
-                                                    className="inline-flex items-center gap-1 rounded-md border bg-card px-2 py-0.5 text-xs font-medium text-foreground"
+                                                    className="inline-flex items-center rounded-md border bg-card px-2 py-0.5 text-xs font-medium text-foreground"
                                                 >
-                                                    <Sparkles className="size-3 text-primary" />
                                                     {skill}
                                                 </span>
                                             ),
@@ -357,7 +434,10 @@ export default function Dosen() {
                                 <div>
                                     <h3 className="flex items-center gap-2 text-sm font-bold tracking-wide text-primary uppercase">
                                         <GraduationCap className="size-4" />
-                                        Riwayat Pendidikan
+                                        {t(
+                                            'Riwayat Pendidikan',
+                                            'Education History',
+                                        )}
                                     </h3>
 
                                     <ol className="mt-3 space-y-2.5">
@@ -395,7 +475,10 @@ export default function Dosen() {
                                 <div>
                                     <h3 className="flex items-center gap-2 text-sm font-bold tracking-wide text-primary uppercase">
                                         <Briefcase className="size-4" />
-                                        Riwayat Amanah Jabatan
+                                        {t(
+                                            'Riwayat Amanah Jabatan',
+                                            'Academic & Leadership Roles',
+                                        )}
                                     </h3>
 
                                     <ul className="mt-3 space-y-2.5">

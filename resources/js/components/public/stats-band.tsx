@@ -3,6 +3,8 @@ import type { LucideIcon } from 'lucide-react';
 import { CountUp } from '@/components/motion/count-up';
 import { Reveal } from '@/components/motion/reveal';
 import { site } from '@/data/site';
+import { useLanguage } from '@/hooks/use-language';
+import { translateStatLabel } from '@/i18n/core';
 
 const icons: Record<string, LucideIcon> = {
     Dosen: UsersRound,
@@ -16,6 +18,8 @@ const icons: Record<string, LucideIcon> = {
  * jadi tetap putih dan tidak menambah area ungu yang luas.
  */
 export function StatsBand() {
+    const { language } = useLanguage();
+
     return (
         <section className="theme-light relative z-10 mx-auto -mt-14 max-w-6xl px-4 md:-mt-16 md:px-6">
             <Reveal y={32}>
@@ -38,7 +42,10 @@ export function StatsBand() {
                                         className="block text-3xl font-extrabold tracking-tight text-primary-strong tabular-nums md:text-4xl"
                                     />
                                     <span className="text-sm font-medium text-muted-foreground">
-                                        {stat.label}
+                                        {translateStatLabel(
+                                            stat.label,
+                                            language,
+                                        )}
                                     </span>
                                 </div>
                                 <span className="absolute inset-x-6 bottom-0 h-[3px] origin-center scale-x-0 rounded-t-full bg-brand-yellow transition-transform duration-300 group-hover:scale-x-100" />

@@ -12,6 +12,8 @@ import type { LucideIcon } from 'lucide-react';
 import { Reveal } from '@/components/motion/reveal';
 import { Button } from '@/components/ui/button';
 import { site } from '@/data/site';
+import { useLanguage } from '@/hooks/use-language';
+import { localizeStudyProgram } from '@/i18n/dummy-content';
 import { cn } from '@/lib/utils';
 import type { StudyProgramSummary } from '@/types/content';
 
@@ -23,9 +25,21 @@ const programIcons: Record<string, LucideIcon> = {
     informatika: Cpu,
 };
 
-const defaultHoverClass = 'hover:bg-purple-700 dark:hover:bg-purple-800';
+const defaultDesktopOverlayClass =
+    'group-hover:bg-purple-700/60 dark:group-hover:bg-purple-800/65';
 
-const programHoverClasses: Record<string, string> = {
+const desktopOverlayHoverClasses: Record<string, string> = {
+    matematika: 'group-hover:bg-[#E04324]/60 dark:group-hover:bg-[#C9381C]/65',
+    kimia: 'group-hover:bg-purple-700/60 dark:group-hover:bg-purple-800/65',
+    biologi: 'group-hover:bg-teal-600/60 dark:group-hover:bg-teal-700/65',
+    fisika: 'group-hover:bg-blue-600/60 dark:group-hover:bg-blue-700/65',
+    informatika:
+        'group-hover:bg-neutral-800/65 dark:group-hover:bg-neutral-800/70',
+};
+
+const defaultMobileHoverClass = 'hover:bg-purple-700 dark:hover:bg-purple-800';
+
+const mobileCardHoverClasses: Record<string, string> = {
     matematika: 'hover:bg-[#E04324] dark:hover:bg-[#C9381C]',
     kimia: 'hover:bg-purple-700 dark:hover:bg-purple-800',
     biologi: 'hover:bg-teal-600 dark:hover:bg-teal-700',
@@ -44,117 +58,132 @@ type StudyProgramsSectionProps = {
  * - Mobile (`< md`): daftar tombol ringkas tanpa ikon prodi untuk menghemat ruang.
  */
 export function StudyProgramsSection({ programs }: StudyProgramsSectionProps) {
+    const { language, t } = useLanguage();
+
     if (programs.length === 0) {
         return null;
     }
+
+    const localizedPrograms = programs.map((program) =>
+        localizeStudyProgram(program, language),
+    );
 
     return (
         <section
             id="program-studi"
             className="scroll-mt-20 py-12 md:py-16"
-            aria-label="Navigasi Program Studi"
+            aria-label={t('Navigasi Program Studi', 'Study Program Navigation')}
         >
             <div className="mx-auto max-w-7xl px-4 md:px-6">
                 <Reveal>
                     <div className="mb-8">
                         <p className="mb-2 text-xs font-bold tracking-[0.18em] text-primary uppercase">
-                            Akademik
+                            {t('Akademik', 'Academics')}
                         </p>
                         <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-                            Program Studi (S1)
+                            {t(
+                                'Program Studi (S1)',
+                                'Undergraduate Study Programs (S1)',
+                            )}
                         </h2>
+                        <p className="mt-2 max-w-2xl text-sm text-muted-foreground md:text-base">
+                            {t(
+                                `Jelajahi pilihan program studi yang ada di ${site.facultyShort} ${site.university}.`,
+                                `Explore the study program options available at ${site.facultyShort}, ${site.university}.`,
+                            )}
+                        </p>
                     </div>
                 </Reveal>
 
-                {/* Tampilan PC: satu bingkai terbagi 5 kolom bersekat tipis */}
+                {/* Tampilan PC & Tablet: kotak prodi berjarak dengan nama, akreditasi, dan logo sejajar di bawah */}
                 <Reveal delay={0.08} y={18}>
-                    <div className="hidden overflow-hidden rounded-2xl border-2 border-neutral-300/90 bg-card shadow-md shadow-primary/5 md:grid md:grid-cols-5 md:divide-x-2 md:divide-neutral-300/90 dark:border-neutral-700 dark:md:divide-neutral-700">
-                        {programs.map((program) => {
+                    <div className="hidden md:grid md:grid-cols-3 md:gap-3 lg:grid-cols-5 lg:gap-4">
+                        {localizedPrograms.map((program) => {
                             const Icon =
                                 programIcons[program.slug] ?? GraduationCap;
 
-                            const hoverColor =
-                                programHoverClasses[program.slug] ??
-                                defaultHoverClass;
+                            const hoverOverlay =
+                                desktopOverlayHoverClasses[program.slug] ??
+                                defaultDesktopOverlayClass;
 
                             return (
                                 <Link
                                     key={program.id}
                                     href={program.href}
-                                    className={cn(
-                                        'group relative flex h-[184px] flex-col justify-between overflow-hidden p-5 transition-colors duration-300 focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none focus-visible:ring-inset',
-                                        hoverColor,
-                                    )}
+                                    className="group relative flex h-[184px] items-end justify-between gap-2.5 overflow-hidden rounded-none border-2 border-neutral-400/90 bg-neutral-900 p-4 shadow-md shadow-primary/5 transition-shadow duration-300 hover:shadow-lg focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none focus-visible:ring-inset xl:p-5 dark:border-neutral-600"
                                 >
-                                    <div className="relative z-10">
-                                        <h3 className="text-base font-bold tracking-tight text-foreground transition-colors duration-300 group-hover:text-white lg:text-lg">
-                                            {program.name}
-                                        </h3>
-                                        <span className="mt-2 inline-flex items-center rounded-full bg-brand-yellow px-2.5 py-0.5 text-[11px] font-bold text-white dark:text-neutral-950">
-                                            {program.accreditation}
-                                        </span>
-                                    </div>
+                                    {program.coverImage && (
+                                        <img
+                                            src={program.coverImage}
+                                            alt=""
+                                            aria-hidden="true"
+                                            loading="lazy"
+                                            decoding="async"
+                                            className="absolute inset-0 size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                                        />
+                                    )}
 
-                                    {/* Kotak ikon/logo prodi simetris di sudut kanan bawah tanpa background tambahan */}
+                                    {/* Gradasi tipis dari bawah agar bagian atas foto tetap cerah & teks bawah terbaca */}
                                     <div
                                         aria-hidden="true"
-                                        className="pointer-events-none absolute right-3 bottom-3"
-                                    >
-                                        <div className="rounded-[26px] border-[1.5px] border-neutral-300/70 p-2 transition-colors duration-300 group-hover:border-white/30 dark:border-neutral-700/70">
-                                            <div className="rounded-[20px] border-[1.5px] border-neutral-300/90 p-2 transition-colors duration-300 group-hover:border-white/45 dark:border-neutral-700">
-                                                <div
-                                                    className={cn(
-                                                        'flex size-14 items-center justify-center rounded-2xl border-2 border-neutral-300 bg-transparent transition-colors duration-300 group-hover:border-white/65 dark:border-neutral-600',
-                                                        !program.logo &&
-                                                            'text-primary group-hover:text-white',
-                                                    )}
-                                                >
-                                                    {program.logo ? (
-                                                        <img
-                                                            src={program.logo}
-                                                            alt=""
-                                                            className="size-11 object-contain transition-transform duration-300 group-hover:scale-110"
-                                                            loading="lazy"
-                                                            decoding="async"
-                                                        />
-                                                    ) : (
-                                                        <Icon className="size-7 transition-transform duration-300 group-hover:scale-110" />
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </div>
+                                        className={cn(
+                                            'absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 via-55% to-transparent transition-colors duration-300',
+                                            hoverOverlay,
+                                        )}
+                                    />
+
+                                    <div className="relative z-10 min-w-0">
+                                        <h3 className="text-base font-bold tracking-tight text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.75)] xl:text-lg">
+                                            {program.name}
+                                        </h3>
                                     </div>
 
-                                    <span className="absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-brand-yellow transition-transform duration-300 group-hover:scale-x-100" />
+                                    {/* Kotak ikon/logo prodi tunggal (1 garis kotak) sejajar di kanan bawah */}
+                                    <div
+                                        aria-hidden="true"
+                                        className="pointer-events-none relative z-10 flex size-11 shrink-0 items-center justify-center rounded-xl border-2 border-white/65 bg-black/20 text-white backdrop-blur-[2px] transition-colors duration-300 group-hover:border-white xl:size-12"
+                                    >
+                                        {program.logo ? (
+                                            <img
+                                                src={program.logo}
+                                                alt=""
+                                                className="size-8 object-contain transition-transform duration-300 group-hover:scale-110 xl:size-9"
+                                                loading="lazy"
+                                                decoding="async"
+                                            />
+                                        ) : (
+                                            <Icon className="size-5 transition-transform duration-300 group-hover:scale-110 xl:size-6" />
+                                        )}
+                                    </div>
+
+                                    <span className="absolute inset-x-0 bottom-0 z-10 h-[3px] origin-left scale-x-0 bg-brand-yellow transition-transform duration-300 group-hover:scale-x-100" />
                                 </Link>
                             );
                         })}
                     </div>
                 </Reveal>
 
-                {/* Tampilan Mobile/HP: tombol daftar ringkas tanpa logo prodi */}
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 md:hidden">
-                    {programs.map((program) => {
+                {/* Tampilan Mobile/HP: kotak bersih tanpa background foto */}
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 md:hidden">
+                    {localizedPrograms.map((program) => {
                         const hoverColor =
-                            programHoverClasses[program.slug] ??
-                            defaultHoverClass;
+                            mobileCardHoverClasses[program.slug] ??
+                            defaultMobileHoverClass;
 
                         return (
                             <Link
                                 key={program.id}
                                 href={program.href}
                                 className={cn(
-                                    'group relative flex items-center justify-between gap-3 overflow-hidden rounded-2xl border-2 border-neutral-300/90 bg-card px-4 py-3.5 shadow-xs transition-all duration-300 hover:border-transparent hover:shadow-md focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none dark:border-neutral-700',
+                                    'group relative flex items-center justify-between gap-3 overflow-hidden rounded-none border-2 border-neutral-400/90 bg-card px-4 py-3.5 shadow-xs transition-all duration-300 hover:border-transparent hover:shadow-md focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none dark:border-neutral-600',
                                     hoverColor,
                                 )}
                             >
                                 <span className="text-base font-bold tracking-tight text-foreground transition-colors duration-300 group-hover:text-white">
                                     {program.name}
                                 </span>
-                                <span className="inline-flex shrink-0 items-center rounded-full bg-brand-yellow px-2.5 py-0.5 text-[11px] font-bold text-white dark:text-neutral-950">
-                                    {program.accreditation}
-                                </span>
-                                <span className="absolute inset-x-4 bottom-0 h-[3px] origin-left scale-x-0 rounded-t-full bg-brand-yellow transition-transform duration-300 group-hover:scale-x-100" />
+                                <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-all duration-300 group-hover:translate-x-0.5 group-hover:text-white" />
+                                <span className="absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-brand-yellow transition-transform duration-300 group-hover:scale-x-100" />
                             </Link>
                         );
                     })}
@@ -172,7 +201,7 @@ export function StudyProgramsSection({ programs }: StudyProgramsSectionProps) {
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >
-                                Info Pendaftaran
+                                {t('Info Pendaftaran', 'Admissions Info')}
                             </a>
                         </Button>
 
@@ -183,7 +212,7 @@ export function StudyProgramsSection({ programs }: StudyProgramsSectionProps) {
                             className="group h-12 rounded-full border-2 border-neutral-300 bg-card px-7 font-semibold text-foreground shadow-xs transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground dark:border-neutral-700"
                         >
                             <Link href="/program-studi">
-                                Semua Prodi
+                                {t('Semua Prodi', 'All Programs')}
                                 <ArrowRight className="ml-2 size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
                             </Link>
                         </Button>

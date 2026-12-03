@@ -1,6 +1,7 @@
 import { createInertiaApp } from '@inertiajs/react';
 import type { ResolvedComponent } from '@inertiajs/react';
 import { initializeTheme } from '@/hooks/use-appearance';
+import { initializeLanguage } from '@/hooks/use-language';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -84,5 +85,6 @@ void createInertiaApp({
     },
 });
 
-// This will set light / dark mode on load...
+// This will set light / dark mode and language on load...
 initializeTheme();
+initializeLanguage();

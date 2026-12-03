@@ -1,6 +1,7 @@
 export type AnnouncementItem = {
     id: number;
     title: string;
+    titleEn?: string | null;
     slug: string;
     category: 'Akademik' | 'Beasiswa' | 'Kemahasiswaan' | 'Keuangan' | 'Umum';
     priority: 'normal' | 'important';
@@ -8,10 +9,13 @@ export type AnnouncementItem = {
     publishedAt: string;
     validUntil?: string;
     summary: string;
+    summaryEn?: string | null;
     content: string;
+    contentEn?: string | null;
     attachmentName?: string;
     attachmentSize?: string;
     issuer: string;
+    issuerEn?: string | null;
 };
 
 export const allAnnouncements: AnnouncementItem[] = [

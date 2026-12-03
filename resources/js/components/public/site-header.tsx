@@ -4,9 +4,14 @@ import { m } from 'motion/react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { NavDropdown } from '@/components/public/nav-dropdown';
 import { SiteLogo } from '@/components/public/site-logo';
-import { ThemeToggleButton } from '@/components/public/theme-toggle';
+import {
+    LanguageToggleButton,
+    ThemeToggleButton,
+} from '@/components/public/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { publicNav } from '@/data/navigation';
+import { useLanguage } from '@/hooks/use-language';
+import { translateNavItems } from '@/i18n/core';
 import { isActiveNav as isActive } from '@/lib/nav';
 import { cn } from '@/lib/utils';
 
@@ -16,6 +21,8 @@ const MobileMenu = lazy(loadMobileMenu);
 
 export function SiteHeader() {
     const { url } = usePage();
+    const { language, t } = useLanguage();
+    const localizedNav = translateNavItems(publicNav, language);
     const [scrolled, setScrolled] = useState(false);
     const [menuMounted, setMenuMounted] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
@@ -53,7 +60,7 @@ export function SiteHeader() {
 
                 <div className="hidden items-center gap-2 lg:flex">
                     <nav className="flex items-center gap-1">
-                        {publicNav.map((item, index) => {
+                        {localizedNav.map((item, index) => {
                             if (item.children) {
                                 return (
                                     <NavDropdown
@@ -62,7 +69,7 @@ export function SiteHeader() {
                                         links={item.children}
                                         url={url}
                                         align={
-                                            index >= publicNav.length / 2
+                                            index >= localizedNav.length / 2
                                                 ? 'right'
                                                 : 'left'
                                         }
@@ -91,14 +98,17 @@ export function SiteHeader() {
                             );
                         })}
                     </nav>
-                    <ThemeToggleButton className="ml-2" />
+                    <div className="ml-2 flex items-center gap-1.5">
+                        <ThemeToggleButton />
+                        <LanguageToggleButton />
+                    </div>
                 </div>
 
                 <Button
                     variant="ghost"
                     size="icon"
                     className="text-white hover:bg-white/10 hover:text-brand-yellow lg:hidden"
-                    aria-label="Buka menu"
+                    aria-label={t('Buka menu', 'Open menu')}
                     aria-expanded={menuOpen}
                     // Mulai unduh menu saat jari/mouse menyentuh tombol, sebelum klik selesai
                     onPointerDown={loadMobileMenu}

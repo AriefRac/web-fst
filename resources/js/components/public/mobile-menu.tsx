@@ -7,6 +7,8 @@ import {
     SheetTitle,
 } from '@/components/ui/sheet';
 import { isSubGroup, publicNav } from '@/data/navigation';
+import { useLanguage } from '@/hooks/use-language';
+import { translateNavItems } from '@/i18n/core';
 import { isActiveGroup, isActiveNav } from '@/lib/nav';
 import { cn } from '@/lib/utils';
 
@@ -36,6 +38,9 @@ export default function MobileMenu({
     onOpenChange,
     url,
 }: MobileMenuProps) {
+    const { language, t } = useLanguage();
+    const localizedNav = translateNavItems(publicNav, language);
+
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
             <SheetContent
@@ -51,9 +56,9 @@ export default function MobileMenu({
                         onClick={() => onOpenChange(false)}
                         className={linkClass(url === '/')}
                     >
-                        Beranda
+                        {t('Beranda', 'Home')}
                     </Link>
-                    {publicNav.map((item) =>
+                    {localizedNav.map((item) =>
                         item.children ? (
                             // <details> = accordion bawaan browser, tanpa JS tambahan
                             <details

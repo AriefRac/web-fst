@@ -3,10 +3,16 @@ import { ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
 import { SiteLogo } from '@/components/public/site-logo';
 import { publicNavLinks } from '@/data/navigation';
 import { site } from '@/data/site';
+import { useLanguage } from '@/hooks/use-language';
+import { getFacultyName, translateNavLinks } from '@/i18n/core';
 
 const mapsEmbedSrc = `https://www.google.com/maps?q=${encodeURIComponent(site.mapsQuery)}&output=embed`;
 
 export function SiteFooter() {
+    const { language, t } = useLanguage();
+    const facultyName = getFacultyName(language);
+    const navLinks = translateNavLinks(publicNavLinks, language);
+
     return (
         <footer className="mt-24 border-t bg-muted/40 dark:bg-neutral-900/60">
             {/* Garis aksen ungu + kuning */}
@@ -22,7 +28,7 @@ export function SiteFooter() {
                     <div>
                         <div className="mb-3 flex items-center justify-between">
                             <p className="text-sm font-bold text-primary-strong">
-                                Lokasi Kampus
+                                {t('Lokasi Kampus', 'Campus Location')}
                             </p>
                             <a
                                 href={site.mapsUrl}
@@ -30,14 +36,20 @@ export function SiteFooter() {
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary-strong"
                             >
-                                Buka di Google Maps
+                                {t(
+                                    'Buka di Google Maps',
+                                    'Open in Google Maps',
+                                )}
                                 <ExternalLink className="size-3" />
                             </a>
                         </div>
                         <div className="overflow-hidden rounded-xl border bg-card">
                             <iframe
                                 src={mapsEmbedSrc}
-                                title={`Peta lokasi ${site.facultyName}`}
+                                title={t(
+                                    `Peta lokasi ${facultyName}`,
+                                    `Location map of ${facultyName}`,
+                                )}
                                 className="h-52 w-full md:h-56"
                                 loading="lazy"
                                 referrerPolicy="no-referrer-when-downgrade"
@@ -74,10 +86,10 @@ export function SiteFooter() {
 
                 <div className="lg:col-span-5">
                     <p className="mb-4 text-sm font-bold text-primary-strong">
-                        Navigasi
+                        {t('Navigasi', 'Navigation')}
                     </p>
                     <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm text-muted-foreground">
-                        {publicNavLinks.map((item) => (
+                        {navLinks.map((item) => (
                             <li key={item.href}>
                                 {/^https?:\/\//.test(item.href) ? (
                                     <a
@@ -103,8 +115,7 @@ export function SiteFooter() {
             </div>
 
             <div className="border-t py-6 text-center text-xs text-muted-foreground">
-                © {new Date().getFullYear()} {site.facultyName},{' '}
-                {site.university}
+                © {new Date().getFullYear()} {facultyName}, {site.university}
             </div>
         </footer>
     );

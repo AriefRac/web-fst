@@ -18,13 +18,15 @@ import {
 } from '@/data/dummy';
 import { partners } from '@/data/partners';
 import { site } from '@/data/site';
+import { useLanguage } from '@/hooks/use-language';
+import { getFacultyName, translateCategory } from '@/i18n/core';
+import {
+    useLocalizedAnnouncementSummaries,
+    useLocalizedEventSummaries,
+    useLocalizedPostSummaries,
+} from '@/i18n/use-localized-content';
 import { dateBadge, formatDate, formatTime } from '@/lib/format';
 import type { EventExecutionStatus } from '@/types/content';
-
-const executionLabel: Partial<Record<EventExecutionStatus, string>> = {
-    postponed: 'Ditunda',
-    cancelled: 'Dibatalkan',
-};
 
 function CategoryBadge({ children }: { children: string }) {
     return (
@@ -35,9 +37,33 @@ function CategoryBadge({ children }: { children: string }) {
 }
 
 export default function Home() {
+    const { language, t } = useLanguage();
+    const localizedHeadlineList = useLocalizedPostSummaries(
+        [headlinePost],
+        language,
+    );
+    const localizedHeadline = localizedHeadlineList[0] ?? headlinePost;
+    const localizedLatestPosts = useLocalizedPostSummaries(
+        latestPosts,
+        language,
+    );
+    const localizedAnnouncements = useLocalizedAnnouncementSummaries(
+        announcements,
+        language,
+    );
+    const localizedEvents = useLocalizedEventSummaries(
+        upcomingEvents,
+        language,
+    );
+
+    const executionLabel: Partial<Record<EventExecutionStatus, string>> = {
+        postponed: t('Ditunda', 'Postponed'),
+        cancelled: t('Dibatalkan', 'Cancelled'),
+    };
+
     return (
         <>
-            <Head title="Beranda" />
+            <Head title={t('Beranda', 'Home')} />
 
             <HeroSlider banners={banners} />
 
@@ -51,8 +77,8 @@ export default function Home() {
                     <div className="mx-auto max-w-7xl px-4 md:px-6">
                         <Reveal>
                             <SectionHeading
-                                eyebrow="Kabar Fakultas"
-                                title="Berita Terkini"
+                                eyebrow={t('Kabar Fakultas', 'Faculty News')}
+                                title={t('Berita Terkini', 'Latest News')}
                                 moreHref="/berita"
                             />
                         </Reveal>
@@ -60,34 +86,38 @@ export default function Home() {
                         <div className="grid gap-8 lg:grid-cols-5">
                             <Reveal className="lg:col-span-3">
                                 <Link
-                                    href={`/berita/${headlinePost.slug}`}
+                                    href={`/berita/${localizedHeadline.slug}`}
                                     className="group block overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-xl hover:shadow-primary/10"
                                 >
                                     <div className="relative overflow-hidden">
                                         <img
-                                            src={headlinePost.thumbnail}
+                                            src={localizedHeadline.thumbnail}
                                             alt=""
                                             className="aspect-video w-full object-cover transition-transform duration-700 group-hover:scale-105"
                                             loading="lazy"
                                             decoding="async"
                                         />
                                         <span className="absolute top-4 left-4 rounded-full bg-brand-yellow px-3 py-1 text-xs font-bold text-brand-yellow-foreground">
-                                            Utama
+                                            {t('Utama', 'Featured')}
                                         </span>
                                     </div>
                                     <div className="p-6">
                                         <CategoryBadge>
-                                            {headlinePost.category}
+                                            {translateCategory(
+                                                localizedHeadline.category,
+                                                language,
+                                            )}
                                         </CategoryBadge>
                                         <h3 className="mt-3 text-2xl font-bold tracking-tight text-balance transition-colors group-hover:text-primary md:text-3xl">
-                                            {headlinePost.title}
+                                            {localizedHeadline.title}
                                         </h3>
                                         <p className="mt-3 text-muted-foreground">
-                                            {headlinePost.excerpt}
+                                            {localizedHeadline.excerpt}
                                         </p>
                                         <p className="mt-4 text-sm text-muted-foreground">
                                             {formatDate(
-                                                headlinePost.publishedAt,
+                                                localizedHeadline.publishedAt,
+                                                language,
                                             )}
                                         </p>
                                     </div>
@@ -98,7 +128,7 @@ export default function Home() {
                                 delay={0.1}
                                 className="flex flex-col gap-4 lg:col-span-2"
                             >
-                                {latestPosts.map((post) => (
+                                {localizedLatestPosts.map((post) => (
                                     <Link
                                         key={post.id}
                                         href={`/berita/${post.slug}`}
@@ -114,13 +144,19 @@ export default function Home() {
                                         </div>
                                         <div className="min-w-0 py-1">
                                             <p className="text-xs font-semibold text-primary">
-                                                {post.category}
+                                                {translateCategory(
+                                                    post.category,
+                                                    language,
+                                                )}
                                             </p>
                                             <h4 className="mt-1 line-clamp-2 font-bold transition-colors group-hover:text-primary">
                                                 {post.title}
                                             </h4>
                                             <p className="mt-2 text-xs text-muted-foreground">
-                                                {formatDate(post.publishedAt)}
+                                                {formatDate(
+                                                    post.publishedAt,
+                                                    language,
+                                                )}
                                             </p>
                                         </div>
                                     </Link>
@@ -136,14 +172,14 @@ export default function Home() {
                 <div>
                     <Reveal>
                         <SectionHeading
-                            eyebrow="Informasi"
-                            title="Pengumuman"
+                            eyebrow={t('Informasi', 'Information')}
+                            title={t('Pengumuman', 'Announcements')}
                             moreHref="/pengumuman"
                         />
                     </Reveal>
                     <Reveal delay={0.08} y={16}>
                         <ul className="divide-y overflow-hidden rounded-2xl border">
-                            {announcements.map((item) => (
+                            {localizedAnnouncements.map((item) => (
                                 <li key={item.id}>
                                     <Link
                                         href={`/pengumuman/${item.slug}`}
@@ -159,13 +195,20 @@ export default function Home() {
                                                 {item.title}
                                             </p>
                                             <p className="mt-1 text-xs text-muted-foreground">
-                                                {item.category} ·{' '}
-                                                {formatDate(item.publishedAt)}
+                                                {translateCategory(
+                                                    item.category,
+                                                    language,
+                                                )}{' '}
+                                                ·{' '}
+                                                {formatDate(
+                                                    item.publishedAt,
+                                                    language,
+                                                )}
                                             </p>
                                         </div>
                                         {item.priority === 'important' && (
                                             <Badge variant="destructive">
-                                                Penting
+                                                {t('Penting', 'Important')}
                                             </Badge>
                                         )}
                                     </Link>
@@ -178,15 +221,18 @@ export default function Home() {
                 <div>
                     <Reveal>
                         <SectionHeading
-                            eyebrow="Segera Hadir"
-                            title="Agenda Mendatang"
+                            eyebrow={t('Segera Hadir', 'Coming Soon')}
+                            title={t('Agenda Mendatang', 'Upcoming Events')}
                             moreHref="/agenda"
                         />
                     </Reveal>
                     <Reveal delay={0.08} y={16}>
                         <ul className="flex flex-col gap-4">
-                            {upcomingEvents.map((event) => {
-                                const badge = dateBadge(event.startsAt);
+                            {localizedEvents.map((event) => {
+                                const badge = dateBadge(
+                                    event.startsAt,
+                                    language,
+                                );
                                 const status =
                                     executionLabel[event.executionStatus];
 
@@ -208,7 +254,10 @@ export default function Home() {
                                             <div className="min-w-0">
                                                 <div className="flex flex-wrap items-center gap-2">
                                                     <CategoryBadge>
-                                                        {event.category}
+                                                        {translateCategory(
+                                                            event.category,
+                                                            language,
+                                                        )}
                                                     </CategoryBadge>
                                                     {status && (
                                                         <Badge variant="outline">
@@ -224,6 +273,7 @@ export default function Home() {
                                                         <Clock className="size-3.5" />
                                                         {formatTime(
                                                             event.startsAt,
+                                                            language,
                                                         )}{' '}
                                                         WIB
                                                     </span>
@@ -248,8 +298,11 @@ export default function Home() {
                     <Reveal>
                         <SectionHeading
                             align="center"
-                            eyebrow="Kenali Kami"
-                            title="Video Profil Fakultas"
+                            eyebrow={t('Kenali Kami', 'Get to Know Us')}
+                            title={t(
+                                'Video Profil Fakultas',
+                                'Faculty Profile Video',
+                            )}
                         />
                     </Reveal>
                     <Reveal delay={0.1} y={32}>
@@ -259,7 +312,10 @@ export default function Home() {
                                 <YoutubeEmbed
                                     videoId={site.profileVideo.youtubeId}
                                     start={site.profileVideo.start}
-                                    title={`Video Profil ${site.facultyName}`}
+                                    title={t(
+                                        `Video Profil ${getFacultyName(language)}`,
+                                        `${getFacultyName(language)} Profile Video`,
+                                    )}
                                 />
                             </div>
                         </div>
@@ -273,8 +329,11 @@ export default function Home() {
                     <Reveal>
                         <SectionHeading
                             align="center"
-                            eyebrow="Kolaborasi"
-                            title="Mitra Kerja Sama"
+                            eyebrow={t('Kolaborasi', 'Collaboration')}
+                            title={t(
+                                'Mitra Kerja Sama',
+                                'Cooperation Partners',
+                            )}
                         />
                     </Reveal>
                 </div>

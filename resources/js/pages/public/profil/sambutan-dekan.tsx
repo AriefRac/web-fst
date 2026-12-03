@@ -4,11 +4,16 @@ import { Reveal } from '@/components/motion/reveal';
 import { SectionHeading } from '@/components/public/section-heading';
 import { CardBody, CardContainer, CardItem } from '@/components/ui/3d-card';
 import { site } from '@/data/site';
+import { useLanguage } from '@/hooks/use-language';
+import { getFacultyName } from '@/i18n/core';
 
 export default function SambutanDekan() {
+    const { language, t } = useLanguage();
+    const facultyName = getFacultyName(language);
+
     return (
         <>
-            <Head title="Sambutan Dekan" />
+            <Head title={t('Sambutan Dekan', "Dean's Welcome")} />
 
             <section className="relative overflow-hidden py-16 md:py-24">
                 {/* Dekorasi lembut latar belakang (radial-gradient ringan tanpa blur-3xl) */}
@@ -18,8 +23,8 @@ export default function SambutanDekan() {
                 <div className="relative mx-auto max-w-6xl px-4 md:px-6">
                     <Reveal>
                         <SectionHeading
-                            eyebrow="Profil Fakultas"
-                            title="Sambutan Dekan"
+                            eyebrow={t('Profil Fakultas', 'Faculty Profile')}
+                            title={t('Sambutan Dekan', "Dean's Welcome")}
                         />
                     </Reveal>
 
@@ -38,7 +43,10 @@ export default function SambutanDekan() {
                                                     src={site.dean.photo}
                                                     srcSet={`${site.dean.photo} 600w, ${site.dean.photo2x} 1000w`}
                                                     sizes="(min-width: 768px) 384px, 90vw"
-                                                    alt={`Foto ${site.dean.name}`}
+                                                    alt={t(
+                                                        `Foto ${site.dean.name}`,
+                                                        `Photo of ${site.dean.name}`,
+                                                    )}
                                                     width={600}
                                                     height={750}
                                                     loading="lazy"
@@ -55,7 +63,10 @@ export default function SambutanDekan() {
                                         {site.dean.name}
                                     </h3>
                                     <p className="mt-1 text-sm font-semibold text-primary">
-                                        Dekan {site.facultyName}
+                                        {t(
+                                            `Dekan ${facultyName}`,
+                                            `Dean, ${facultyName}`,
+                                        )}
                                     </p>
                                     <p className="mt-0.5 text-xs text-muted-foreground">
                                         {site.university}
@@ -74,20 +85,16 @@ export default function SambutanDekan() {
                                         wabarakatuh.
                                     </p>
                                     <p>
-                                        Selamat datang di {site.facultyName}{' '}
-                                        {site.university}. Kami berkomitmen
-                                        menghadirkan pendidikan sains dan
-                                        teknologi yang unggul, inovatif, dan
-                                        berdaya saing serta berlandaskan
-                                        nilai-nilai keislaman.
+                                        {t(
+                                            `Selamat datang di ${facultyName} ${site.university}. Kami berkomitmen menghadirkan pendidikan sains dan teknologi yang unggul, inovatif, dan berdaya saing serta berlandaskan nilai-nilai keislaman.`,
+                                            `Welcome to the ${facultyName}, ${site.university}. We are committed to delivering excellent, innovative, and competitive science and technology education grounded in Islamic values.`,
+                                        )}
                                     </p>
                                     <p>
-                                        Melalui portal ini, kami menyajikan
-                                        informasi program studi, riset, dan
-                                        kegiatan akademik secara transparan bagi
-                                        sivitas akademika maupun masyarakat.
-                                        Mari bersama memajukan bangsa melalui
-                                        sains dan teknologi.
+                                        {t(
+                                            'Melalui portal ini, kami menyajikan informasi program studi, riset, dan kegiatan akademik secara transparan bagi sivitas akademika maupun masyarakat. Mari bersama memajukan bangsa melalui sains dan teknologi.',
+                                            'Through this portal, we transparently present information on study programs, research, and academic activities for the academic community and the public. Let us advance the nation together through science and technology.',
+                                        )}
                                     </p>
                                     <p className="pt-2 font-semibold text-primary">
                                         Wassalamu&apos;alaikum warahmatullahi
