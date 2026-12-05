@@ -122,6 +122,7 @@ export default function Beasiswa({
                     `Information on educational scholarships, academic merit awards, research grants, and partner programs for students of the ${facultyName}, ${site.university}.`,
                 )}
                 decoration="dna-emblem"
+                variant="home-hero"
             />
 
             <section className="py-10 md:py-16">

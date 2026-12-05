@@ -247,9 +247,9 @@ export default function KritikSaran() {
                                                     value={
                                                         complaintForm.anonim
                                                             ? t(
-                                                                  'Anonim (Dirahasiakan)',
-                                                                  'Anonymous (Protected)',
-                                                              )
+                                                                'Anonim (Dirahasiakan)',
+                                                                'Anonymous (Protected)',
+                                                            )
                                                             : complaintForm.nama
                                                     }
                                                     onChange={(e) =>

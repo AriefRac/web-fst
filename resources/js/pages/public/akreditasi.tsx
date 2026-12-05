@@ -182,7 +182,7 @@ export default function Akreditasi() {
                                     </th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y-2 divide-border/80">
+                            <tbody className="divide-y-2 divide-primary/15 bg-purple-50/80 dark:divide-primary/25 dark:bg-purple-950/35">
                                 {programAccreditations.map((item) => {
                                     const isDirectUrl =
                                         hasDirectCertificateFile(

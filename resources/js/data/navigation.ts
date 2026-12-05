@@ -92,6 +92,7 @@ export const publicNav: NavItem[] = [
                         label: 'Layanan Administrasi',
                         href: '/layanan-administrasi',
                     },
+                    { label: 'PPID', href: site.links.ppid },
                 ],
             },
             {

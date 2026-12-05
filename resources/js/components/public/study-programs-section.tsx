@@ -11,6 +11,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { Reveal } from '@/components/motion/reveal';
 import { Button } from '@/components/ui/button';
+import { getStudyProgramCoverImage } from '@/data/prodi-illustrations';
 import { site } from '@/data/site';
 import { useLanguage } from '@/hooks/use-language';
 import { localizeStudyProgram } from '@/i18n/dummy-content';
@@ -112,16 +113,17 @@ export function StudyProgramsSection({ programs }: StudyProgramsSectionProps) {
                                     href={program.href}
                                     className="group relative flex h-[184px] items-end justify-between gap-2.5 overflow-hidden rounded-none border-2 border-neutral-400/90 bg-neutral-900 p-4 shadow-md shadow-primary/5 transition-shadow duration-300 hover:shadow-lg focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none focus-visible:ring-inset xl:p-5 dark:border-neutral-600"
                                 >
-                                    {program.coverImage && (
-                                        <img
-                                            src={program.coverImage}
-                                            alt=""
-                                            aria-hidden="true"
-                                            loading="lazy"
-                                            decoding="async"
-                                            className="absolute inset-0 size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                                        />
-                                    )}
+                                    <img
+                                        src={getStudyProgramCoverImage(
+                                            program.coverImage,
+                                            program.slug,
+                                        )}
+                                        alt=""
+                                        aria-hidden="true"
+                                        loading="lazy"
+                                        decoding="async"
+                                        className="absolute inset-0 size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                                    />
 
                                     {/* Gradasi tipis dari bawah agar bagian atas foto tetap cerah & teks bawah terbaca */}
                                     <div

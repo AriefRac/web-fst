@@ -3,12 +3,14 @@ import { DnaAtomEmblem } from '@/components/public/dna-atom-emblem';
 import { cn } from '@/lib/utils';
 
 export type PageHeaderDecoration = 'building' | 'dna-emblem';
+export type PageHeaderVariant = 'default' | 'home-hero';
 
 type PageHeaderProps = {
     eyebrow?: string;
     title: string;
     description?: string;
     decoration?: PageHeaderDecoration;
+    variant?: PageHeaderVariant;
     containerClassName?: string;
     children?: ReactNode;
 };
@@ -19,13 +21,38 @@ export function PageHeader({
     title,
     description,
     decoration,
+    variant = 'default',
     containerClassName,
     children,
 }: PageHeaderProps) {
+    const isHomeHero = variant === 'home-hero';
+
     return (
-        <section className="relative flex min-h-[260px] items-center overflow-hidden bg-muted/30 py-14 sm:min-h-[300px] md:min-h-[340px] md:py-20 dark:bg-neutral-900/40">
-            <div className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-[radial-gradient(circle,var(--primary-soft)_0%,transparent_70%)]" />
-            <div className="pointer-events-none absolute -bottom-24 -left-24 size-96 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--brand-yellow)_18%,transparent)_0%,transparent_70%)]" />
+        <section
+            className={cn(
+                'relative flex min-h-[260px] items-center overflow-hidden py-14 sm:min-h-[300px] md:min-h-[340px] md:py-20',
+                isHomeHero
+                    ? 'bg-[oklch(0.3_0.13_300)] text-white'
+                    : 'bg-muted/30 dark:bg-neutral-900/40',
+            )}
+        >
+            {isHomeHero ? (
+                <>
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[oklch(0.3_0.13_300)]/95 via-[#3d1c6d]/85 to-[#5b3296]/80 md:bg-gradient-to-r"
+                    />
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"
+                    />
+                </>
+            ) : (
+                <>
+                    <div className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-[radial-gradient(circle,var(--primary-soft)_0%,transparent_70%)]" />
+                    <div className="pointer-events-none absolute -bottom-24 -left-24 size-96 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--brand-yellow)_18%,transparent)_0%,transparent_70%)]" />
+                </>
+            )}
 
             {decoration === 'building' && (
                 <img
@@ -58,15 +85,32 @@ export function PageHeader({
                 )}
             >
                 {eyebrow && (
-                    <p className="mb-2 text-xs font-bold tracking-[0.18em] text-primary uppercase">
+                    <p
+                        className={cn(
+                            'mb-2 text-xs font-bold tracking-[0.18em] uppercase',
+                            isHomeHero ? 'text-brand-yellow' : 'text-primary',
+                        )}
+                    >
                         {eyebrow}
                     </p>
                 )}
-                <h1 className="text-3xl font-extrabold tracking-tight text-foreground md:text-4xl lg:text-5xl">
+                <h1
+                    className={cn(
+                        'text-3xl font-extrabold tracking-tight md:text-4xl lg:text-5xl',
+                        isHomeHero ? 'text-white' : 'text-foreground',
+                    )}
+                >
                     {title}
                 </h1>
                 {description && (
-                    <p className="mt-3 max-w-2xl text-xs leading-relaxed font-medium text-foreground/85 sm:text-sm md:mt-4 md:text-lg md:font-normal md:text-foreground/75">
+                    <p
+                        className={cn(
+                            'mt-3 max-w-2xl text-xs leading-relaxed font-medium sm:text-sm md:mt-4 md:text-lg md:font-normal',
+                            isHomeHero
+                                ? 'text-white/85'
+                                : 'text-foreground/85 md:text-foreground/75',
+                        )}
+                    >
                         {description}
                     </p>
                 )}

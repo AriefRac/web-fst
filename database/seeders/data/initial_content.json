@@ -1,0 +1,3242 @@
+{
+    "site": {
+        "facultyName": "Fakultas Sains dan Teknologi",
+        "facultyShort": "FST",
+        "university": "UIN Sultan Maulana Hasanuddin Banten",
+        "logo": "/images/logo-uin.webp",
+        "logo2x": "/images/logo-uin@2x.webp",
+        "logo3x": "/images/logo-uin@3x.webp",
+        "logoPng": "/images/logo-uin.png",
+        "address": "Kota Serang, Banten",
+        "phone": "(0254) 200323",
+        "phoneHref": "tel:+62254200323",
+        "email": "fsains@uinbanten.ac.id",
+        "links": {
+            "portalAkademik": "https://neosiakad.uinbanten.ac.id",
+            "pmb": "https://pmb.uinbanten.ac.id/",
+            "ppid": "https://fsaintek-ppid.uinbanten.ac.id/"
+        },
+        "stats": [
+            {
+                "label": "Dosen",
+                "value": 40
+            },
+            {
+                "label": "Mahasiswa",
+                "value": 778
+            },
+            {
+                "label": "Program Studi",
+                "value": 5
+            },
+            {
+                "label": "Perjanjian Kerja Sama",
+                "value": 36
+            }
+        ],
+        "dean": {
+            "name": "Prof. Dr. H. Hidayatul, M.Pd.",
+            "photo": "/images/dekan.webp",
+            "photo2x": "/images/dekan@2x.webp"
+        },
+        "profileVideo": {
+            "youtubeId": "YEbLl6_FOqE",
+            "start": 2
+        },
+        "mapsQuery": "Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin Banten",
+        "mapsUrl": "https://share.google/ELDpOFNkel8rPCJvH"
+    },
+    "partners": [
+        {
+            "name": "Badan Riset dan Inovasi Nasional",
+            "logo": "/images/partners/brin.webp"
+        },
+        {
+            "name": "Badan Pengawas Obat dan Makanan",
+            "logo": "/images/partners/bpom.webp"
+        },
+        {
+            "name": "Pemerintah Provinsi Banten",
+            "logo": "/images/partners/banten.webp"
+        },
+        {
+            "name": "Pemerintah Kabupaten Tangerang",
+            "logo": "/images/partners/kab-tangerang.webp"
+        },
+        {
+            "name": "Universitas Sultan Ageng Tirtayasa",
+            "logo": "/images/partners/untirta.svg"
+        }
+    ],
+    "banners": [
+        {
+            "id": 1,
+            "title": "Sains Unggul, Teknologi Inovatif, Berkarakter Islami",
+            "subtitle": "Mencetak lulusan unggul berwawasan global melalui riset inovatif, pengabdian bernilai keislaman, kemitraan strategis, dan tata kelola unggul.",
+            "imageDesktop": "/images/hero/1.webp",
+            "imageFit": "contain",
+            "ctaLabel": "Jelajahi Program Studi",
+            "ctaUrl": "#program-studi"
+        },
+        {
+            "id": 2,
+            "title": "Akreditasi Unggul untuk Tiga Program Studi",
+            "subtitle": "Komitmen fakultas terhadap mutu pendidikan diakui secara nasional.",
+            "imageDesktop": "/images/hero/2.webp",
+            "imageFit": "contain",
+            "ctaLabel": "Baca Selengkapnya",
+            "ctaUrl": "/berita"
+        },
+        {
+            "id": 3,
+            "title": "Seminar Nasional Teknologi & Masyarakat",
+            "subtitle": "5 Desember 2026 · Aula Utama Lt. 3 · Terbuka untuk umum",
+            "imageDesktop": "https://picsum.photos/seed/fakultas-3/1920/800",
+            "ctaLabel": "Lihat Agenda",
+            "ctaUrl": "/agenda"
+        }
+    ],
+    "studyPrograms": [
+        {
+            "id": 1,
+            "name": "Matematika",
+            "slug": "matematika",
+            "degree": "S1",
+            "accreditation": "Unggul",
+            "description": "Mengembangkan fondasi matematika murni, komputasi, statistika, serta pemodelan analitis untuk pemecahan masalah sains dan industri.",
+            "href": "/program-studi/matematika"
+        },
+        {
+            "id": 2,
+            "name": "Kimia",
+            "slug": "kimia",
+            "degree": "S1",
+            "accreditation": "Baik Sekali",
+            "description": "Mempelajari struktur materi, sintesis senyawa, kimia analisis, dan riset laboratorium terapan berwawasan lingkungan dan halal.",
+            "href": "/program-studi/kimia"
+        },
+        {
+            "id": 3,
+            "name": "Biologi",
+            "slug": "biologi",
+            "degree": "S1",
+            "accreditation": "Unggul",
+            "description": "Mengkaji keanekaragaman hayati, bioteknologi, ekologi, dan konservasi sumber daya alam melalui riset lapangan dan laboratorium.",
+            "href": "/program-studi/biologi"
+        },
+        {
+            "id": 4,
+            "name": "Fisika",
+            "slug": "fisika",
+            "degree": "S1",
+            "accreditation": "Baik Sekali",
+            "description": "Mendalami fisika teoretis, material, instrumentasi, dan energi terbarukan untuk inovasi teknologi berbasis prinsip fisis.",
+            "href": "/program-studi/fisika"
+        },
+        {
+            "id": 5,
+            "name": "Informatika",
+            "slug": "informatika",
+            "degree": "S1",
+            "accreditation": "Unggul",
+            "description": "Pendidikan bidang rekayasa perangkat lunak, kecerdasan buatan, sistem informasi, dan keamanan siber untuk solusi teknologi modern.",
+            "logo": "/images/prodi/informatika.png",
+            "href": "/program-studi/informatika"
+        }
+    ],
+    "programAccreditations": [
+        {
+            "id": 1,
+            "studyProgram": "Matematika",
+            "degree": "S1",
+            "accreditation": "Unggul",
+            "validUntil": "14 Agustus 2030",
+            "decreeNumber": "SK LAMSAMA No. 042/SK/LAMSAMA/Akred/S/VIII/2025",
+            "issuer": "LAMSAMA",
+            "certificateUrl": "#sertifikat-matematika"
+        },
+        {
+            "id": 2,
+            "studyProgram": "Kimia",
+            "degree": "S1",
+            "accreditation": "Baik Sekali",
+            "validUntil": "20 November 2028",
+            "decreeNumber": "SK LAMSAMA No. 118/SK/LAMSAMA/Akred/S/XI/2023",
+            "issuer": "LAMSAMA",
+            "certificateUrl": "#sertifikat-kimia"
+        },
+        {
+            "id": 3,
+            "studyProgram": "Biologi",
+            "degree": "S1",
+            "accreditation": "Unggul",
+            "validUntil": "12 Juli 2030",
+            "decreeNumber": "SK LAMSAMA No. 031/SK/LAMSAMA/Akred/S/VII/2025",
+            "issuer": "LAMSAMA",
+            "certificateUrl": "#sertifikat-biologi"
+        },
+        {
+            "id": 4,
+            "studyProgram": "Fisika",
+            "degree": "S1",
+            "accreditation": "Baik Sekali",
+            "validUntil": "28 September 2028",
+            "decreeNumber": "SK LAMSAMA No. 089/SK/LAMSAMA/Akred/S/IX/2023",
+            "issuer": "LAMSAMA",
+            "certificateUrl": "#sertifikat-fisika"
+        },
+        {
+            "id": 5,
+            "studyProgram": "Informatika",
+            "degree": "S1",
+            "accreditation": "Unggul",
+            "validUntil": "19 Juni 2030",
+            "decreeNumber": "SK LAM-INFOKOM No. 074/SK/LAM-INFOKOM/Ak/S/VI/2025",
+            "issuer": "LAM-INFOKOM",
+            "certificateUrl": "#sertifikat-informatika"
+        }
+    ],
+    "scholarships": [
+        {
+            "id": 1,
+            "title": "Beasiswa KIP Kuliah Merdeka 2026",
+            "provider": "Kemendikbudristek & Kemenag RI",
+            "shortDescription": "Bantuan biaya pendidikan UKT penuh serta subsidi biaya hidup setiap semester bagi mahasiswa baru berprestasi dari keluarga kurang mampu.",
+            "poster": "https://picsum.photos/seed/beasiswa-kip/800/1000",
+            "registrationStart": "2026-11-01",
+            "registrationEnd": "2026-12-31",
+            "registrationUrl": "https://kip-kuliah.kemdikbud.go.id/"
+        },
+        {
+            "id": 2,
+            "title": "Beasiswa Bank Indonesia (GenBI) 2026",
+            "provider": "Bank Indonesia KPw Provinsi Banten",
+            "shortDescription": "Program beasiswa dan pembinaan kepemimpinan bagi mahasiswa S1 FST berprestasi aktif berorganisasi untuk bergabung di komunitas Generasi Baru Indonesia.",
+            "poster": "https://picsum.photos/seed/beasiswa-genbi/800/1000",
+            "registrationStart": "2026-11-15",
+            "registrationEnd": "2026-12-20",
+            "registrationUrl": "https://www.bi.go.id/"
+        },
+        {
+            "id": 3,
+            "title": "Beasiswa Cendekia BAZNAS (BCB)",
+            "provider": "BAZNAS Republik Indonesia",
+            "shortDescription": "Subsidi UKT dan pendampingan pengembangan diri bagi mahasiswa aktif semester 5 seluruh program studi sains dan teknologi yang memiliki komitmen riset dan dakwah.",
+            "poster": "https://picsum.photos/seed/beasiswa-baznas/800/1000",
+            "registrationStart": "2027-01-10",
+            "registrationEnd": "2027-02-20",
+            "registrationUrl": "https://baznas.go.id/pendayagunaan/beasiswa"
+        },
+        {
+            "id": 4,
+            "title": "Beasiswa Prestasi Akademik & Tahfidz UIN SMH Banten",
+            "provider": "UIN Sultan Maulana Hasanuddin Banten",
+            "shortDescription": "Apresiasi keringanan UKT hingga 100% bagi mahasiswa FST peraih juara kompetisi sains/teknologi tingkat nasional maupun penghafal Al-Qur’an minimal 10 juz.",
+            "poster": "https://picsum.photos/seed/beasiswa-tahfidz/800/1000",
+            "registrationStart": "2026-10-01",
+            "registrationEnd": "2026-11-25",
+            "registrationUrl": "https://uinbanten.ac.id/"
+        },
+        {
+            "id": 5,
+            "title": "Beasiswa Riset & Inovasi Sains Teknologi Mitra Industri",
+            "provider": "Konsorsium Mitra Industri Banten",
+            "shortDescription": "Dukungan dana tugas akhir dan bantuan biaya kuliah bagi mahasiswa tingkat akhir yang meneliti bidang energi terbarukan, bioteknologi, material, atau AI.",
+            "poster": "https://picsum.photos/seed/beasiswa-riset/800/1000",
+            "registrationStart": "2026-12-15",
+            "registrationEnd": "2027-01-31",
+            "registrationUrl": "https://pmb.uinbanten.ac.id/"
+        }
+    ],
+    "sekilasFst": {
+        "historyTitle": "Sejarah Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin Banten",
+        "historyParagraphs": [
+            "Lahirnya Fakultas Sains berawal dari terbitnya Peraturan Presiden Nomor 39 Tahun 2017 tentang UIN Sultan Maulana Hasanuddin Banten, yang memandatkan perluasan kajian keilmuan—tidak lagi terbatas pada ilmu-ilmu keagamaan dan sosial, melainkan turut mengemban kewajiban mengembangkan keilmuan umum lainnya. Mandat tersebut kemudian diwujudkan secara kelembagaan melalui Peraturan Menteri Agama Nomor 39 Tahun 2019 tentang perubahan organisasi dan tata kerja UIN Sultan Maulana Hasanuddin Banten yang menandai berdirinya Fakultas Sains.",
+            "Jauh sebelum fakultas ini resmi berdiri, cikal bakalnya telah dimulai ketika Program Studi Fisika dan Program Studi Biologi memperoleh izin operasional pada 27 Desember 2018 berdasarkan Keputusan Menristekdikti RI Nomor 1177/KPT/I/2018, dan langsung membuka penerimaan mahasiswa baru pada tahun akademik 2019–2020 di bawah naungan Fakultas Tarbiyah dan Keguruan. Kepemimpinan perdana Fakultas Sains kemudian resmi ditetapkan lewat SK Rektor Nomor 169/Un.17/B.III.2/KP.07.6/02/2020 tertanggal 5 Februari 2020 dengan Dr. Hidayatullah, M.Pd. sebagai Dekan, didampingi Dr. Asep Saefurrohman, M.Si. sebagai Wakil Dekan Bidang Akademik dan Kemahasiswaan serta Dr. Hj. Fitri Hilmiyati, M.Ed. sebagai Wakil Dekan Bidang Administrasi Umum, Perencanaan, dan Keuangan.",
+            "Memasuki periode 2021 hingga 2025, tongkat estafet kepemimpinan beralih berdasarkan SK Rektor UIN Sultan Maulana Hasanuddin Banten Nomor 874/Un.17/BA.III.2/KP.07.6/08/2021. Pada masa ini, Fakultas Sains dipimpin oleh Dr. Asep Saefurohman, M.Si. selaku Dekan bersama Dr. Eko Wahyu Wibowo, M.M. sebagai Wakil Dekan Bidang Akademik dan Kemahasiswaan serta Dr. Shobri, S.Kom., M.M. sebagai Wakil Dekan Bidang Administrasi Umum, Perencanaan, dan Keuangan.",
+            "Momentum ekspansi besar terjadi pada tahun 2023 saat Fakultas Sains meraih tiga izin operasional program studi baru sekaligus, yakni Informatika, Matematika, dan Kimia. Kehadiran ketiganya menggenapkan jumlah program studi di bawah naungan Fakultas Sains menjadi lima program studi yang terus didorong bertumbuh menuju akreditasi unggul.",
+            "Seiring pergantian Rektor pada tahun 2025, jajaran pimpinan Fakultas Sains kembali mengalami pembaruan melalui SK Rektor UIN Sultan Maulana Hasanuddin Banten Nomor 383/Un.17/BA.III.2/KP.07.6/8/2025. Fakultas ini kini dipimpin kembali oleh Prof. Dr. Hidayatullah, M.Pd. sebagai Dekan, bersama Dr. Eko Wahyu Wibowo, M.M. sebagai Wakil Dekan Bidang Akademik dan Kemahasiswaan dan Dr. Aan Anshori, M.Kom. sebagai Wakil Dekan Bidang Administrasi Umum, Perencanaan, dan Keuangan."
+        ],
+        "timeline": [
+            {
+                "year": "2017",
+                "title": "Mandat perluasan keilmuan UIN SMH Banten (Perpres No. 39/2017)"
+            },
+            {
+                "year": "2018",
+                "title": "Izin operasional Prodi Fisika & Biologi (27 Desember 2018)"
+            },
+            {
+                "year": "2019",
+                "title": "Pendirian Fakultas Sains (PMA No. 39/2019) & PMB perdana"
+            },
+            {
+                "year": "2020",
+                "title": "Pelantikan pimpinan perdana Fakultas Sains (5 Februari 2020)"
+            },
+            {
+                "year": "2021",
+                "title": "Kepemimpinan periode 2021–2025 (SK Rektor No. 874/2021)"
+            },
+            {
+                "year": "2023",
+                "title": "Penambahan 3 prodi baru: Informatika, Matematika & Kimia"
+            },
+            {
+                "year": "2025",
+                "title": "Pembaruan pimpinan fakultas (SK Rektor No. 383/2025)"
+            }
+        ],
+        "vision": "Menjadi Fakultas Sains dan Teknologi Yang Unggul dan Berkarakter Dalam Pengembangan Keilmuan Bidang Sains dan Teknologi.",
+        "missions": [
+            "Melaksanakan pendidikan akademik dan non akademik secara profesional.",
+            "Melaksanakan penelitian yang inovatif dan integratif dalam bidang sains dan teknologi.",
+            "Melaksanakan pengabdian masyarakat dalam bidang sains dan teknologi, sesuai dengan nilai-nilai keislaman dan peradaban.",
+            "Melaksanakan kerjasama yang produktif dan berkelanjutan.",
+            "Melaksanakan tata kelola yang baik dan akuntabel."
+        ],
+        "objectives": [
+            "Tercapainya lulusan yang unggul pada bidang sains dan teknologi dengan terintegrasi pada nilai-nilai keislaman yang berkualitas dan berwawasan global.",
+            "Terlaksananya penelitian yang inovatif dan integratif pada bidang sains dan teknologi dengan terintegrasi pada nilai-nilai keislaman yang berkualitas.",
+            "Terlaksananya pengabdian kepada masyarakat dengan transformasi masyarakat pada bidang sains dan teknologi dengan terintegrasi pada nilai-nilai keislaman.",
+            "Terwujudnya kerjasama yang produktif dan keberlanjutan dengan lembaga baik di dalam negeri maupun di luar negeri dalam kegiatan tri dharma perguruan tinggi.",
+            "Terwujudnya tata kelola good university governance."
+        ],
+        "strategicTargets": [
+            "Lulusan yang kompetitif dan berdaya saing dalam bidang sains dan teknologi.",
+            "Akreditasi nasional dengan kriteria unggul, serta melaksanakan persiapan akreditasi internasional.",
+            "Pendidikan kualitas global/internasional. Peningkatan atmosfer akademik untuk menghasilkan lulusan berdaya saing, berkarakter, bermartabat, berjiwa kepeloporan dan memiliki integritas.",
+            "Penelitian dan pengabdian kepada masyarakat sebagai penguatan Fakultas Sains UIN SMH Banten dalam mendukung UIN SMH Banten unggul dalam integrasi keilmuan berwawasan global.",
+            "Kolaborasi industri. Peningkatan peran kepeloporan Fakultas Sains UIN SMH Banten dalam memberikan kontribusi terbaik bagi bangsa dan negara.",
+            "Manajemen islami dan modern/inovasi dalam pengelolaan Pendidikan dengan kampus merdeka.",
+            "Peningkatan efektivitas sistem dan operasi pengelolaan organisasi dan kapasitas layanan kelembagaan.",
+            "Sumber daya produktif. Peningkatan produktivitas sumber daya insani yang mampu berkarya di tingkat nasional dan internasional, penguatan kapasitas sarana dan prasarana, dan peningkatan sumber serta kapasitas pendanaan."
+        ]
+    },
+    "lecturers": [
+        {
+            "id": 1,
+            "name": "Dr. Asep Saefurohman, M.Si.",
+            "slug": "asep-saefurohman",
+            "studyProgram": "Matematika",
+            "functionalPosition": "Lektor Kepala",
+            "expertise": [
+                "Matematika Terapan",
+                "Pemodelan Sistem Dinamis",
+                "Optimasi"
+            ],
+            "educationHistory": [
+                {
+                    "degree": "S3",
+                    "field": "Matematika",
+                    "institution": "Institut Teknologi Bandung",
+                    "year": "2016"
+                },
+                {
+                    "degree": "S2",
+                    "field": "Matematika Terapan",
+                    "institution": "Institut Pertanian Bogor",
+                    "year": "2009"
+                },
+                {
+                    "degree": "S1",
+                    "field": "Matematika",
+                    "institution": "Universitas Padjadjaran",
+                    "year": "2005"
+                }
+            ],
+            "positionsHeld": [
+                {
+                    "role": "Dekan Fakultas Sains",
+                    "unit": "UIN SMH Banten",
+                    "period": "2021–2025"
+                },
+                {
+                    "role": "Wakil Dekan Bidang Akademik dan Kemahasiswaan",
+                    "unit": "Fakultas Sains UIN SMH Banten",
+                    "period": "2020–2021"
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "name": "Nadia Larasati, S.Si., M.Si.",
+            "slug": "nadia-larasati",
+            "studyProgram": "Matematika",
+            "functionalPosition": "Lektor",
+            "expertise": [
+                "Statistika Terapan",
+                "Analisis Deret Waktu",
+                "Ekonometrika"
+            ],
+            "educationHistory": [
+                {
+                    "degree": "S2",
+                    "field": "Statistika",
+                    "institution": "Institut Teknologi Sepuluh Nopember",
+                    "year": "2018"
+                },
+                {
+                    "degree": "S1",
+                    "field": "Matematika",
+                    "institution": "Universitas Diponegoro",
+                    "year": "2015"
+                }
+            ],
+            "positionsHeld": [
+                {
+                    "role": "Ketua Program Studi Matematika",
+                    "unit": "FST UIN SMH Banten",
+                    "period": "2024–sekarang"
+                },
+                {
+                    "role": "Koordinator Lab Komputasi & Statistika",
+                    "unit": "Prodi Matematika",
+                    "period": "2023–2024"
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "name": "Fajar Ramadhan, M.Sc.",
+            "slug": "fajar-ramadhan",
+            "studyProgram": "Matematika",
+            "functionalPosition": "Lektor",
+            "expertise": ["Aljabar Abstrak", "Kriptografi", "Teori Graf"],
+            "educationHistory": [
+                {
+                    "degree": "S2",
+                    "field": "Matematika",
+                    "institution": "Universitas Gadjah Mada",
+                    "year": "2017"
+                },
+                {
+                    "degree": "S1",
+                    "field": "Matematika",
+                    "institution": "Universitas Negeri Semarang",
+                    "year": "2014"
+                }
+            ],
+            "positionsHeld": [
+                {
+                    "role": "Sekretaris Program Studi Matematika",
+                    "unit": "FST UIN SMH Banten",
+                    "period": "2023–sekarang"
+                },
+                {
+                    "role": "Pembina Himpunan Mahasiswa Matematika",
+                    "unit": "FST UIN SMH Banten",
+                    "period": "2022–2024"
+                }
+            ]
+        },
+        {
+            "id": 4,
+            "name": "Siti Nurhaliza, M.Stat.",
+            "slug": "siti-nurhaliza",
+            "studyProgram": "Matematika",
+            "functionalPosition": "Asisten Ahli",
+            "expertise": ["Aktuaria", "Matematika Keuangan", "Data Mining"],
+            "educationHistory": [
+                {
+                    "degree": "S2",
+                    "field": "Ilmu Aktuaria & Statistika",
+                    "institution": "Universitas Indonesia",
+                    "year": "2021"
+                },
+                {
+                    "degree": "S1",
+                    "field": "Matematika",
+                    "institution": "UIN Syarif Hidayatullah Jakarta",
+                    "year": "2018"
+                }
+            ],
+            "positionsHeld": [
+                {
+                    "role": "Anggota Gugus Kendali Mutu Prodi",
+                    "unit": "Prodi Matematika FST",
+                    "period": "2023–sekarang"
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "name": "Dr. Eko Wahyu Wibowo, M.M.",
+            "slug": "eko-wahyu-wibowo",
+            "studyProgram": "Kimia",
+            "functionalPosition": "Lektor Kepala",
+            "expertise": [
+                "Manajemen Laboratorium Kimia",
+                "Kimia Industri",
+                "Kewirausahaan Sains"
+            ],
+            "educationHistory": [
+                {
+                    "degree": "S3",
+                    "field": "Ilmu Manajemen",
+                    "institution": "Universitas Negeri Jakarta",
+                    "year": "2018"
+                },
+                {
+                    "degree": "S2",
+                    "field": "Magister Manajemen",
+                    "institution": "Universitas Sultan Ageng Tirtayasa",
+                    "year": "2011"
+                },
+                {
+                    "degree": "S1",
+                    "field": "Kimia",
+                    "institution": "Universitas Indonesia",
+                    "year": "2006"
+                }
+            ],
+            "positionsHeld": [
+                {
+                    "role": "Wakil Dekan Bidang Akademik dan Kemahasiswaan",
+                    "unit": "FST UIN SMH Banten",
+                    "period": "2021–sekarang"
+                },
+                {
+                    "role": "Ketua Pusat Pengabdian Masyarakat",
+                    "unit": "LP2M UIN SMH Banten",
+                    "period": "2019–2021"
+                }
+            ]
+        },
+        {
+            "id": 6,
+            "name": "Dr. Ratna Dewi Puspita, M.Si.",
+            "slug": "ratna-dewi-puspita",
+            "studyProgram": "Kimia",
+            "functionalPosition": "Lektor",
+            "expertise": [
+                "Kimia Organik Bahan Alam",
+                "Fitokimia",
+                "Sintesis Senyawa Bioaktif"
+            ],
+            "educationHistory": [
+                {
+                    "degree": "S3",
+                    "field": "Kimia Organik",
+                    "institution": "Institut Teknologi Bandung",
+                    "year": "2020"
+                },
+                {
+                    "degree": "S2",
+                    "field": "Kimia",
+                    "institution": "Institut Teknologi Bandung",
+                    "year": "2014"
+                },
+                {
+                    "degree": "S1",
+                    "field": "Kimia",
+                    "institution": "Universitas Pendidikan Indonesia",
+                    "year": "2011"
+                }
+            ],
+            "positionsHeld": [
+                {
+                    "role": "Ketua Program Studi Kimia",
+                    "unit": "FST UIN SMH Banten",
+                    "period": "2023–sekarang"
+                },
+                {
+                    "role": "Tim Penyusun Borang Akreditasi Prodi Kimia",
+                    "unit": "FST UIN SMH Banten",
+                    "period": "2023–2024"
+                }
+            ]
+        },
+        {
+            "id": 7,
+            "name": "Hendra Wijaya, S.Si., M.Sc.",
+            "slug": "hendra-wijaya",
+            "studyProgram": "Kimia",
+            "functionalPosition": "Lektor",
+            "expertise": [
+                "Kimia Analitik",
+                "Kromatografi & Spektroskopi",
+                "Kimia Lingkungan"
+            ],
+            "educationHistory": [
+                {
+                    "degree": "S2",
+                    "field": "Kimia Analitik",
+                    "institution": "Universitas Gadjah Mada",
+                    "year": "2018"
+                },
+                {
+                    "degree": "S1",
+                    "field": "Kimia",
+                    "institution": "Universitas Brawijaya",
+                    "year": "2015"
+                }
+            ],
+            "positionsHeld": [
+                {
+                    "role": "Kepala Laboratorium Kimia Terpadu",
+                    "unit": "FST UIN SMH Banten",
+                    "period": "2023–sekarang"
+                }
+            ]
+        },
+        {
+            "id": 8,
+            "name": "Ayu Lestari, M.Si.",
+            "slug": "ayu-lestari",
+            "studyProgram": "Kimia",
+            "functionalPosition": "Asisten Ahli",
+            "expertise": ["Biokimia", "Enzimologi", "Analisis Halal"],
+            "educationHistory": [
+                {
+                    "degree": "S2",
+                    "field": "Biokimia",
+                    "institution": "Institut Pertanian Bogor",
+                    "year": "2021"
+                },
+                {
+                    "degree": "S1",
+                    "field": "Kimia",
+                    "institution": "UIN Sunan Gunung Djati Bandung",
+                    "year": "2018"
+                }
+            ],
+            "positionsHeld": [
+                {
+                    "role": "Auditor & Peneliti Pendamping Pusat Halal",
+                    "unit": "UIN SMH Banten",
+                    "period": "2023–sekarang"
+                }
+            ]
+        },
+        {
+            "id": 9,
+            "name": "Prof. Dr. Hidayatullah, M.Pd.",
+            "slug": "hidayatullah",
+            "studyProgram": "Biologi",
+            "functionalPosition": "Guru Besar",
+            "expertise": [
+                "Ekologi & Konservasi",
+                "Pendidikan Biologi",
+                "Integrasi Sains & Islam"
+            ],
+            "educationHistory": [
+                {
+                    "degree": "S3",
+                    "field": "Ilmu Lingkungan & Biologi",
+                    "institution": "Universitas Indonesia",
+                    "year": "2012"
+                },
+                {
+                    "degree": "S2",
+                    "field": "Pendidikan Biologi",
+                    "institution": "Universitas Pendidikan Indonesia",
+                    "year": "2004"
+                },
+                {
+                    "degree": "S1",
+                    "field": "Biologi",
+                    "institution": "IKIP Jakarta",
+                    "year": "1998"
+                }
+            ],
+            "positionsHeld": [
+                {
+                    "role": "Dekan Fakultas Sains dan Teknologi",
+                    "unit": "UIN SMH Banten",
+                    "period": "2025–sekarang"
+                },
+                {
+                    "role": "Dekan Fakultas Sains (Periode Perdana)",
+                    "unit": "UIN SMH Banten",
+                    "period": "2020–2021"
+                }
+            ]
+        },
+        {
+            "id": 10,
+            "name": "Dr. Rini Anggraini, M.Si.",
+            "slug": "rini-anggraini",
+            "studyProgram": "Biologi",
+            "functionalPosition": "Lektor Kepala",
+            "expertise": [
+                "Mikrobiologi Terapan",
+                "Bioteknologi Pangan",
+                "Fermentasi"
+            ],
+            "educationHistory": [
+                {
+                    "degree": "S3",
+                    "field": "Mikrobiologi",
+                    "institution": "Institut Pertanian Bogor",
+                    "year": "2019"
+                },
+                {
+                    "degree": "S2",
+                    "field": "Biologi",
+                    "institution": "Universitas Indonesia",
+                    "year": "2012"
+                },
+                {
+                    "degree": "S1",
+                    "field": "Biologi",
+                    "institution": "Universitas Jenderal Soedirman",
+                    "year": "2008"
+                }
+            ],
+            "positionsHeld": [
+                {
+                    "role": "Ketua Program Studi Biologi",
+                    "unit": "FST UIN SMH Banten",
+                    "period": "2022–sekarang"
+                },
+                {
+                    "role": "Koordinator Riset Bioteknologi",
+                    "unit": "Prodi Biologi",
+                    "period": "2019–2022"
+                }
+            ]
+        },
+        {
+            "id": 11,
+            "name": "Ahmad Fauzi, S.Si., M.Sc.",
+            "slug": "ahmad-fauzi",
+            "studyProgram": "Biologi",
+            "functionalPosition": "Lektor",
+            "expertise": [
+                "Zoologi & Biodiversitas",
+                "Ekologi Pesisir",
+                "Taksonomi Hewan"
+            ],
+            "educationHistory": [
+                {
+                    "degree": "S2",
+                    "field": "Biologi Konservasi",
+                    "institution": "Universitas Gadjah Mada",
+                    "year": "2017"
+                },
+                {
+                    "degree": "S1",
+                    "field": "Biologi",
+                    "institution": "Universitas Lampung",
+                    "year": "2014"
+                }
+            ],
+            "positionsHeld": [
+                {
+                    "role": "Kepala Laboratorium Biologi",
+                    "unit": "FST UIN SMH Banten",
+                    "period": "2021–sekarang"
+                }
+            ]
+        },
+        {
+            "id": 12,
+            "name": "Putri Wulandari, M.Si.",
+            "slug": "putri-wulandari",
+            "studyProgram": "Biologi",
+            "functionalPosition": "Asisten Ahli",
+            "expertise": [
+                "Botani & Fisiologi Tumbuhan",
+                "Kultur Jaringan",
+                "Etnobotani Banten"
+            ],
+            "educationHistory": [
+                {
+                    "degree": "S2",
+                    "field": "Biologi Tumbuhan",
+                    "institution": "Institut Pertanian Bogor",
+                    "year": "2020"
+                },
+                {
+                    "degree": "S1",
+                    "field": "Biologi",
+                    "institution": "UIN Sunan Kalijaga Yogyakarta",
+                    "year": "2017"
+                }
+            ],
+            "positionsHeld": [
+                {
+                    "role": "Sekretaris Program Studi Biologi",
+                    "unit": "FST UIN SMH Banten",
+                    "period": "2023–sekarang"
+                }
+            ]
+        },
+        {
+            "id": 13,
+            "name": "Dr. Bagus Prasetyo, M.Si.",
+            "slug": "bagus-prasetyo",
+            "studyProgram": "Fisika",
+            "functionalPosition": "Lektor Kepala",
+            "expertise": [
+                "Fisika Material",
+                "Nanomaterial & Semikonduktor",
+                "Sel Surya"
+            ],
+            "educationHistory": [
+                {
+                    "degree": "S3",
+                    "field": "Fisika Material",
+                    "institution": "Institut Teknologi Bandung",
+                    "year": "2018"
+                },
+                {
+                    "degree": "S2",
+                    "field": "Ilmu Material",
+                    "institution": "Universitas Indonesia",
+                    "year": "2011"
+                },
+                {
+                    "degree": "S1",
+                    "field": "Fisika",
+                    "institution": "Universitas Airlangga",
+                    "year": "2007"
+                }
+            ],
+            "positionsHeld": [
+                {
+                    "role": "Ketua Program Studi Fisika",
+                    "unit": "FST UIN SMH Banten",
+                    "period": "2021–sekarang"
+                },
+                {
+                    "role": "Ketua Senat Akademik Fakultas",
+                    "unit": "FST UIN SMH Banten",
+                    "period": "2023–sekarang"
+                }
+            ]
+        },
+        {
+            "id": 14,
+            "name": "Dian Permatasari, S.Si., M.Sc.",
+            "slug": "dian-permatasari",
+            "studyProgram": "Fisika",
+            "functionalPosition": "Lektor",
+            "expertise": [
+                "Geofisika",
+                "Mitigasi Bencana Geologi",
+                "Penginderaan Jauh"
+            ],
+            "educationHistory": [
+                {
+                    "degree": "S2",
+                    "field": "Geofisika Terapan",
+                    "institution": "Universitas Gadjah Mada",
+                    "year": "2016"
+                },
+                {
+                    "degree": "S1",
+                    "field": "Fisika",
+                    "institution": "Universitas Sebelas Maret",
+                    "year": "2013"
+                }
+            ],
+            "positionsHeld": [
+                {
+                    "role": "Sekretaris Program Studi Fisika",
+                    "unit": "FST UIN SMH Banten",
+                    "period": "2021–sekarang"
+                },
+                {
+                    "role": "Koordinator KKN Tematik Kebencanaan",
+                    "unit": "UIN SMH Banten",
+                    "period": "2022–2024"
+                }
+            ]
+        },
+        {
+            "id": 15,
+            "name": "Rizky Maulana, M.T.",
+            "slug": "rizky-maulana",
+            "studyProgram": "Fisika",
+            "functionalPosition": "Lektor",
+            "expertise": [
+                "Instrumentasi Fisika",
+                "Elektronika & Sensor",
+                "Energi Terbarukan"
+            ],
+            "educationHistory": [
+                {
+                    "degree": "S2",
+                    "field": "Teknik Fisika",
+                    "institution": "Institut Teknologi Bandung",
+                    "year": "2018"
+                },
+                {
+                    "degree": "S1",
+                    "field": "Fisika",
+                    "institution": "Universitas Padjadjaran",
+                    "year": "2015"
+                }
+            ],
+            "positionsHeld": [
+                {
+                    "role": "Kepala Laboratorium Fisika & Instrumentasi",
+                    "unit": "FST UIN SMH Banten",
+                    "period": "2020–sekarang"
+                }
+            ]
+        },
+        {
+            "id": 16,
+            "name": "Farah Salsabila, M.Si.",
+            "slug": "farah-salsabila",
+            "studyProgram": "Fisika",
+            "functionalPosition": "Asisten Ahli",
+            "expertise": ["Fisika Medis", "Optika & Fotonika", "Biofisika"],
+            "educationHistory": [
+                {
+                    "degree": "S2",
+                    "field": "Fisika Medis",
+                    "institution": "Universitas Indonesia",
+                    "year": "2021"
+                },
+                {
+                    "degree": "S1",
+                    "field": "Fisika",
+                    "institution": "UIN Syarif Hidayatullah Jakarta",
+                    "year": "2018"
+                }
+            ],
+            "positionsHeld": [
+                {
+                    "role": "Koordinator Pengabdian Masyarakat Prodi Fisika",
+                    "unit": "FST UIN SMH Banten",
+                    "period": "2023–sekarang"
+                }
+            ]
+        },
+        {
+            "id": 17,
+            "name": "Dr. Aan Anshori, M.Kom.",
+            "slug": "aan-anshori",
+            "studyProgram": "Informatika",
+            "functionalPosition": "Lektor Kepala",
+            "expertise": [
+                "Sistem Informasi Manajemen",
+                "Tata Kelola TI",
+                "Rekayasa Perangkat Lunak"
+            ],
+            "educationHistory": [
+                {
+                    "degree": "S3",
+                    "field": "Ilmu Komputer",
+                    "institution": "Universitas Budi Luhur",
+                    "year": "2020"
+                },
+                {
+                    "degree": "S2",
+                    "field": "Ilmu Komputer",
+                    "institution": "Universitas Budi Luhur",
+                    "year": "2012"
+                },
+                {
+                    "degree": "S1",
+                    "field": "Teknik Informatika",
+                    "institution": "UIN Syarif Hidayatullah Jakarta",
+                    "year": "2007"
+                }
+            ],
+            "positionsHeld": [
+                {
+                    "role": "Wakil Dekan Bidang Administrasi Umum, Perencanaan & Keuangan",
+                    "unit": "FST UIN SMH Banten",
+                    "period": "2025–sekarang"
+                },
+                {
+                    "role": "Kepala Pusat Teknologi Informasi dan Pangkalan Data",
+                    "unit": "UIN SMH Banten",
+                    "period": "2021–2025"
+                }
+            ]
+        },
+        {
+            "id": 18,
+            "name": "Dr. Shobri, S.Kom., M.M.",
+            "slug": "shobri",
+            "studyProgram": "Informatika",
+            "functionalPosition": "Lektor Kepala",
+            "expertise": [
+                "Arsitektur Enterprise",
+                "Transformasi Digital",
+                "Manajemen Proyek TI"
+            ],
+            "educationHistory": [
+                {
+                    "degree": "S3",
+                    "field": "Manajemen Pendidikan & Teknologi",
+                    "institution": "Universitas Negeri Jakarta",
+                    "year": "2019"
+                },
+                {
+                    "degree": "S2",
+                    "field": "Magister Manajemen",
+                    "institution": "Universitas Pancasila",
+                    "year": "2011"
+                },
+                {
+                    "degree": "S1",
+                    "field": "Sistem Informasi",
+                    "institution": "STMIK Jakarta",
+                    "year": "2005"
+                }
+            ],
+            "positionsHeld": [
+                {
+                    "role": "Wakil Dekan Bidang Administrasi Umum, Perencanaan & Keuangan",
+                    "unit": "Fakultas Sains UIN SMH Banten",
+                    "period": "2021–2025"
+                },
+                {
+                    "role": "Ketua Program Studi Informatika",
+                    "unit": "FST UIN SMH Banten",
+                    "period": "2025–sekarang"
+                }
+            ]
+        },
+        {
+            "id": 19,
+            "name": "Ilham Pratama, S.Kom., M.Kom.",
+            "slug": "ilham-pratama",
+            "studyProgram": "Informatika",
+            "functionalPosition": "Lektor",
+            "expertise": [
+                "Kecerdasan Buatan",
+                "Computer Vision",
+                "Machine Learning"
+            ],
+            "educationHistory": [
+                {
+                    "degree": "S2",
+                    "field": "Ilmu Komputer",
+                    "institution": "Institut Pertanian Bogor",
+                    "year": "2019"
+                },
+                {
+                    "degree": "S1",
+                    "field": "Teknik Informatika",
+                    "institution": "Universitas Pendidikan Indonesia",
+                    "year": "2016"
+                }
+            ],
+            "positionsHeld": [
+                {
+                    "role": "Kepala Laboratorium Komputasi & AI",
+                    "unit": "Prodi Informatika FST",
+                    "period": "2023–sekarang"
+                },
+                {
+                    "role": "Pembina Komunitas Riset AI Mahasiswa",
+                    "unit": "FST UIN SMH Banten",
+                    "period": "2023–sekarang"
+                }
+            ]
+        },
+        {
+            "id": 20,
+            "name": "Tania Maharani, S.T., M.Cs.",
+            "slug": "tania-maharani",
+            "studyProgram": "Informatika",
+            "functionalPosition": "Asisten Ahli",
+            "expertise": [
+                "Keamanan Siber",
+                "Jaringan Komputer",
+                "Cloud Computing"
+            ],
+            "educationHistory": [
+                {
+                    "degree": "S2",
+                    "field": "Ilmu Komputer",
+                    "institution": "Universitas Gadjah Mada",
+                    "year": "2021"
+                },
+                {
+                    "degree": "S1",
+                    "field": "Informatika",
+                    "institution": "Telkom University",
+                    "year": "2018"
+                }
+            ],
+            "positionsHeld": [
+                {
+                    "role": "Sekretaris Program Studi Informatika",
+                    "unit": "FST UIN SMH Banten",
+                    "period": "2024–sekarang"
+                }
+            ]
+        }
+    ],
+    "alumniTestimonials": [
+        {
+            "id": 1,
+            "name": "Muhammad Rizki Pratama, S.Kom.",
+            "graduationYear": "2024",
+            "studyProgram": "Informatika",
+            "message": "Belajar di Prodi Informatika FST UIN Banten memberi saya fondasi kuat di bidang rekayasa perangkat lunak sekaligus etika profesional. Tugas proyek kolaboratif dan bimbingan dosen membuat saya siap terjun langsung ke industri teknologi."
+        },
+        {
+            "id": 2,
+            "name": "Siti Nurjanah, S.Si.",
+            "graduationYear": "2023",
+            "studyProgram": "Biologi",
+            "message": "Pengalaman praktikum lapangan dan riset konservasi di Biologi FST sangat berkesan. Dosen-dosennya selalu terbuka berdiskusi dan membimbing mahasiswa hingga mampu mempublikasikan hasil penelitian skripsi."
+        },
+        {
+            "id": 3,
+            "name": "Ahmad Fauzan Hakim, S.Si.",
+            "graduationYear": "2024",
+            "studyProgram": "Fisika",
+            "message": "Lingkungan akademik di Fisika FST mendorong kami berpikir kritis dan eksperimental. Fasilitas instrumentasi serta dukungan dosen pembimbing membantu saya menyelesaikan riset energi terbarukan tepat waktu."
+        },
+        {
+            "id": 4,
+            "name": "Nabila Putri Rahayu, S.Mat.",
+            "graduationYear": "2025",
+            "studyProgram": "Matematika",
+            "message": "Kuliah di Matematika melatih logika pemecahan masalah yang sangat berguna di dunia kerja, khususnya analisis data dan aktuaria. Suasana kekeluargaan di FST membuat masa studi terasa hangat dan penuh dukungan."
+        },
+        {
+            "id": 5,
+            "name": "Rendra Kusuma Wijaya, S.Si.",
+            "graduationYear": "2024",
+            "studyProgram": "Kimia",
+            "message": "Praktikum kimia analitik dan riset bahan alam di FST melatih ketelitian sekaligus kemandirian saya di laboratorium. Nilai keislaman yang terintegrasi dalam perkuliahan menjadi bekal karakter yang selalu saya bawa."
+        },
+        {
+            "id": 6,
+            "name": "Dinda Ayu Lestari, S.Kom.",
+            "graduationYear": "2025",
+            "studyProgram": "Informatika",
+            "message": "Melalui komunitas riset dan lomba inovasi mahasiswa di FST, saya belajar bekerja dalam tim lintas disiplin. Kampus ini memberi ruang luas bagi mahasiswa untuk berinovasi dan mengasah kepemimpinan."
+        },
+        {
+            "id": 7,
+            "name": "Fajar Maulana Malik, S.Si.",
+            "graduationYear": "2023",
+            "studyProgram": "Biologi",
+            "message": "Selama kuliah di Biologi, saya tidak hanya belajar teori di kelas, tetapi juga terjun langsung dalam pengabdian masyarakat berbasis bioteknologi pangan. Pengalaman tersebut membentuk kepekaan sosial saya."
+        },
+        {
+            "id": 8,
+            "name": "Tia Anggraini, S.Si.",
+            "graduationYear": "2024",
+            "studyProgram": "Fisika",
+            "message": "Pembelajaran geofisika dan mitigasi kebencanaan di Prodi Fisika membuka wawasan saya tentang peran sains untuk masyarakat Banten. Bimbingan intensif dari para dosen sangat membantu persiapan karier saya."
+        },
+        {
+            "id": 9,
+            "name": "Bagas Adi Nugroho, S.Mat.",
+            "graduationYear": "2024",
+            "studyProgram": "Matematika",
+            "message": "Mata kuliah statistika dan pemodelan komputasi di Matematika FST relevan sekali dengan kebutuhan industri saat ini. Terima kasih kepada seluruh dosen dan tenaga kependidikan yang selalu mendukung kelancaran studi."
+        },
+        {
+            "id": 10,
+            "name": "Fitriani Azzahra, S.Si.",
+            "graduationYear": "2025",
+            "studyProgram": "Kimia",
+            "message": "Riset biokimia dan kajian analisis halal menjadi pengalaman paling berharga selama kuliah di Kimia FST. Semoga FST UIN SMH Banten terus melahirkan lulusan yang unggul, profesional, dan berintegritas."
+        },
+        {
+            "id": 11,
+            "name": "Rizaldy Darmawan, S.Kom.",
+            "graduationYear": "2025",
+            "studyProgram": "Informatika",
+            "message": "Kurikulum Informatika yang adaptif dengan perkembangan kecerdasan buatan dan keamanan siber membuat saya percaya diri menghadapi rekrutmen kerja. Dukungan kampus pada tugas akhir berbasis produk nyata sangat luar biasa."
+        },
+        {
+            "id": 12,
+            "name": "Anisa Kurniawati, S.Si.",
+            "graduationYear": "2024",
+            "studyProgram": "Biologi",
+            "message": "Empat tahun di FST mengajarkan keseimbangan antara kesungguhan ilmiah dan akhlak mulia. Kebersamaan dengan teman-teman himpunan serta asisten laboratorium menjadi kenangan yang tak terlupakan."
+        },
+        {
+            "id": 13,
+            "name": "Ilham Akbar Syahputra, S.Si.",
+            "graduationYear": "2023",
+            "studyProgram": "Fisika",
+            "message": "Kesempatan menjadi asisten laboratorium di Fisika FST melatih kemampuan komunikasi ilmiah dan manajemen waktu saya. Ilmu elektronika serta sensor yang saya pelajari langsung terpakai di tempat kerja sekarang."
+        },
+        {
+            "id": 14,
+            "name": "Maya Puspitasari, S.Mat.",
+            "graduationYear": "2025",
+            "studyProgram": "Matematika",
+            "message": "Suasana diskusi di kelas Matematika terasa hidup dan memacu rasa ingin tahu. Saya bangga menjadi bagian dari keluarga besar Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin Banten."
+        },
+        {
+            "id": 15,
+            "name": "Galih Permana Putra, S.Si.",
+            "graduationYear": "2024",
+            "studyProgram": "Kimia",
+            "message": "Kedisiplinan standar laboratorium dan budaya menulis karya ilmiah yang ditanamkan di Prodi Kimia menjadi modal utama saya melanjutkan studi pascasarjana. Semoga FST semakin jaya dan berprestasi di tingkat global."
+        }
+    ],
+    "orgTiers": [
+        {
+            "level": 1,
+            "name": "Tier 1 — Pimpinan Fakultas (Dekanat)",
+            "description": "Pimpinan tertinggi fakultas yang mengarahkan kebijakan akademik, kelembagaan, kemahasiswaan, administrasi, dan keuangan."
+        },
+        {
+            "level": 2,
+            "name": "Tier 2 — Divisi di Bawah Dekanat",
+            "description": "Pimpinan unit kerja dan divisi pelaksana utama di bawah koordinasi langsung Dekanat."
+        },
+        {
+            "level": 3,
+            "name": "Tier 3 — Pelaksana di Bawah Divisi",
+            "description": "Jabatan fungsional umum dan teknis yang bertugas di bawah naungan pimpinan divisi Tier 2."
+        }
+    ],
+    "orgDivisions": [
+        {
+            "code": "dekanat",
+            "name": "Pimpinan Fakultas",
+            "taskDescription": "Memimpin penyelenggaraan pendidikan, penelitian, pengabdian kepada masyarakat, kelembagaan, serta tata kelola administrasi dan keuangan fakultas.",
+            "tierLevel": 1,
+            "parentDivisionCode": null,
+            "order": 1
+        },
+        {
+            "code": "program-studi",
+            "name": "Pengelola Program Studi",
+            "taskDescription": "Merencanakan, melaksanakan, dan mengevaluasi proses pembelajaran serta pengembangan akademik di masing-masing program studi.",
+            "tierLevel": 2,
+            "parentDivisionCode": "dekanat",
+            "order": 1
+        },
+        {
+            "code": "laboratorium",
+            "name": "Unit Laboratorium & Penunjang",
+            "taskDescription": "Mengelola fasilitas laboratorium praktikum, riset, kendali mutu akademik, serta pembinaan sumber belajar.",
+            "tierLevel": 2,
+            "parentDivisionCode": "dekanat",
+            "order": 2
+        },
+        {
+            "code": "tata-usaha",
+            "name": "Subbagian Tata Usaha & Layanan",
+            "taskDescription": "Menyelenggarakan layanan administrasi umum, kepegawaian, keuangan, perencanaan, kehumasan, dan sistem informasi fakultas.",
+            "tierLevel": 2,
+            "parentDivisionCode": "dekanat",
+            "order": 3
+        },
+        {
+            "code": "jabatan-fungsional",
+            "name": "Kelompok Jabatan Fungsional",
+            "taskDescription": "Melaksanakan tridarma perguruan tinggi berupa pendidikan, penelitian, dan pengabdian kepada masyarakat pada lima program studi di lingkungan FST.",
+            "tierLevel": 2,
+            "parentDivisionCode": "dekanat",
+            "order": 4
+        }
+    ],
+    "orgPositionSlots": [
+        {
+            "slotCode": "dekan",
+            "title": "Dekan",
+            "tierLevel": 1,
+            "divisionCode": "dekanat",
+            "branch": "dekan",
+            "parentSlotCode": null,
+            "order": 1,
+            "holder": {
+                "staffId": 9,
+                "staffType": "dosen",
+                "name": "Prof. Dr. H. Hidayatullah, M.Pd.",
+                "photo": "/images/dekan.webp",
+                "unitDetail": "Fakultas Sains dan Teknologi"
+            }
+        },
+        {
+            "slotCode": "wd-1",
+            "title": "Wakil Dekan Bid. Akademik, Kelembagaan dan Kemahasiswaan",
+            "shortTitle": "Wakil Dekan I",
+            "tierLevel": 1,
+            "divisionCode": "dekanat",
+            "branch": "wakil-dekan",
+            "parentSlotCode": "dekan",
+            "order": 1,
+            "holder": {
+                "staffId": 5,
+                "staffType": "dosen",
+                "name": "Dr. Eko Wahyu Wibowo, M.Si.",
+                "unitDetail": "Bidang Akademik, Kelembagaan & Kemahasiswaan"
+            }
+        },
+        {
+            "slotCode": "wd-2",
+            "title": "Wakil Dekan Bid. Administrasi Umum, Perencanaan & Keuangan",
+            "shortTitle": "Wakil Dekan II",
+            "tierLevel": 1,
+            "divisionCode": "dekanat",
+            "branch": "wakil-dekan",
+            "parentSlotCode": "dekan",
+            "order": 2,
+            "holder": {
+                "staffId": 17,
+                "staffType": "dosen",
+                "name": "Dr. Aan Ansori, M.M., M.Kom.",
+                "unitDetail": "Bidang Administrasi Umum, Perencanaan & Keuangan"
+            }
+        },
+        {
+            "slotCode": "kaprodi-fisika",
+            "title": "Ketua Program Studi Fisika",
+            "shortTitle": "Ketua",
+            "tierLevel": 2,
+            "divisionCode": "program-studi",
+            "branch": "prodi",
+            "parentSlotCode": "wd-1",
+            "studyProgram": "Fisika",
+            "prodiRole": "Ketua",
+            "order": 1,
+            "holder": {
+                "staffId": 13,
+                "staffType": "dosen",
+                "name": "Dr. Bagus Prasetyo, M.Si."
+            }
+        },
+        {
+            "slotCode": "sekprodi-fisika",
+            "title": "Sekretaris Program Studi Fisika",
+            "shortTitle": "Sekretaris",
+            "tierLevel": 2,
+            "divisionCode": "program-studi",
+            "branch": "prodi",
+            "parentSlotCode": "wd-1",
+            "studyProgram": "Fisika",
+            "prodiRole": "Sekretaris",
+            "order": 2,
+            "holder": {
+                "staffId": 14,
+                "staffType": "dosen",
+                "name": "Dian Permatasari, S.Si., M.Sc."
+            }
+        },
+        {
+            "slotCode": "kaprodi-biologi",
+            "title": "Ketua Program Studi Biologi",
+            "shortTitle": "Ketua",
+            "tierLevel": 2,
+            "divisionCode": "program-studi",
+            "branch": "prodi",
+            "parentSlotCode": "wd-1",
+            "studyProgram": "Biologi",
+            "prodiRole": "Ketua",
+            "order": 3,
+            "holder": {
+                "staffId": 10,
+                "staffType": "dosen",
+                "name": "Dr. Rini Anggraini, M.Si."
+            }
+        },
+        {
+            "slotCode": "sekprodi-biologi",
+            "title": "Sekretaris Program Studi Biologi",
+            "shortTitle": "Sekretaris",
+            "tierLevel": 2,
+            "divisionCode": "program-studi",
+            "branch": "prodi",
+            "parentSlotCode": "wd-1",
+            "studyProgram": "Biologi",
+            "prodiRole": "Sekretaris",
+            "order": 4,
+            "holder": {
+                "staffId": 12,
+                "staffType": "dosen",
+                "name": "Putri Wulandari, M.Si."
+            }
+        },
+        {
+            "slotCode": "kaprodi-informatika",
+            "title": "Ketua Program Studi Informatika",
+            "shortTitle": "Ketua",
+            "tierLevel": 2,
+            "divisionCode": "program-studi",
+            "branch": "prodi",
+            "parentSlotCode": "wd-1",
+            "studyProgram": "Informatika",
+            "prodiRole": "Ketua",
+            "order": 5,
+            "holder": {
+                "staffId": 18,
+                "staffType": "dosen",
+                "name": "Dr. Shobri, S.Kom., M.M."
+            }
+        },
+        {
+            "slotCode": "sekprodi-informatika",
+            "title": "Sekretaris Program Studi Informatika",
+            "shortTitle": "Sekretaris",
+            "tierLevel": 2,
+            "divisionCode": "program-studi",
+            "branch": "prodi",
+            "parentSlotCode": "wd-1",
+            "studyProgram": "Informatika",
+            "prodiRole": "Sekretaris",
+            "order": 6,
+            "holder": {
+                "staffId": 20,
+                "staffType": "dosen",
+                "name": "Tania Maharani, S.T., M.Cs."
+            }
+        },
+        {
+            "slotCode": "kaprodi-matematika",
+            "title": "Ketua Program Studi Matematika",
+            "shortTitle": "Ketua",
+            "tierLevel": 2,
+            "divisionCode": "program-studi",
+            "branch": "prodi",
+            "parentSlotCode": "wd-1",
+            "studyProgram": "Matematika",
+            "prodiRole": "Ketua",
+            "order": 7,
+            "holder": {
+                "staffId": 2,
+                "staffType": "dosen",
+                "name": "Nadia Larasati, S.Si., M.Si."
+            }
+        },
+        {
+            "slotCode": "sekprodi-matematika",
+            "title": "Sekretaris Program Studi Matematika",
+            "shortTitle": "Sekretaris",
+            "tierLevel": 2,
+            "divisionCode": "program-studi",
+            "branch": "prodi",
+            "parentSlotCode": "wd-1",
+            "studyProgram": "Matematika",
+            "prodiRole": "Sekretaris",
+            "order": 8,
+            "holder": {
+                "staffId": 3,
+                "staffType": "dosen",
+                "name": "Fajar Ramadhan, M.Sc."
+            }
+        },
+        {
+            "slotCode": "kaprodi-kimia",
+            "title": "Ketua Program Studi Ilmu Kimia",
+            "shortTitle": "Ketua",
+            "tierLevel": 2,
+            "divisionCode": "program-studi",
+            "branch": "prodi",
+            "parentSlotCode": "wd-1",
+            "studyProgram": "Kimia",
+            "prodiRole": "Ketua",
+            "order": 9,
+            "holder": {
+                "staffId": 6,
+                "staffType": "dosen",
+                "name": "Dr. Ratna Dewi Puspita, M.Si."
+            }
+        },
+        {
+            "slotCode": "sekprodi-kimia",
+            "title": "Sekretaris Program Studi Ilmu Kimia",
+            "shortTitle": "Sekretaris",
+            "tierLevel": 2,
+            "divisionCode": "program-studi",
+            "branch": "prodi",
+            "parentSlotCode": "wd-1",
+            "studyProgram": "Kimia",
+            "prodiRole": "Sekretaris",
+            "order": 10,
+            "holder": {
+                "staffId": 8,
+                "staffType": "dosen",
+                "name": "Ayu Lestari, M.Si."
+            }
+        },
+        {
+            "slotCode": "kalab-kendali-mutu",
+            "title": "Kepala Lab. Penunjang Akademik dan Kendali Mutu",
+            "tierLevel": 2,
+            "divisionCode": "laboratorium",
+            "branch": "laboratorium",
+            "parentSlotCode": "wd-1",
+            "order": 1,
+            "holder": {
+                "staffId": 15,
+                "staffType": "dosen",
+                "name": "Rizky Maulana, M.T.",
+                "unitDetail": "Penunjang Akademik & Kendali Mutu"
+            }
+        },
+        {
+            "slotCode": "kalab-fisika-komputasi",
+            "title": "Kepala Lab. Fisika Komputasi",
+            "tierLevel": 2,
+            "divisionCode": "laboratorium",
+            "branch": "laboratorium",
+            "parentSlotCode": "wd-1",
+            "order": 2,
+            "holder": {
+                "staffId": 19,
+                "staffType": "dosen",
+                "name": "Ilham Pratama, S.Kom., M.Kom.",
+                "unitDetail": "Laboratorium Fisika Komputasi"
+            }
+        },
+        {
+            "slotCode": "kalab-biokimia",
+            "title": "Kepala Lab. Biokimia",
+            "tierLevel": 2,
+            "divisionCode": "laboratorium",
+            "branch": "laboratorium",
+            "parentSlotCode": "wd-1",
+            "order": 3,
+            "holder": {
+                "staffId": 7,
+                "staffType": "dosen",
+                "name": "Hendra Wijaya, S.Si., M.Sc.",
+                "unitDetail": "Laboratorium Biokimia & Kimia Terpadu"
+            }
+        },
+        {
+            "slotCode": "kalab-psb-keagamaan",
+            "title": "Kepala Lab. Pusat Sumber Belajar dan Pembinaan Keagamaan",
+            "tierLevel": 2,
+            "divisionCode": "laboratorium",
+            "branch": "laboratorium",
+            "parentSlotCode": "wd-1",
+            "order": 4,
+            "holder": {
+                "staffId": 11,
+                "staffType": "dosen",
+                "name": "Ahmad Fauzi, S.Si., M.Sc.",
+                "unitDetail": "Pusat Sumber Belajar & Pembinaan Keagamaan"
+            }
+        },
+        {
+            "slotCode": "pranata-lab-pendidikan",
+            "title": "Pranata Laboratorium Pendidikan",
+            "tierLevel": 3,
+            "divisionCode": "laboratorium",
+            "branch": "laboratorium",
+            "parentSlotCode": "wd-1",
+            "order": 5,
+            "holder": {
+                "staffId": 101,
+                "staffType": "tendik",
+                "name": "M. Dzaky Alfawwaz, S.Si.",
+                "unitDetail": "Pelaksana Teknis Fungsional Pengelolaan Laboratorium Pendidikan"
+            }
+        },
+        {
+            "slotCode": "kasubbag-umum",
+            "title": "Kasubbag Umum",
+            "tierLevel": 2,
+            "divisionCode": "tata-usaha",
+            "branch": "tata-usaha",
+            "parentSlotCode": "wd-2",
+            "order": 1,
+            "holder": {
+                "staffId": 102,
+                "staffType": "tendik",
+                "name": "Lilis, S.E.",
+                "unitDetail": "Subbagian Tata Usaha & Umum"
+            }
+        },
+        {
+            "slotCode": "tu-layanan-kebijakan",
+            "title": "Penelaah Teknis Kebijakan",
+            "tierLevel": 3,
+            "divisionCode": "tata-usaha",
+            "branch": "tata-usaha",
+            "parentSlotCode": "kasubbag-umum",
+            "order": 2,
+            "holder": {
+                "staffId": 103,
+                "staffType": "tendik",
+                "name": "Mardianto, S.E.",
+                "unitDetail": "Administrasi Perencanaan & Kebijakan"
+            }
+        },
+        {
+            "slotCode": "tu-penata-operasional",
+            "title": "Penata Layanan Operasional",
+            "tierLevel": 3,
+            "divisionCode": "tata-usaha",
+            "branch": "tata-usaha",
+            "parentSlotCode": "kasubbag-umum",
+            "order": 3,
+            "holder": {
+                "staffId": 104,
+                "staffType": "tendik",
+                "name": "Hendra Gunawan, S.Sos., M.Si.",
+                "unitDetail": "Layanan Operasional Akademik"
+            }
+        },
+        {
+            "slotCode": "tu-pengolah-data",
+            "title": "Pengolah Data dan Informasi",
+            "tierLevel": 3,
+            "divisionCode": "tata-usaha",
+            "branch": "tata-usaha",
+            "parentSlotCode": "kasubbag-umum",
+            "order": 4,
+            "holder": {
+                "staffId": 105,
+                "staffType": "tendik",
+                "name": "Maman Suherman, S.E., M.Ap.",
+                "unitDetail": "Data Akademik & Kepegawaian"
+            }
+        },
+        {
+            "slotCode": "tu-pranata-humas",
+            "title": "Pranata Humas",
+            "tierLevel": 3,
+            "divisionCode": "tata-usaha",
+            "branch": "tata-usaha",
+            "parentSlotCode": "kasubbag-umum",
+            "order": 5,
+            "holder": {
+                "staffId": 106,
+                "staffType": "tendik",
+                "name": "Dian Hardiyanti, S.A.P.",
+                "unitDetail": "Hubungan Masyarakat & Publikasi"
+            }
+        },
+        {
+            "slotCode": "tu-pranata-komputer",
+            "title": "Pranata Komputer",
+            "tierLevel": 3,
+            "divisionCode": "tata-usaha",
+            "branch": "tata-usaha",
+            "parentSlotCode": "kasubbag-umum",
+            "order": 6,
+            "holder": {
+                "staffId": 107,
+                "staffType": "tendik",
+                "name": "Triningsih Yuniarti, S.Kom.",
+                "unitDetail": "Sistem Informasi & Infrastruktur TI"
+            }
+        },
+        {
+            "slotCode": "tu-operator-operasional",
+            "title": "Operator Layanan Operasional",
+            "tierLevel": 3,
+            "divisionCode": "tata-usaha",
+            "branch": "tata-usaha",
+            "parentSlotCode": "kasubbag-umum",
+            "order": 7,
+            "holder": {
+                "staffId": 108,
+                "staffType": "tendik",
+                "name": "Sadikin",
+                "unitDetail": "Layanan Umum & Perlengkapan"
+            }
+        },
+        {
+            "slotCode": "kjf-fisika",
+            "title": "Kelompok Jabatan Fungsional",
+            "tierLevel": 2,
+            "divisionCode": "jabatan-fungsional",
+            "branch": "fungsional",
+            "parentSlotCode": "dekan",
+            "studyProgram": "Fisika",
+            "order": 1,
+            "holder": {
+                "staffType": "dosen",
+                "name": "Rumpun Dosen Fisika",
+                "unitDetail": "Tenaga Pendidik & Peneliti Fungsional"
+            }
+        },
+        {
+            "slotCode": "kjf-biologi",
+            "title": "Kelompok Jabatan Fungsional",
+            "tierLevel": 2,
+            "divisionCode": "jabatan-fungsional",
+            "branch": "fungsional",
+            "parentSlotCode": "dekan",
+            "studyProgram": "Biologi",
+            "order": 2,
+            "holder": {
+                "staffType": "dosen",
+                "name": "Rumpun Dosen Biologi",
+                "unitDetail": "Tenaga Pendidik & Peneliti Fungsional"
+            }
+        },
+        {
+            "slotCode": "kjf-informatika",
+            "title": "Kelompok Jabatan Fungsional",
+            "tierLevel": 2,
+            "divisionCode": "jabatan-fungsional",
+            "branch": "fungsional",
+            "parentSlotCode": "dekan",
+            "studyProgram": "Informatika",
+            "order": 3,
+            "holder": {
+                "staffType": "dosen",
+                "name": "Rumpun Dosen Informatika",
+                "unitDetail": "Tenaga Pendidik & Peneliti Fungsional"
+            }
+        },
+        {
+            "slotCode": "kjf-matematika",
+            "title": "Kelompok Jabatan Fungsional",
+            "tierLevel": 2,
+            "divisionCode": "jabatan-fungsional",
+            "branch": "fungsional",
+            "parentSlotCode": "dekan",
+            "studyProgram": "Matematika",
+            "order": 4,
+            "holder": {
+                "staffType": "dosen",
+                "name": "Rumpun Dosen Matematika",
+                "unitDetail": "Tenaga Pendidik & Peneliti Fungsional"
+            }
+        },
+        {
+            "slotCode": "kjf-kimia",
+            "title": "Kelompok Jabatan Fungsional",
+            "tierLevel": 2,
+            "divisionCode": "jabatan-fungsional",
+            "branch": "fungsional",
+            "parentSlotCode": "dekan",
+            "studyProgram": "Kimia",
+            "order": 5,
+            "holder": {
+                "staffType": "dosen",
+                "name": "Rumpun Dosen Kimia",
+                "unitDetail": "Tenaga Pendidik & Peneliti Fungsional"
+            }
+        }
+    ],
+    "posts": [
+        {
+            "id": 9,
+            "title": "Fakultas Sains dan Teknologi Resmikan Smart Integrated Research Center untuk Inovasi Digital",
+            "slug": "peresmian-smart-integrated-research-center",
+            "excerpt": "Pusat riset terintegrasi berteknologi mutakhir resmi beroperasi untuk memacu kolaborasi multidisiplin, komputasi berkinerja tinggi, dan riset sains terapan.",
+            "thumbnail": "https://picsum.photos/seed/smart-research-center/1280/720",
+            "category": "Inovasi",
+            "publishedAt": "2026-11-26T09:30:00+07:00",
+            "author": "Humas Fakultas",
+            "readingTime": 4,
+            "tags": ["Pusat Riset", "Inovasi", "Fasilitas", "AI", "Kolaborasi"],
+            "content": "\n<p>Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin Banten secara resmi meluncurkan fasilitas baru berupa <strong>Smart Integrated Research Center (SIRC)</strong> pada Kamis, 26 November 2026. Fasilitas terpadu ini diresmikan langsung oleh jajaran pimpinan universitas bersama dekanat FST dan perwakilan mitra strategis industri teknologi.</p>\n\n<p>Gedung pusat riset terpadu ini didesain sebagai ekosistem kolaboratif lintas program studi yang memfasilitasi riset mutakhir dalam bidang kecerdasan buatan, sains terapan, komputasi awan, internet of things (IoT), dan sains halal modern.</p>\n\n<h2>Integrasi Riset Lintas Disiplin</h2>\n<p>SIRC dilengkapi dengan 4 laboratorium fokus utama:</p>\n<ul>\n<li><strong>Artificial Intelligence & Data Analytics Hub</strong>: Fasilitas komputasi berkecepatan tinggi untuk pemodelan data saintifik dan pengembangan model AI lokal.</li>\n<li><strong>IoT & Smart Sensors Workshop</strong>: Area pengujian dan purwarupa perangkat keras pintar untuk pertanian presisi, pemantauan lingkungan, dan otomasi.</li>\n<li><strong>Advanced Halal Science & Biotechnology Lab</strong>: Laboratorium pengujian biokimia terakreditasi untuk riset produk halal dan bioteknologi terapan.</li>\n<li><strong>Collaborative Innovation Space</strong>: Ruang interaktif untuk kolaborasi dosen, mahasiswa, dan inkubasi startup teknologi mahasiswa.</li>\n</ul>\n\n<blockquote><p>\"Peresmian SIRC merupakan tonggak penting transformasi riset di lingkungan FST. Kami ingin memastikan setiap penelitian yang lahir di kampus ini tidak hanya berhenti sebagai publikasi, tetapi juga memberikan solusi konkrit bagi kemajuan masyarakat dan bangsa,\" tegas Dekan FST dalam sambutannya.</p></blockquote>\n\n<h2>Dukungan Kemitraan Industri</h2>\n<p>Pembangunan SIRC didukung oleh kemitraan strategis dengan konsorsium industri teknologi nasional dan hibah sarana riset pendidikan tinggi. Melalui fasilitas ini, mahasiswa tingkat sarjana maupun pascasarjana akan mendapatkan akses penuh untuk mengerjakan proyek riset tugas akhir yang terhubung langsung dengan studi kasus di industri.</p>\n\n<p>Dengan hadirnya SIRC, FST optimis mampu melipatgandakan publikasi internasional bereputasi serta hilirisasi produk inovasi berbasis sains dan teknologi yang ramah lingkungan dan bernilai manfaat tinggi.</p>\n        ",
+            "relatedSlugs": [
+                "lab-komputasi-generasi-baru",
+                "juara-1-kompetisi-inovasi-nasional-2026",
+                "kerja-sama-tiga-universitas-mitra"
+            ]
+        },
+        {
+            "id": 1,
+            "title": "Mahasiswa Fakultas Raih Juara 1 Kompetisi Inovasi Nasional 2026",
+            "slug": "juara-1-kompetisi-inovasi-nasional-2026",
+            "excerpt": "Tim beranggotakan empat mahasiswa berhasil mengungguli 120 tim dari seluruh Indonesia lewat prototipe sistem pemantauan kualitas air berbasis IoT.",
+            "thumbnail": "https://picsum.photos/seed/headline/1280/720",
+            "category": "Prestasi",
+            "publishedAt": "2026-11-14T09:00:00+07:00",
+            "author": "Humas Fakultas",
+            "readingTime": 4,
+            "tags": ["Prestasi", "IoT", "Inovasi", "Mahasiswa"],
+            "content": "\n<p>Tim mahasiswa Fakultas Sains dan Teknologi berhasil meraih Juara 1 dalam Kompetisi Inovasi Nasional 2026 yang diselenggarakan oleh Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi di Jakarta, 10–13 November 2026.</p>\n\n<p>Tim yang terdiri dari empat mahasiswa Program Studi Teknik Informatika ini mengusung prototipe sistem pemantauan kualitas air berbasis <em>Internet of Things</em> (IoT) yang mampu mendeteksi kadar pH, turbiditas, dan kandungan logam berat secara real-time menggunakan sensor nirkabel bertenaga surya.</p>\n\n<h2>Keunggulan Prototipe</h2>\n<p>Sistem yang diberi nama <strong>AquaGuard</strong> ini dirancang khusus untuk memantau kondisi sungai di kawasan industri. Data dari sensor dikirimkan ke cloud dan dapat diakses melalui aplikasi mobile maupun dashboard web, memungkinkan instansi terkait mengambil tindakan preventif sebelum pencemaran meluas.</p>\n\n<blockquote><p>\"Kami ingin menciptakan solusi nyata untuk permasalahan lingkungan di sekitar kita. Alhamdulillah, karya ini bisa diakui di tingkat nasional,\" ujar Ketua Tim, Farid Alamsyah.</p></blockquote>\n\n<h2>Proses yang Panjang</h2>\n<p>Tim ini memulai riset sejak semester 5 di bawah bimbingan dosen pembimbing Dr. Ahmad Fauzi, M.Kom. Mereka harus melalui tiga tahap seleksi ketat sebelum akhirnya lolos ke babak final bersama 20 tim terbaik dari perguruan tinggi seluruh Indonesia.</p>\n\n<p>Rektor UIN Banten menyampaikan apresiasinya atas pencapaian luar biasa ini dan berjanji akan memberikan dukungan penuh agar karya inovasi ini dapat diimplementasikan secara nyata bekerja sama dengan Pemerintah Daerah.</p>\n        ",
+            "relatedSlugs": [
+                "kuliah-umum-praktisi-industri-digital",
+                "kerja-sama-tiga-universitas-mitra"
+            ]
+        },
+        {
+            "id": 2,
+            "title": "Kuliah Umum Bersama Praktisi Industri Digital",
+            "slug": "kuliah-umum-praktisi-industri-digital",
+            "excerpt": "Ratusan mahasiswa mengikuti kuliah umum tentang tren karier di era kecerdasan buatan.",
+            "thumbnail": "https://picsum.photos/seed/post-2/1280/720",
+            "category": "Kegiatan",
+            "publishedAt": "2026-11-12T10:00:00+07:00",
+            "author": "Tim Akademik",
+            "readingTime": 3,
+            "tags": ["Kuliah Umum", "Kecerdasan Buatan", "Karier"],
+            "content": "\n<p>Fakultas Sains dan Teknologi menyelenggarakan kuliah umum bertema <strong>\"Peluang dan Tantangan Karier di Era Kecerdasan Buatan\"</strong> pada Rabu, 12 November 2026. Acara yang berlangsung di Aula Utama ini dihadiri oleh lebih dari 400 mahasiswa dari seluruh program studi.</p>\n\n<p>Pembicara utama adalah Ir. Reza Mahendra, Head of AI Engineering di salah satu perusahaan teknologi terkemuka di Indonesia. Beliau membagikan pengalamannya selama lebih dari 15 tahun di industri digital dan memberikan gambaran konkret tentang skill yang paling dibutuhkan saat ini.</p>\n\n<h2>Poin Utama Kuliah Umum</h2>\n<p>Beberapa poin penting yang disampaikan antara lain:</p>\n<ul>\n<li>Kemampuan <em>prompt engineering</em> dan pemahaman tentang Large Language Models (LLM) menjadi keahlian yang sangat dicari.</li>\n<li>Soft skill seperti kemampuan komunikasi dan kolaborasi tetap tidak tergantikan oleh AI.</li>\n<li>Mahasiswa dianjurkan aktif membangun portofolio proyek nyata sejak dini.</li>\n</ul>\n\n<p>Dekan FST, dalam sambutannya, menyatakan bahwa kuliah umum seperti ini merupakan bagian dari program memperkuat jembatan antara dunia akademik dan industri yang akan terus diintensifkan ke depannya.</p>\n        ",
+            "relatedSlugs": [
+                "juara-1-kompetisi-inovasi-nasional-2026",
+                "pengabdian-masyarakat-desa-binaan"
+            ]
+        },
+        {
+            "id": 3,
+            "title": "Fakultas Jalin Kerja Sama dengan Tiga Universitas Mitra",
+            "slug": "kerja-sama-tiga-universitas-mitra",
+            "excerpt": "Penandatanganan nota kesepahaman mencakup pertukaran mahasiswa dan riset bersama.",
+            "thumbnail": "https://picsum.photos/seed/post-3/1280/720",
+            "category": "Kerja Sama",
+            "publishedAt": "2026-11-10T13:30:00+07:00",
+            "author": "Humas Fakultas",
+            "readingTime": 3,
+            "tags": ["MoU", "Kerja Sama", "Internasional"],
+            "content": "\n<p>Fakultas Sains dan Teknologi resmi menandatangani Nota Kesepahaman (MoU) dengan tiga universitas mitra, yaitu Universitas Gadjah Mada (UGM), Universiti Teknologi Malaysia (UTM), dan Chiang Mai University (CMU) Thailand, pada Senin, 10 November 2026.</p>\n\n<p>Penandatanganan dilakukan dalam sebuah upacara resmi di Ruang Rapat Dekanat yang dihadiri oleh pimpinan universitas, dekan, dan wakil dari masing-masing institusi mitra.</p>\n\n<h2>Ruang Lingkup Kerja Sama</h2>\n<p>Kerja sama ini mencakup beberapa bidang strategis:</p>\n<ul>\n<li><strong>Pertukaran mahasiswa</strong>: Program student exchange satu semester mulai 2027.</li>\n<li><strong>Riset bersama</strong>: Kolaborasi penelitian di bidang komputasi, material sains, dan bioteknologi.</li>\n<li><strong>Publikasi ilmiah</strong>: Penerbitan karya tulis bersama di jurnal internasional bereputasi.</li>\n<li><strong>Dosen tamu</strong>: Program visiting lecturer untuk memperkaya perspektif akademik.</li>\n</ul>\n\n<p>Dekan FST menyatakan optimismenya bahwa kemitraan ini akan membuka wawasan global bagi civitas akademika dan meningkatkan daya saing lulusan di kancah internasional.</p>\n        ",
+            "relatedSlugs": [
+                "juara-1-kompetisi-inovasi-nasional-2026",
+                "seminar-nasional-energi-terbarukan"
+            ]
+        },
+        {
+            "id": 4,
+            "title": "Pengabdian Masyarakat di Desa Binaan Berlanjut",
+            "slug": "pengabdian-masyarakat-desa-binaan",
+            "excerpt": "Dosen dan mahasiswa memberikan pelatihan literasi digital bagi pelaku UMKM desa.",
+            "thumbnail": "https://picsum.photos/seed/post-4/1280/720",
+            "category": "Pengabdian",
+            "publishedAt": "2026-11-07T08:00:00+07:00",
+            "author": "Tim Pengabdian Masyarakat",
+            "readingTime": 4,
+            "tags": ["Pengabdian", "UMKM", "Literasi Digital", "Desa"],
+            "content": "\n<p>Program pengabdian kepada masyarakat (PkM) Fakultas Sains dan Teknologi kembali hadir di Desa Sukamaju, Kabupaten Serang, pada 5–6 November 2026. Kegiatan ini merupakan kelanjutan dari program rutin tahunan yang telah berjalan sejak 2023.</p>\n\n<p>Tahun ini, tema yang diangkat adalah <strong>\"Literasi Digital untuk Ketahanan Ekonomi UMKM Desa\"</strong>. Tim yang terdiri dari 8 dosen dan 20 mahasiswa relawan memberikan pelatihan intensif kepada lebih dari 60 pelaku usaha mikro di desa tersebut.</p>\n\n<h2>Materi Pelatihan</h2>\n<p>Peserta mendapatkan pelatihan praktis meliputi:</p>\n<ul>\n<li>Membuat dan mengelola toko online di marketplace (Tokopedia, Shopee)</li>\n<li>Strategi pemasaran media sosial (Instagram, TikTok) untuk produk lokal</li>\n<li>Pembukuan digital menggunakan aplikasi akuntansi sederhana</li>\n<li>Fotografi produk menggunakan smartphone untuk konten pemasaran</li>\n</ul>\n\n<p>Ketua pelaksana kegiatan, Dr. Nurul Izzati, mengungkapkan bahwa antusiasme warga sangat tinggi. \"Banyak peserta yang langsung mempraktikkan materi dan berhasil membuat akun marketplace dalam satu hari pelatihan,\" tuturnya.</p>\n\n<p>Program PkM ini didanai oleh DIPA Lembaga Penelitian dan Pengabdian Masyarakat (LPPM) universitas dan mendapat sambutan hangat dari Kepala Desa Sukamaju.</p>\n        ",
+            "relatedSlugs": [
+                "kuliah-umum-praktisi-industri-digital",
+                "kerja-sama-tiga-universitas-mitra"
+            ]
+        },
+        {
+            "id": 5,
+            "title": "Seminar Nasional Energi Terbarukan: Menuju Kampus Hijau 2030",
+            "slug": "seminar-nasional-energi-terbarukan",
+            "excerpt": "Pakar energi dari dalam dan luar negeri berkumpul membahas strategi transisi energi di lingkungan perguruan tinggi.",
+            "thumbnail": "https://picsum.photos/seed/energi/1280/720",
+            "category": "Akademik",
+            "publishedAt": "2026-10-28T08:00:00+07:00",
+            "author": "Panitia Seminar",
+            "readingTime": 5,
+            "tags": ["Seminar", "Energi Terbarukan", "Kampus Hijau"],
+            "content": "\n<p>Fakultas Sains dan Teknologi sukses menyelenggarakan Seminar Nasional bertema <strong>\"Energi Terbarukan: Strategi Menuju Kampus Hijau 2030\"</strong> pada 28 Oktober 2026. Seminar yang berlangsung secara hybrid ini diikuti oleh lebih dari 500 peserta dari 45 perguruan tinggi.</p>\n\n<p>Pembicara utama meliputi Prof. Dr. Bambang Priyono dari Departemen Fisika FST, Dr. Lena Kühn dari Karlsruhe Institute of Technology Jerman, dan Ir. Dimas Prasetyo, Direktur Energi Baru Terbarukan dari Kementerian ESDM.</p>\n\n<h2>Rekomendasi Seminar</h2>\n<p>Seminar menghasilkan beberapa rekomendasi penting yang akan disampaikan kepada pimpinan universitas, antara lain:</p>\n<ul>\n<li>Pemasangan panel surya atap di seluruh gedung fakultas dengan target kapasitas 200 kWp.</li>\n<li>Penerapan sistem manajemen energi gedung (Building Energy Management System) berbasis IoT.</li>\n<li>Pembentukan Tim Satgas Kampus Hijau yang melibatkan mahasiswa, dosen, dan tenaga kependidikan.</li>\n<li>Integrasi kurikulum keberlanjutan lingkungan ke dalam mata kuliah wajib seluruh program studi.</li>\n</ul>\n        ",
+            "relatedSlugs": [
+                "juara-1-kompetisi-inovasi-nasional-2026",
+                "kerja-sama-tiga-universitas-mitra"
+            ]
+        },
+        {
+            "id": 6,
+            "title": "Lab Komputasi Generasi Baru Resmi Dibuka",
+            "slug": "lab-komputasi-generasi-baru",
+            "excerpt": "Fasilitas laboratorium berkapasitas 60 workstation dengan GPU terbaru siap mendukung riset AI dan machine learning.",
+            "thumbnail": "https://picsum.photos/seed/lab-komputer/1280/720",
+            "category": "Fasilitas",
+            "publishedAt": "2026-10-20T10:00:00+07:00",
+            "author": "Humas Fakultas",
+            "readingTime": 3,
+            "tags": ["Laboratorium", "Fasilitas", "AI", "Infrastruktur"],
+            "content": "\n<p>Fakultas Sains dan Teknologi resmi membuka Laboratorium Komputasi Generasi Baru pada Senin, 20 Oktober 2026. Peresmian ditandai dengan pemotongan pita oleh Rektor UIN Banten didampingi Dekan FST dan perwakilan dari mitra industri yang mendukung pembangunan laboratorium ini.</p>\n\n<p>Laboratorium seluas 250 m² ini dilengkapi dengan 60 workstation bertenaga tinggi yang masing-masing dilengkapi GPU NVIDIA RTX 4080, memori RAM 64GB, dan penyimpanan NVMe 2TB. Fasilitas ini dirancang khusus untuk mendukung penelitian dan pembelajaran di bidang kecerdasan buatan, machine learning, dan pemrosesan data besar.</p>\n\n<h2>Fasilitas Unggulan</h2>\n<ul>\n<li>Server GPU cluster dengan total 8x NVIDIA A100 untuk komputasi paralel skala besar.</li>\n<li>Koneksi jaringan 10Gbps antar-workstation dengan akses ke internet kecepatan tinggi 1Gbps.</li>\n<li>Sistem pendingin presisi untuk menjaga suhu optimal perangkat komputasi.</li>\n<li>Area diskusi dan presentasi terintegrasi dengan layar interaktif 85 inci.</li>\n</ul>\n\n<p>Laboratorium ini akan dapat digunakan oleh mahasiswa S1, S2, dan peneliti dosen mulai semester genap 2026/2027. Jadwal penggunaan dan prosedur booking dapat diakses melalui portal akademik.</p>\n        ",
+            "relatedSlugs": [
+                "kuliah-umum-praktisi-industri-digital",
+                "juara-1-kompetisi-inovasi-nasional-2026"
+            ]
+        },
+        {
+            "id": 7,
+            "title": "Dosen FST Raih Penghargaan Peneliti Terbaik Tingkat Nasional",
+            "slug": "dosen-raih-penghargaan-peneliti-terbaik",
+            "excerpt": "Dr. Ahmad Fauzi dinobatkan sebagai Peneliti Muda Terbaik Nasional oleh Badan Riset dan Inovasi Nasional (BRIN).",
+            "thumbnail": "https://picsum.photos/seed/award-dosen/1280/720",
+            "category": "Prestasi",
+            "publishedAt": "2026-10-15T14:00:00+07:00",
+            "author": "Humas Fakultas",
+            "readingTime": 3,
+            "tags": ["Prestasi", "Penelitian", "Dosen", "BRIN"],
+            "content": "\n<p>Dr. Ahmad Fauzi, M.Kom., dosen Program Studi Teknik Informatika, berhasil meraih penghargaan bergengsi sebagai <strong>Peneliti Muda Terbaik Nasional</strong> dalam bidang Kecerdasan Buatan dan Komputasi dari Badan Riset dan Inovasi Nasional (BRIN) pada acara Malam Anugerah Riset Nasional 2026, Kamis, 14 Oktober 2026.</p>\n\n<p>Penghargaan ini diberikan atas serangkaian kontribusi riset Dr. Ahmad dalam 3 tahun terakhir, termasuk 12 publikasi di jurnal internasional bereputasi Q1–Q2 Scopus, 3 paten yang sudah terdaftar, dan dampak implementasi teknologi deteksi penyakit tanaman berbasis AI yang kini digunakan oleh lebih dari 5.000 petani di Jawa dan Bali.</p>\n\n<blockquote><p>\"Penghargaan ini saya dedikasikan untuk seluruh mahasiswa bimbingan saya yang telah bekerja keras, dan untuk FST yang selalu mendukung iklim riset yang kondusif,\" ujar Dr. Ahmad saat menerima penghargaan.</p></blockquote>\n\n<p>Dekan FST menyampaikan kebanggaannya atas pencapaian Dr. Ahmad dan berharap hal ini akan menginspirasi dosen-dosen lain untuk terus meningkatkan produktivitas riset.</p>\n        ",
+            "relatedSlugs": [
+                "juara-1-kompetisi-inovasi-nasional-2026",
+                "seminar-nasional-energi-terbarukan"
+            ]
+        },
+        {
+            "id": 8,
+            "title": "Mahasiswa FST Ikuti Program Magang MBKM di Perusahaan Teknologi Global",
+            "slug": "mahasiswa-magang-mbkm-teknologi-global",
+            "excerpt": "Sebanyak 35 mahasiswa FST berhasil lolos seleksi program magang Merdeka Belajar Kampus Merdeka di berbagai perusahaan teknologi ternama.",
+            "thumbnail": "https://picsum.photos/seed/magang-mbkm/1280/720",
+            "category": "Kemahasiswaan",
+            "publishedAt": "2026-10-05T09:00:00+07:00",
+            "author": "Wakil Dekan Kemahasiswaan",
+            "readingTime": 4,
+            "tags": ["MBKM", "Magang", "Mahasiswa", "Industri"],
+            "content": "\n<p>Sebanyak 35 mahasiswa Fakultas Sains dan Teknologi berhasil lolos seleksi dan resmi mengikuti Program Magang Merdeka Belajar Kampus Merdeka (MBKM) periode Oktober 2026 – Februari 2027 di sejumlah perusahaan teknologi ternama.</p>\n\n<p>Perusahaan mitra yang menerima mahasiswa FST antara lain Google Indonesia, Gojek, Tokopedia, Telkom Indonesia Digital, dan beberapa startup unicorn teknologi. Ini merupakan jumlah mahasiswa MBKM terbesar yang berhasil ditempatkan oleh FST sepanjang sejarahnya.</p>\n\n<h2>Pesan Dekan</h2>\n<p>Dekan FST berpesan kepada seluruh mahasiswa yang berangkat magang agar memanfaatkan kesempatan emas ini sebaik-baiknya. \"Jadilah duta terbaik FST. Tunjukkan bahwa lulusan FST tidak hanya cerdas secara akademik, tetapi juga memiliki karakter profesional yang kuat,\" pesannya dalam acara pelepasan.</p>\n\n<p>Program MBKM magang ini dikonversi sebagai 20 SKS sesuai ketentuan kurikulum yang berlaku. Mahasiswa akan mendapatkan pendampingan dari dosen pembimbing akademik dan mentor dari perusahaan secara rutin setiap dua minggu.</p>\n        ",
+            "relatedSlugs": [
+                "kuliah-umum-praktisi-industri-digital",
+                "lab-komputasi-generasi-baru"
+            ]
+        },
+        {
+            "id": 10,
+            "title": "Pelepasan Kontingen Mahasiswa FST di Ajang POMDA Banten 2026",
+            "slug": "pelepasan-kontingen-pomda-banten-2026",
+            "excerpt": "Dekanat FST secara resmi melepas 28 atlet mahasiswa yang akan bertanding membawa nama universitas pada Pekan Olahraga Mahasiswa Daerah.",
+            "thumbnail": "https://picsum.photos/seed/pomda-banten/1280/720",
+            "category": "Kemahasiswaan",
+            "publishedAt": "2026-09-28T08:30:00+07:00",
+            "author": "BEM FST",
+            "readingTime": 3,
+            "tags": ["Olahraga", "POMDA", "Prestasi", "Mahasiswa"],
+            "content": "\n<p>Fakultas Sains dan Teknologi menyelenggarakan upacara pelepasan kontingen atlet mahasiswa untuk Pekan Olahraga Mahasiswa Daerah (POMDA) Provinsi Banten 2026 pada Senin, 28 September 2026 di halaman depan Gedung Dekanat FST.</p>\n\n<p>Kontingen FST tahun ini mengirimkan 28 atlet yang akan bertanding di 5 cabang olahraga unggulan, meliputi bulu tangkis, tenis meja, catur, futsal, dan pencak silat.</p>\n\n<p>Wakil Dekan Bidang Kemahasiswaan menyampaikan apresiasi tinggi atas dedikasi dan semangat para atlet. \"Kami bangga mahasiswa FST tidak hanya berprestasi di laboratorium dan kompetisi akademik, tetapi juga berjiwa ksatria dan berprestasi di bidang olahraga,\" ujarnya saat memimpin apel pelepasan.</p>\n        ",
+            "relatedSlugs": [
+                "mahasiswa-magang-mbkm-teknologi-global",
+                "juara-1-kompetisi-inovasi-nasional-2026"
+            ]
+        },
+        {
+            "id": 11,
+            "title": "Fakultas Selenggarakan Lokakarya Kurikulum Berbasis Outcome-Based Education (OBE)",
+            "slug": "lokakarya-kurikulum-berbasis-obe",
+            "excerpt": "Penyelarasan kurikulum seluruh prodi dengan standar akreditasi internasional dan kebutuhan industri masa depan.",
+            "thumbnail": "https://picsum.photos/seed/lokakarya-obe/1280/720",
+            "category": "Akademik",
+            "publishedAt": "2026-09-18T09:00:00+07:00",
+            "author": "Gugus Penjaminan Mutu",
+            "readingTime": 4,
+            "tags": ["Kurikulum", "OBE", "Akademik", "Mutu"],
+            "content": "\n<p>Dalam rangka mempercepat capaian akreditasi internasional dan meningkatkan daya saing lulusan, Fakultas Sains dan Teknologi menyelenggarakan <strong>Lokakarya Kurikulum Outcome-Based Education (OBE)</strong> selama dua hari, 17–18 September 2026 di Auditorium Utama.</p>\n\n<p>Acara ini menghadirkan pakar kurikulum perguruan tinggi nasional dan perwakilan asosiasi profesi. Seluruh ketua jurusan, dosen pengampu mata kuliah, serta perwakilan alumni turut hadir menyusun peta Capaian Pembelajaran Lulusan (CPL) yang adaptif terhadap dinamika transformasi digital.</p>\n\n<p>Dengan penerapan kurikulum OBE penuh, metode penilaian mahasiswa akan lebih berfokus pada penguasaan kompetensi riil, portofolio pemecahan masalah, dan kesiapan berkarier profesional di tingkat global.</p>\n        ",
+            "relatedSlugs": [
+                "kerja-sama-tiga-universitas-mitra",
+                "kuliah-umum-praktisi-industri-digital"
+            ]
+        },
+        {
+            "id": 12,
+            "title": "Kunjungan Studi Ekskursi Mahasiswa ke Pusat Data Nasional",
+            "slug": "studi-ekskursi-pusat-data-nasional",
+            "excerpt": "Mahasiswa melihat langsung infrastruktur komputasi awan berstandar Tier-4 dan sistem keamanan siber nasional.",
+            "thumbnail": "https://picsum.photos/seed/studi-ekskursi/1280/720",
+            "category": "Kegiatan",
+            "publishedAt": "2026-09-08T10:00:00+07:00",
+            "author": "Himpunan Mahasiswa Informatika",
+            "readingTime": 3,
+            "tags": [
+                "Kunjungan Industri",
+                "Data Center",
+                "Informatika",
+                "Cloud"
+            ],
+            "content": "\n<p>Sebanyak 60 mahasiswa Program Studi Teknik Informatika FST didampingi dosen pembimbing melakukan kunjungan studi ekskursi ke fasilitas Pusat Data Nasional (PDN) pada Selasa, 8 September 2026.</p>\n\n<p>Kunjungan industri ini memberikan kesempatan langsung bagi mahasiswa untuk mengamati implementasi nyata teknologi pusat data berstandar global Tier-4, manajemen redudansi kelistrikan, sistem pendinginan presisi, serta protokol pertahanan keamanan siber 24/7.</p>\n\n<p>Kegiatan ditutup dengan sesi diskusi interaktif bersama para senior cloud engineer dan kesempatan networking program magang industri bagi mahasiswa semester akhir.</p>\n        ",
+            "relatedSlugs": [
+                "lab-komputasi-generasi-baru",
+                "mahasiswa-magang-mbkm-teknologi-global"
+            ]
+        },
+        {
+            "id": 13,
+            "title": "FST Raih Penghargaan Pengelolaan Website dan Informasi Publik Terbaik",
+            "slug": "penghargaan-pengelolaan-website-terbaik",
+            "excerpt": "Apresiasi atas keterbukaan informasi publik, kecepatan pembaruan berita akademik, dan keramahan antarmuka digital bagi mahasiswa.",
+            "thumbnail": "https://picsum.photos/seed/penghargaan-website/1280/720",
+            "category": "Prestasi",
+            "publishedAt": "2026-08-25T13:00:00+07:00",
+            "author": "Humas Fakultas",
+            "readingTime": 3,
+            "tags": ["Prestasi", "Website", "Keterbukaan Informasi", "Digital"],
+            "content": "\n<p>Fakultas Sains dan Teknologi berhasil meraih Peringkat 1 Kategori Pengelolaan Website dan Informasi Publik Terbaik dalam ajang Anugerah Layanan Informasi Digital Universitas 2026 yang diumumkan pada Selasa, 25 Agustus 2026.</p>\n\n<p>Penilaian didasarkan pada transparansi informasi akademik, keramahan antarmuka (UX) di perangkat mobile, kecepatan akses situs, serta kelengkapan fitur layanan administrasi terintegrasi.</p>\n\n<p>Pencapaian ini menjadi pemacu semangat tim teknologi informasi dan kehumasan FST untuk terus mempersembahkan portal digital terdepan yang informatif, modern, dan inklusif bagi seluruh civitas akademika.</p>\n        ",
+            "relatedSlugs": [
+                "juara-1-kompetisi-inovasi-nasional-2026",
+                "peresmian-smart-integrated-research-center"
+            ]
+        }
+    ],
+    "announcements": [
+        {
+            "id": 1,
+            "title": "Perpanjangan Batas Akhir Pembayaran UKT & Pengisian KRS Semester Genap 2026/2027",
+            "slug": "perpanjangan-krs-semester-genap",
+            "category": "Akademik",
+            "priority": "important",
+            "isPinned": true,
+            "publishedAt": "2026-11-25T08:00:00+07:00",
+            "validUntil": "2026-12-15T23:59:00+07:00",
+            "summary": "Batas akhir pembayaran Uang Kuliah Tunggal (UKT) dan pengisian KRS online di Neo-SIAKAD diperpanjang hingga tanggal 15 Desember 2026 pukul 23.59 WIB.",
+            "content": "\n<p>Diberitahukan kepada seluruh mahasiswa Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin Banten, sehubungan dengan adanya kendala teknis perbankan dan permohonan dari perwakilan mahasiswa, Dekanat memutuskan memberikan perpanjangan waktu pengurusan administrasi akademik sebagai berikut:</p>\n<ul>\n<li><strong>Batas Akhir Pembayaran UKT</strong>: 15 Desember 2026.</li>\n<li><strong>Batas Akhir Pengisian KRS Online di Neo-SIAKAD</strong>: 18 Desember 2026.</li>\n<li><strong>Batas Akhir Konsultasi & Persetujuan Dosen Wali</strong>: 20 Desember 2026.</li>\n</ul>\n<p>Mahasiswa yang tidak melakukan pembayaran dan pengisian KRS hingga tenggat waktu tersebut akan otomatis berstatus non-aktif (cuti akademik) pada semester genap mendatang.</p>\n        ",
+            "attachmentName": "Surat_Edaran_Perpanjangan_KRS_Genap_2026.pdf",
+            "attachmentSize": "412 KB",
+            "issuer": "Wakil Dekan Bidang Akademik"
+        },
+        {
+            "id": 2,
+            "title": "Pembukaan Pendaftaran Beasiswa Bantuan Riset & Prestasi Akademik 2027",
+            "slug": "beasiswa-prestasi-2027",
+            "category": "Beasiswa",
+            "priority": "important",
+            "isPinned": true,
+            "publishedAt": "2026-11-20T09:00:00+07:00",
+            "validUntil": "2027-01-10T17:00:00+07:00",
+            "summary": "Tersedia kuota beasiswa bantuan biaya riset skripsi dan insentif mahasiswa berprestasi nasional bagi mahasiswa FST semester 5 dan 7.",
+            "content": "\n<p>Fakultas Sains dan Teknologi membuka kesempatan bagi mahasiswa berprestasi dan mahasiswa yang sedang menyelesaikan tugas akhir untuk mengajukan Program Beasiswa Prestasi dan Bantuan Riset Fakultas Tahun Anggaran 2027.</p>\n<p><strong>Syarat Ketentuan:</strong></p>\n<ol>\n<li>Indeks Prestasi Kumulatif (IPK) minimal 3.40.</li>\n<li>Sedang menyusun proposal skripsi atau memiliki sertifikat juara kompetisi sains/teknologi minimal tingkat provinsi.</li>\n<li>Tidak sedang menerima beasiswa penuh dari instansi pemerintah lain (seperti KIP Kuliah).</li>\n</ol>\n<p>Berkas diserahkan ke Ruang Bagian Kemahasiswaan FST atau diunggah melalui formulir digital sebelum tanggal 10 Januari 2027.</p>\n        ",
+            "attachmentName": "Panduan_Syarat_Beasiswa_Riset_2027.pdf",
+            "attachmentSize": "780 KB",
+            "issuer": "Wakil Dekan Bidang Kemahasiswaan"
+        },
+        {
+            "id": 3,
+            "title": "Jadwal & Tata Tertib Pelaksanaan Ujian Akhir Semester (UAS) Ganjil 2026/2027",
+            "slug": "jadwal-uas-ganjil-2026",
+            "category": "Akademik",
+            "priority": "normal",
+            "isPinned": false,
+            "publishedAt": "2026-11-18T10:00:00+07:00",
+            "validUntil": "2026-12-28T17:00:00+07:00",
+            "summary": "Ujian Akhir Semester (UAS) Ganjil akan dilaksanakan secara luring pada tanggal 14 – 24 Desember 2026. Pastikan telah mencetak Kartu Ujian di SIAKAD.",
+            "content": "\n<p>Pelaksanaan Ujian Akhir Semester (UAS) Semester Ganjil Tahun Akademik 2026/2027 akan diselenggarakan pada tanggal 14 hingga 24 Desember 2026 bertempat di gedung perkuliahan FST.</p>\n<p><strong>Tata Tertib Penting:</strong></p>\n<ul>\n<li>Wajib membawa Kartu Ujian resmi yang telah dicetak dari portal Neo-SIAKAD dan mengenakan pakaian rapi berkerah.</li>\n<li>Kehadiran kuliah minimal 75% sebagai syarat mutlak mengikuti ujian mata kuliah terkait.</li>\n<li>Keterlambatan hadir lebih dari 15 menit tidak diperkenankan mengikuti ujian tanpa izin khusus dari Ketua Jurusan.</li>\n</ul>\n        ",
+            "attachmentName": "Jadwal_Lengkap_Ruangan_UAS_Ganjil_2026.pdf",
+            "attachmentSize": "1.2 MB",
+            "issuer": "Bagian Akademik Dekanat FST"
+        },
+        {
+            "id": 4,
+            "title": "Rekrutmen Terbuka Asisten Laboratorium & Praktikum Semester Genap 2026/2027",
+            "slug": "rekrutmen-asisten-laboratorium",
+            "category": "Kemahasiswaan",
+            "priority": "normal",
+            "isPinned": false,
+            "publishedAt": "2026-11-15T08:30:00+07:00",
+            "validUntil": "2026-12-05T16:00:00+07:00",
+            "summary": "Laboratorium Komputer, Lab Kimia Halal, Lab Fisika Material, dan Lab Biologi membuka kesempatan bagi mahasiswa semester 5 ke atas menjadi asisten praktikum.",
+            "content": "\n<p>Kepala Laboratorium Terpadu Fakultas Sains dan Teknologi mengundang mahasiswa berdedikasi tinggi untuk bergabung sebagai Asisten Laboratorium dan Praktikum periode Semester Genap 2026/2027.</p>\n<p>Posisi dibuka untuk praktikum: Pemrograman Berorientasi Objek, Jaringan Komputer, Kimia Analitik, Fisika Dasar, Bioteknologi Molekuler, dan Kalkulus Lanjut.</p>\n<p>Pendaftaran ditutup pada 5 Desember 2026 melalui kantor kepala lab masing-masing prodi.</p>\n        ",
+            "attachmentName": "Formulir_Pendaftaran_Asisten_Lab.pdf",
+            "attachmentSize": "320 KB",
+            "issuer": "Kepala Laboratorium Terpadu FST"
+        },
+        {
+            "id": 5,
+            "title": "Sosialisasi Program Pertukaran Mahasiswa Merdeka (PMM) Kemendikbudristek Angkatan 6",
+            "slug": "sosialisasi-pmm-angkatan-6",
+            "category": "Kemahasiswaan",
+            "priority": "normal",
+            "isPinned": false,
+            "publishedAt": "2026-11-10T13:00:00+07:00",
+            "summary": "Peluang studi satu semester di perguruan tinggi terkemuka luar pulau Jawa dengan rekognisi 20 SKS penuh dan bantuan biaya hidup bulanan.",
+            "content": "\n<p>Fakultas Sains dan Teknologi mengundang seluruh mahasiswa semester 4 dan 6 untuk mengikuti sesi sosialisasi program Pertukaran Mahasiswa Merdeka (PMM) Angkatan 6 yang akan diselenggarakan secara daring via Zoom.</p>\n<p>Program ini memberikan pengalaman belajar lintas kampus, wawasan kebhinekaan nusantara, serta jaminan konversi 20 SKS mata kuliah relevan.</p>\n        ",
+            "attachmentName": "Panduan_PMM_Kemendikbud_FST.pdf",
+            "attachmentSize": "2.1 MB",
+            "issuer": "Koordinator MBKM FST"
+        }
+    ],
+    "events": [
+        {
+            "id": 1,
+            "title": "Seminar Nasional Teknologi & Masyarakat (SNTM 2026)",
+            "slug": "seminar-nasional-teknologi-masyarakat",
+            "category": "Seminar",
+            "startsAt": "2026-12-05T08:30:00+07:00",
+            "endsAt": "2026-12-05T15:30:00+07:00",
+            "locationType": "hybrid",
+            "venue": "Aula Utama Lt. 3 FST & Zoom Webinar",
+            "executionStatus": "scheduled",
+            "speaker": "Dr. Eng. Haryanto & Tim Peneliti Komputasi",
+            "organizer": "Fakultas Sains dan Teknologi",
+            "description": "Seminar nasional tahunan yang membahas konvergensi kecerdasan buatan, etika teknologi, dan kemaslahatan masyarakat modern. Terbuka bagi akademisi, mahasiswa, dan praktisi industri.",
+            "registrationUrl": "https://seminar.uinbanten.ac.id/sntm2026",
+            "isFeatured": true
+        },
+        {
+            "id": 2,
+            "title": "Workshop Penulisan Artikel Ilmiah Menembus Jurnal Terindeks Scopus",
+            "slug": "workshop-penulisan-artikel-ilmiah",
+            "category": "Workshop",
+            "startsAt": "2026-12-10T09:00:00+07:00",
+            "endsAt": "2026-12-10T12:30:00+07:00",
+            "locationType": "online",
+            "venue": "Zoom Meeting Interaktif",
+            "executionStatus": "scheduled",
+            "speaker": "Prof. Dr. Bambang Priyono, M.Si.",
+            "organizer": "Gugus Riset & Publikasi FST",
+            "description": "Bedah naskah dan strategi merespon review editor jurnal Q1/Q2 Scopus, ditujukan khusus bagi dosen muda dan mahasiswa tingkat akhir yang sedang menyelesaikan riset tugas akhir.",
+            "registrationUrl": "https://forms.gle/workshop-scopus-fst"
+        },
+        {
+            "id": 3,
+            "title": "Yudisium Sarjana Sains & Teknik Periode Semester Ganjil 2026",
+            "slug": "yudisium-desember-2026",
+            "category": "Akademik",
+            "startsAt": "2026-12-18T08:00:00+07:00",
+            "endsAt": "2026-12-18T11:30:00+07:00",
+            "locationType": "offline",
+            "venue": "Auditorium Utama UIN Sultan Maulana Hasanuddin Banten",
+            "executionStatus": "scheduled",
+            "organizer": "Bagian Akademik Dekanat FST",
+            "description": "Upacara pelepasan dan pengukuhan kelulusan calon wisudawan Program Studi Matematika, Fisika, Kimia, Biologi, dan Informatika."
+        },
+        {
+            "id": 4,
+            "title": "Kuliah Tamu: Transformasi Cloud Computing & AI di Perbankan Syariah",
+            "slug": "kuliah-tamu-cloud-ai-syariah",
+            "category": "Kuliah Umum",
+            "startsAt": "2026-12-22T13:30:00+07:00",
+            "endsAt": "2026-12-22T16:00:00+07:00",
+            "locationType": "offline",
+            "venue": "Ruang Teater Lt. 2 FST",
+            "executionStatus": "scheduled",
+            "speaker": "Ir. Hendra Wijaya (VP Technology Bank Syariah Indonesia)",
+            "organizer": "Himpunan Mahasiswa Informatika",
+            "description": "Menelaah studi kasus penerapan arsitektur microservices dan machine learning dalam mendeteksi fraud finansial pada perbankan syariah nasional."
+        },
+        {
+            "id": 5,
+            "title": "Pelatihan Sertifikasi Mikrotik MTCNA Mahasiswa FST",
+            "slug": "pelatihan-sertifikasi-mikrotik",
+            "category": "Pelatihan",
+            "startsAt": "2026-11-20T08:30:00+07:00",
+            "endsAt": "2026-11-21T16:30:00+07:00",
+            "locationType": "offline",
+            "venue": "Laboratorium Jaringan Komputer FST",
+            "executionStatus": "scheduled",
+            "organizer": "MikroTik Academy FST UIN Banten",
+            "description": "Pelatihan intensif 2 hari dan ujian sertifikasi internasional jaringan komputer Mikrotik bagi mahasiswa semester 5 dan 7."
+        },
+        {
+            "id": 6,
+            "title": "Expo Inovasi Sains & Gelar Karya Mahasiswa 2026",
+            "slug": "expo-inovasi-sains-2026",
+            "category": "Pameran",
+            "startsAt": "2026-11-05T09:00:00+07:00",
+            "endsAt": "2026-11-06T17:00:00+07:00",
+            "locationType": "offline",
+            "venue": "Plaza Gedung Dekanat FST",
+            "executionStatus": "scheduled",
+            "organizer": "Dewan Eksekutif Mahasiswa (DEMA) FST",
+            "description": "Pameran lebih dari 50 karya prototipe IoT, formulasi produk pangan halal, dan poster penelitian tugas akhir mahasiswa FST."
+        }
+    ],
+    "documents": [
+        {
+            "id": 1,
+            "title": "Buku Pedoman Penulisan Skripsi & Karya Tulis Ilmiah FST Edisi 2026",
+            "category": "Panduan & Pedoman",
+            "fileType": "PDF",
+            "fileSize": "3.4 MB",
+            "downloadCount": 2450,
+            "updatedAt": "2026-10-15",
+            "description": "Format baku tata tulis, sistematika bab, format sitasi IEEE dan APA, serta lampiran template tugas akhir mahasiswa FST.",
+            "downloadUrl": "#unduh-pedoman-skripsi"
+        },
+        {
+            "id": 2,
+            "title": "Formulir Pengajuan Judul & Dosen Pembimbing Skripsi",
+            "category": "Formulir",
+            "fileType": "DOCX",
+            "fileSize": "124 KB",
+            "downloadCount": 1890,
+            "updatedAt": "2026-11-01",
+            "description": "Formulir pendaftaran judul penelitian tugas akhir dan persetujuan calon dosen pembimbing 1 dan 2.",
+            "downloadUrl": "#unduh-form-judul"
+        },
+        {
+            "id": 3,
+            "title": "Buku Panduan Magang Industri & Kerja Praktik (KP) Kurikulum OBE",
+            "category": "Panduan & Pedoman",
+            "fileType": "PDF",
+            "fileSize": "2.1 MB",
+            "downloadCount": 1540,
+            "updatedAt": "2026-09-20",
+            "description": "Pedoman pelaksanaan magang kerja praktik, format logbook mingguan, serta lembar penilaian pembimbing lapangan industri.",
+            "downloadUrl": "#unduh-panduan-kp"
+        },
+        {
+            "id": 4,
+            "title": "SK Rektor tentang Kalender Akademik Resmi Tahun 2026/2027",
+            "category": "SK & Peraturan",
+            "fileType": "PDF",
+            "fileSize": "1.8 MB",
+            "downloadCount": 3120,
+            "updatedAt": "2026-08-10",
+            "description": "Jadwal perkuliahan semester ganjil dan genap, jadwal UTS/UAS, libur nasional, dan agenda wisuda universitas.",
+            "downloadUrl": "#unduh-kalender-akademik"
+        },
+        {
+            "id": 5,
+            "title": "Sertifikat Akreditasi Program Studi Teknik Informatika (Unggul)",
+            "category": "Akreditasi",
+            "fileType": "PDF",
+            "fileSize": "890 KB",
+            "downloadCount": 940,
+            "updatedAt": "2026-06-12",
+            "description": "Salinan resmi sertifikat akreditasi peringkat UNGGUL dari LAM-INFOKOM untuk Prodi Teknik Informatika FST.",
+            "downloadUrl": "#unduh-akreditasi-ti"
+        },
+        {
+            "id": 6,
+            "title": "Formulir Permohonan Cuti Kuliah & Penghentian Studi Sementara",
+            "category": "Formulir",
+            "fileType": "DOCX",
+            "fileSize": "95 KB",
+            "downloadCount": 680,
+            "updatedAt": "2026-07-04",
+            "description": "Formulir resmi permohonan cuti akademik yang harus disetujui orang tua/wali dan dosen penasihat akademik.",
+            "downloadUrl": "#unduh-form-cuti"
+        },
+        {
+            "id": 7,
+            "title": "Peraturan Dekan tentang Kode Etik Mahasiswa & Tata Tertib Laboratorium",
+            "category": "SK & Peraturan",
+            "fileType": "PDF",
+            "fileSize": "1.5 MB",
+            "downloadCount": 1120,
+            "updatedAt": "2026-05-18",
+            "description": "Peraturan hak, kewajiban, larangan, serta sanksi disipliner mahasiswa di lingkungan kampus dan laboratorium FST.",
+            "downloadUrl": "#unduh-kode-etik"
+        },
+        {
+            "id": 8,
+            "title": "Formulir Pendaftaran Seminar Proposal & Sidang Munaqasyah",
+            "category": "Formulir",
+            "fileType": "DOCX",
+            "fileSize": "142 KB",
+            "downloadCount": 2210,
+            "updatedAt": "2026-11-05",
+            "description": "Checklist syarat kelengkapan berkas pendaftaran sempro dan sidang skripsi di Subbagian Akademik.",
+            "downloadUrl": "#unduh-form-sidang"
+        },
+        {
+            "id": 9,
+            "title": "Sertifikat Akreditasi Program Studi Kimia, Fisika, Biologi, & Matematika",
+            "category": "Akreditasi",
+            "fileType": "PDF",
+            "fileSize": "2.8 MB",
+            "downloadCount": 1350,
+            "updatedAt": "2026-08-15",
+            "description": "Kumpulan salinan sertifikat akreditasi BAN-PT dan LAMSAMA untuk program studi sains dasar FST.",
+            "downloadUrl": "#unduh-akreditasi-sains"
+        }
+    ],
+    "portalTautan": [
+        {
+            "name": "Neo-SIAKAD UIN Banten",
+            "description": "Sistem Informasi Akademik untuk pengisian KRS, KHS, jadwal kuliah, dan transkrip nilai mahasiswa.",
+            "url": "https://neosiakad.uinbanten.ac.id",
+            "badge": "Akademik Utama",
+            "icon": "GraduationCap"
+        },
+        {
+            "name": "PMB Mandiri UIN Banten",
+            "description": "Portal pendaftaran penerimaan mahasiswa baru jalur mandiri dan informasi program studi FST.",
+            "url": "https://pmb.uinbanten.ac.id/",
+            "badge": "Pendaftaran",
+            "icon": "UserPlus"
+        },
+        {
+            "name": "Perpustakaan Digital UIN",
+            "description": "Akses repository skripsi, jurnal ilmiah, dan e-book perpustakaan pusat universitas.",
+            "url": "https://pustaka.uinbanten.ac.id",
+            "badge": "Referensi",
+            "icon": "BookOpen"
+        }
+    ],
+    "daftarLayanan": [
+        {
+            "id": "surat-aktif-kuliah",
+            "title": "Surat Keterangan Aktif Kuliah",
+            "category": "akademik",
+            "description": "Layanan penerbitan surat resmi yang menyatakan mahasiswa aktif terdaftar pada semester berjalan untuk keperluan beasiswa, tunjangan gaji orang tua, atau BPJS.",
+            "requirements": [
+                "Bukti pembayaran UKT semester berjalan",
+                "Kartu Rencana Studi (KRS) yang telah divalidasi pembimbing akademik",
+                "Kartu Tanda Mahasiswa (KTM) aktif"
+            ],
+            "processTime": "1 Hari Kerja",
+            "targetUrl": "https://forms.gle/layanan-aktif-kuliah-fst",
+            "ctaLabel": "Ajukan Surat Online",
+            "isExternal": true,
+            "badge": "Paling Sering Digunakan"
+        },
+        {
+            "id": "surat-izin-penelitian",
+            "title": "Surat Pengantar Izin Penelitian & Observasi",
+            "category": "akademik",
+            "description": "Surat permohonan izin pengambilan data penelitian skripsi/tugas akhir atau observasi mata kuliah ke instansi/lembaga mitra.",
+            "requirements": [
+                "Proposal penelitian yang telah disetujui Dosen Pembimbing",
+                "Nama instansi tujuan, alamat lengkap, dan narahubung instansi",
+                "KRS yang memuat mata kuliah Skripsi / Metodologi Penelitian"
+            ],
+            "processTime": "1-2 Hari Kerja",
+            "targetUrl": "https://forms.gle/izin-penelitian-fst",
+            "ctaLabel": "Ajukan Pengantar Riset",
+            "isExternal": true
+        },
+        {
+            "id": "surat-pengantar-magang",
+            "title": "Surat Pengantar Kerja Praktik (KP) & Magang MBKM",
+            "category": "akademik",
+            "description": "Surat rekomendasi fakultas untuk mahasiswa yang mengajukan magang atau kerja praktik di perusahaan industri dan instansi pemerintah.",
+            "requirements": [
+                "Telah menempuh minimal 80 SKS",
+                "Formulir pendaftaran KP yang disetujui Ketua Program Studi",
+                "Profil perusahaan/instansi yang dituju"
+            ],
+            "processTime": "2 Hari Kerja",
+            "targetUrl": "https://forms.gle/magang-mbkm-fst",
+            "ctaLabel": "Ajukan Surat Magang",
+            "isExternal": true
+        },
+        {
+            "id": "legalisir-ijazah-digital",
+            "title": "Legalisir Ijazah & Transkrip Nilai (Online / Offline)",
+            "category": "alumni",
+            "description": "Pengesahan fotokopi ijazah dan transkrip nilai alumni oleh pejabat berwenang Dekanat FST untuk keperluan melamar kerja atau studi lanjut.",
+            "requirements": [
+                "Scan ijazah dan transkrip nilai asli berwarna (resolusi tinggi)",
+                "Bukti bebas tanggungan perpustakaan dan fakultas",
+                "Alamat pengiriman pos (jika memilih opsi pengiriman berkas)"
+            ],
+            "processTime": "2-3 Hari Kerja",
+            "targetUrl": "https://forms.gle/legalisir-alumni-fst",
+            "ctaLabel": "Permohonan Legalisir",
+            "isExternal": true
+        },
+        {
+            "id": "pengajuan-cuti-akademik",
+            "title": "Permohonan Cuti Akademik",
+            "category": "akademik",
+            "description": "Pengajuan penghentian studi sementara dengan alasan tertentu (kesehatan, pekerjaan, dll.) tanpa kehilangan status kemahasiswaan.",
+            "requirements": [
+                "Telah menempuh minimal 2 semester berturut-turut",
+                "Surat permohonan yang ditandatangani orang tua / wali",
+                "Surat persetujuan Dosen Penasihat Akademik dan Ketua Prodi"
+            ],
+            "processTime": "3 Hari Kerja",
+            "targetUrl": "https://forms.gle/cuti-akademik-fst",
+            "ctaLabel": "Formulir Cuti Akademik",
+            "isExternal": true
+        },
+        {
+            "id": "peminjaman-lab-sarana",
+            "title": "Izin Penggunaan Laboratorium & Fasilitas FST",
+            "category": "sarana",
+            "description": "Permohonan izin pemakaian ruang laboratorium, peralatan riset presisi, atau auditorium FST di luar jadwal perkuliahan reguler.",
+            "requirements": [
+                "Proposal kegiatan / jadwal eksperimen riset yang disetujui dosen pembimbing",
+                "Surat rekomendasi Kepala Laboratorium terkait",
+                "Komitmen menaati SOP K3 keselamatan kerja laboratorium"
+            ],
+            "processTime": "1 Hari Kerja",
+            "targetUrl": "https://forms.gle/peminjaman-sarana-fst",
+            "ctaLabel": "Booking Fasilitas Lab",
+            "isExternal": true
+        }
+    ],
+    "standarMutu": [
+        {
+            "code": "SPMI-FST-01",
+            "title": "Standar Mutu Pendidikan & Kurikulum",
+            "desc": "Pedoman pelaksanaan kurikulum berbasis Outcome-Based Education (OBE), RPS terstandar, dan evaluasi hasil belajar.",
+            "fileType": "PDF",
+            "fileSize": "2.4 MB"
+        },
+        {
+            "code": "SPMI-FST-02",
+            "title": "Standar Mutu Penelitian & Publikasi",
+            "desc": "Panduan tata kelola hibah riset fakultas, etika penelitian, dan insentif publikasi internasional bereputasi.",
+            "fileType": "PDF",
+            "fileSize": "1.8 MB"
+        },
+        {
+            "code": "SPMI-FST-03",
+            "title": "Standar Pelayanan Minimum (SPM) Tata Usaha",
+            "desc": "Batas waktu respon layanan administrasi mahasiswa, kepastian prosedur, dan transparansi proses perizinan.",
+            "fileType": "PDF",
+            "fileSize": "1.2 MB"
+        },
+        {
+            "code": "SPMI-FST-04",
+            "title": "Laporan Survei Indeks Kepuasan Layanan 2026",
+            "desc": "Hasil rekapitulasi penilaian kepuasan mahasiswa dan dosen terhadap sarana, pembelajaran, dan layanan birokrasi.",
+            "fileType": "PDF",
+            "fileSize": "3.1 MB"
+        }
+    ],
+    "pilarZonaIntegritas": [
+        {
+            "number": "01",
+            "title": "Manajemen Perubahan",
+            "desc": "Membangun budaya kerja profesional, disiplin, berintegritas tinggi, dan responsif terhadap kebutuhan civitas akademika."
+        },
+        {
+            "number": "02",
+            "title": "Penataan Tatalaksana",
+            "desc": "Digitalisasi seluruh alur birokrasi, penerapan e-office persuratan, dan penyederhanaan Standard Operating Procedure (SOP)."
+        },
+        {
+            "number": "03",
+            "title": "Penataan Sistem Manajemen SDM",
+            "desc": "Pengembangan kompetensi tenaga kependidikan dan dosen berbasis kinerja, reward & punishment yang transparan."
+        },
+        {
+            "number": "04",
+            "title": "Penguatan Akuntabilitas",
+            "desc": "Penyusunan laporan kinerja yang terukur, pelaporan target capaian berkala, dan transparansi anggaran berbasis DIPA."
+        },
+        {
+            "number": "05",
+            "title": "Penguatan Pengawasan (Anti-Pungli)",
+            "desc": "Penerapan Whistleblowing System (WBS), pengendalian gratifikasi, dan monitoring ketat terhadap potensi pungli."
+        },
+        {
+            "number": "06",
+            "title": "Peningkatan Kualitas Pelayanan Publik",
+            "desc": "Penyediaan fasilitas pelayanan terpadu satu pintu (PTSP), ruang laktasi, akses disabilitas, dan survei kepuasan real-time."
+        }
+    ],
+    "researchData": {
+        "informatika": {
+            "key": "informatika",
+            "name": "Informatika",
+            "fullName": "Program Studi Teknik Informatika",
+            "title": "Penelitian & Jurnal Ilmiah Informatika",
+            "subtitle": "Mengembangkan riset inovatif dalam kecerdasan buatan, komputasi awan, Internet of Things (IoT), dan rekayasa perangkat lunak terintegrasi nilai keislaman.",
+            "description": "Riset di Program Studi Teknik Informatika FST UIN Sultan Maulana Hasanuddin Banten diarahkan pada pengembangan teknologi komputasi cerdas yang dapat menjawab tantangan industri 4.0 dan transformasi digital masyarakat Banten dan nasional.",
+            "stats": {
+                "publicationsCount": 68,
+                "sintaCount": 46,
+                "scopusCount": 22,
+                "labCount": 3
+            },
+            "journal": {
+                "name": "Journal of Applied Informatics and Computing Science (JAICS)",
+                "shortName": "JAICS FST",
+                "description": "Jurnal ilmiah berkala peer-reviewed yang menerbitkan artikel penelitian asli dan mutakhir dalam bidang kecerdasan buatan, data mining, rekayasa perangkat lunak, sistem terdistribusi, dan teknologi informasi.",
+                "issnOnline": "2987-1425",
+                "issnPrint": "2987-0318",
+                "sintaRank": "SINTA 2",
+                "frequency": "2 Kali Setahun (Juni dan Desember)",
+                "publisher": "Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin Banten",
+                "ojsUrl": "https://jurnal.uinbanten.ac.id/index.php/jaics",
+                "cover": "https://picsum.photos/seed/journal-informatika/400/560",
+                "indexing": [
+                    "SINTA 2",
+                    "DOAJ",
+                    "Google Scholar",
+                    "Dimensions",
+                    "Crossref",
+                    "Garuda"
+                ],
+                "chiefEditor": "Dr. Ahmad Fauzi, M.Kom."
+            },
+            "clusters": [
+                {
+                    "id": "ai-data",
+                    "title": "Artificial Intelligence & Data Analytics",
+                    "description": "Pengembangan model machine learning, deep learning, NLP untuk bahasa daerah, dan analitik big data saintifik.",
+                    "topics": [
+                        "Deep Learning & Computer Vision",
+                        "Natural Language Processing (NLP) Teks Keagamaan & Pegon",
+                        "Prediksi Penyakit Tanaman dengan Sensor Cerdas",
+                        "Sistem Rekomendasi Adaptif"
+                    ]
+                },
+                {
+                    "id": "iot-embedded",
+                    "title": "Internet of Things (IoT) & Smart Systems",
+                    "description": "Riset sistem terbenam (embedded), telemetri lingkungan, kota cerdas (smart city), dan otomasi industri berbasis IoT.",
+                    "topics": [
+                        "Pemantauan Kualitas Air Sungai & Laut Berkelanjutan",
+                        "Smart Farming Berdaya Surya Rendah Energi",
+                        "Sistem Peringatan Dini Kebencanaan Pesisir Banten",
+                        "Edge Computing & Wireless Sensor Network"
+                    ]
+                },
+                {
+                    "id": "cyber-cloud",
+                    "title": "Cyber Security & Cloud Infrastructure",
+                    "description": "Penguatan pertahanan siber, kriptografi modern, keamanan data personal, dan arsitektur komputasi awan.",
+                    "topics": [
+                        "Deteksi Intrusi Jaringan Berbasis Deep Anomaly Detection",
+                        "Kriptografi Kurva Elips untuk Perangkat IoT",
+                        "Audit Forensik Digital Aplikasi Web & Mobile"
+                    ]
+                },
+                {
+                    "id": "se-hci",
+                    "title": "Software Engineering & Halal Tech",
+                    "description": "Metodologi rekayasa perangkat lunak modern, sistem informasi halal, dan perancangan antarmuka pengguna cerdas.",
+                    "topics": [
+                        "Sistem Traceability Rantai Pasok Produk Halal",
+                        "Arsitektur Microservices Skalabilitas Tinggi",
+                        "Aksesibilitas Aplikasi Pendidikan Inklusif"
+                    ]
+                }
+            ],
+            "publications": [
+                {
+                    "id": 1,
+                    "title": "Real-time Water Quality Monitoring Architecture using Solar-Powered LoRaWAN and Edge Computing",
+                    "authors": [
+                        "Dr. Ahmad Fauzi, M.Kom.",
+                        "Farid Alamsyah",
+                        "Nurhadi, M.T."
+                    ],
+                    "journalName": "IEEE Access / JAICS Special Issue",
+                    "year": 2026,
+                    "volume": "Vol. 14",
+                    "issue": "No. 2",
+                    "indexing": "Scopus Q1",
+                    "doi": "10.1109/ACCESS.2026.342110",
+                    "doiUrl": "https://doi.org",
+                    "abstract": "Makalah ini mengusulkan arsitektur pemantauan kualitas air nirkabel berbasis LoRaWAN bertenaga surya dengan inferensi komputasi edge untuk mendeteksi kontaminasi logam berat secara real-time pada aliran sungai industri."
+                },
+                {
+                    "id": 2,
+                    "title": "Indonesian and Sundanese Pegon Script Recognition using Hybrid CNN-BiLSTM Networks",
+                    "authors": ["Rina Syafitri, M.Cs.", "M. Ilham Wahyudi"],
+                    "journalName": "Journal of Applied Informatics and Computing Science",
+                    "year": 2026,
+                    "volume": "Vol. 4",
+                    "issue": "No. 1",
+                    "indexing": "SINTA 2",
+                    "doi": "10.15575/jaics.v4i1.189",
+                    "doiUrl": "https://doi.org",
+                    "abstract": "Penelitian ini memperkenalkan arsitektur hybrid CNN-BiLSTM untuk transliterasi naskah manuskrip kuno beraksara Pegon Banten ke huruf Latin dengan akurasi pengenalan mencapai 96,4%."
+                },
+                {
+                    "id": 3,
+                    "title": "Blockchain-enabled Halal Food Traceability Framework for Small and Medium Enterprises",
+                    "authors": ["Nurhadi, M.T.", "Dr. Ahmad Fauzi, M.Kom."],
+                    "journalName": "International Journal of Information and Communication Technology",
+                    "year": 2025,
+                    "volume": "Vol. 12",
+                    "issue": "No. 4",
+                    "indexing": "Scopus Q2",
+                    "doi": "10.1504/IJICT.2025.109842",
+                    "doiUrl": "https://doi.org",
+                    "abstract": "Perancangan kerangka kerja rantai pasok halal terdesentralisasi menggunakan smart contract Ethereum berbiaya rendah yang disesuaikan dengan kebutuhan sertifikasi UMKM pangan."
+                },
+                {
+                    "id": 4,
+                    "title": "Anomaly Detection in Campus Network Traffic Using Isolation Forest and XGBoost Ensembles",
+                    "authors": ["Fajar Hidayat, M.Kom.", "Siti Rahmawati"],
+                    "journalName": "Jurnal RESTI (Rekayasa Sistem dan Teknologi Informasi)",
+                    "year": 2025,
+                    "volume": "Vol. 9",
+                    "issue": "No. 3",
+                    "indexing": "SINTA 2",
+                    "doi": "10.29207/resti.v9i3.4912",
+                    "doiUrl": "https://doi.org"
+                },
+                {
+                    "id": 5,
+                    "title": "Automated Rice Leaf Disease Classification Using Lightweight Vision Transformer on Mobile Devices",
+                    "authors": ["Rina Syafitri, M.Cs.", "Bagus Pratama"],
+                    "journalName": "Journal of Applied Informatics and Computing Science",
+                    "year": 2026,
+                    "volume": "Vol. 4",
+                    "issue": "No. 2",
+                    "indexing": "SINTA 2",
+                    "doi": "10.15575/jaics.v4i2.204",
+                    "doiUrl": "https://doi.org"
+                },
+                {
+                    "id": 6,
+                    "title": "Edge-Assisted Flood Early Warning Telemetry with MQTT and LoRa Mesh in Banten Watersheds",
+                    "authors": [
+                        "Nurhadi, M.T.",
+                        "Dr. Ahmad Fauzi, M.Kom.",
+                        "Dimas Saputra"
+                    ],
+                    "journalName": "Indonesian Journal of Electrical Engineering",
+                    "year": 2026,
+                    "volume": "Vol. 15",
+                    "issue": "No. 1",
+                    "indexing": "Scopus Q3",
+                    "doi": "10.11591/ijeei.v15i1.5120",
+                    "doiUrl": "https://doi.org"
+                },
+                {
+                    "id": 7,
+                    "title": "Elliptic Curve Cryptography Optimization for Resource-Constrained Smart Farming Sensor Nodes",
+                    "authors": ["Fajar Hidayat, M.Kom.", "Aulia Zahra"],
+                    "journalName": "Journal of Information Security and Applications",
+                    "year": 2026,
+                    "volume": "Vol. 84",
+                    "issue": "No. 2",
+                    "indexing": "Scopus Q1",
+                    "doi": "10.1016/j.jisa.2026.103891",
+                    "doiUrl": "https://doi.org"
+                },
+                {
+                    "id": 8,
+                    "title": "Microservices Migration Pattern for Academic Information Systems with High Concurrency Workloads",
+                    "authors": [
+                        "Dr. Ahmad Fauzi, M.Kom.",
+                        "Hendra Wijaya, M.Kom."
+                    ],
+                    "journalName": "Jurnal Ilmu Komputer dan Informasi",
+                    "year": 2026,
+                    "volume": "Vol. 19",
+                    "issue": "No. 1",
+                    "indexing": "SINTA 2",
+                    "doi": "10.21609/jiki.v19i1.1244",
+                    "doiUrl": "https://doi.org"
+                },
+                {
+                    "id": 9,
+                    "title": "Semantic Question Answering System for Islamic Jurisprudence Texts Using IndoBERT Fine-Tuning",
+                    "authors": ["Rina Syafitri, M.Cs.", "Muhammad Yusuf"],
+                    "journalName": "Journal of Applied Informatics and Computing Science",
+                    "year": 2026,
+                    "volume": "Vol. 4",
+                    "issue": "No. 2",
+                    "indexing": "SINTA 2",
+                    "doi": "10.15575/jaics.v4i2.217",
+                    "doiUrl": "https://doi.org"
+                }
+            ],
+            "labs": [
+                {
+                    "name": "Laboratorium Rekayasa Perangkat Lunak & Sistem Cerdas",
+                    "code": "LAB-RPL-AI",
+                    "head": "Dr. Ahmad Fauzi, M.Kom.",
+                    "description": "Pusat riset pengembangan model AI, computer vision, data science, dan rekayasa perangkat lunak terintegrasi.",
+                    "focusAreas": [
+                        "Machine Learning Cluster",
+                        "Mobile & Cloud App Sandbox",
+                        "Natural Language Processing"
+                    ]
+                },
+                {
+                    "name": "Laboratorium Komputasi Generasi Baru & Jaringan",
+                    "code": "LAB-GPU-NET",
+                    "head": "Nurhadi, M.T.",
+                    "description": "Fasilitas komputasi berkinerja tinggi (HPC) dengan server 8x NVIDIA A100 dan simulator jaringan siber.",
+                    "focusAreas": [
+                        "GPU High-Performance Computing",
+                        "Cyber Security Testing Bed",
+                        "Cloud Virtualization"
+                    ]
+                },
+                {
+                    "name": "Laboratorium Internet of Things & Sistem Tertanam",
+                    "code": "LAB-IOT-HW",
+                    "head": "Rina Syafitri, M.Cs.",
+                    "description": "Laboratorium purwarupa elektronika, mikrokontroler ESP32/STM32, modul LoRaWAN, dan sensor cerdas.",
+                    "focusAreas": [
+                        "Hardware Prototyping",
+                        "Sensor Telemetry",
+                        "Smart Agriculture Hardware"
+                    ]
+                }
+            ]
+        },
+        "matematika": {
+            "key": "matematika",
+            "name": "Matematika",
+            "fullName": "Program Studi Matematika",
+            "title": "Penelitian & Jurnal Ilmiah Matematika",
+            "subtitle": "Menelaah keindahan konsep teoritis serta kekuatan aplikasi matematika dalam pemodelan sains, finansial, dan sains data terapan.",
+            "description": "Penelitian Matematika FST berfokus pada pengembangan matematika terapan, pemodelan stokastik ekosistem pesisir, optimisasi industri, aktuaria syariah, dan komputasi numerik presisi.",
+            "stats": {
+                "publicationsCount": 52,
+                "sintaCount": 38,
+                "scopusCount": 14,
+                "labCount": 2
+            },
+            "journal": {
+                "name": "Jurnal Riset dan Aplikasi Matematika Terapan (JRAMT)",
+                "shortName": "JRAMT FST",
+                "description": "Wadah diseminasi riset ilmiah peer-reviewed yang mencakup aljabar, analisis matematika, statistik terapan, riset operasi, pemodelan epidemiologi, dan matematika keuangan syariah.",
+                "issnOnline": "2988-3419",
+                "issnPrint": "2988-2201",
+                "sintaRank": "SINTA 3",
+                "frequency": "2 Kali Setahun (Mei dan November)",
+                "publisher": "Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin Banten",
+                "ojsUrl": "https://jurnal.uinbanten.ac.id/index.php/jramt",
+                "cover": "https://picsum.photos/seed/journal-matematika/400/560",
+                "indexing": [
+                    "SINTA 3",
+                    "Google Scholar",
+                    "Crossref",
+                    "Garuda",
+                    "ROAD"
+                ],
+                "chiefEditor": "Dr. Hendra Gunawan, M.Si."
+            },
+            "clusters": [
+                {
+                    "id": "math-modeling",
+                    "title": "Pemodelan Matematika & Sistem Dinamik",
+                    "description": "Pemodelan matematis penyebaran penyakit, dinamika populasi laut Selat Sunda, dan interaksi fluida lingkungan.",
+                    "topics": [
+                        "Model SIR/SEIR dengan Intervensi Vaksinasi",
+                        "Sistem Persamaan Diferensial Parsial Fraksional",
+                        "Pemodelan Ekosistem Mangrove & Dinamika Pesisir"
+                    ]
+                },
+                {
+                    "id": "stochastic-actuarial",
+                    "title": "Statistika Terapan & Aktuaria Syariah",
+                    "description": "Analisis risiko finansial syariah, model survival, kalkulus stokastik, dan estimasi parameter statistika Bayes.",
+                    "topics": [
+                        "Model Takaful Tabarru dengan Simulasi Monte Carlo",
+                        "Pemodelan Deret Waktu Spasial Cuaca Ekstrem",
+                        "Analisis Multivariat Kesejahteraan Masyarakat"
+                    ]
+                },
+                {
+                    "id": "optimization",
+                    "title": "Optimisasi & Komputasi Numerik",
+                    "description": "Algoritma metaheuristik, pemrograman linier & non-linier, serta metode elemen hingga untuk rekayasa numerik.",
+                    "topics": [
+                        "Genetic Algorithm untuk Vehicle Routing Problem",
+                        "Metode Beda Hingga untuk Persamaan Difusi",
+                        "Optimisasi Logistik Pelabuhan Merak-Bakauheni"
+                    ]
+                }
+            ],
+            "publications": [
+                {
+                    "id": 1,
+                    "title": "Stability Analysis and Optimal Control of an Eco-Epidemiological Model in Sunda Strait Fishery",
+                    "authors": [
+                        "Dr. Hendra Gunawan, M.Si.",
+                        "Dian Permata, M.Sc.",
+                        "Arif Wicaksono"
+                    ],
+                    "journalName": "Communications in Mathematical Biology and Neuroscience",
+                    "year": 2026,
+                    "volume": "Vol. 2026",
+                    "issue": "Article ID 45",
+                    "indexing": "Scopus Q2",
+                    "doi": "10.28919/cmbn/8712",
+                    "doiUrl": "https://doi.org",
+                    "abstract": "Analisis kestabilan titik ekuilibrium dan kontrol optimal strategi pemanenan ikan pada model interaksi mangsa-pemangsa yang terinfeksi patogen mikroalga di perairan Selat Sunda."
+                },
+                {
+                    "id": 2,
+                    "title": "Pricing Sharia-Compliant Catastrophe Microinsurance using Extreme Value Theory",
+                    "authors": ["Dian Permata, M.Sc.", "Prof. Dr. Irfan Fauzi"],
+                    "journalName": "Jurnal Riset dan Aplikasi Matematika Terapan (JRAMT)",
+                    "year": 2025,
+                    "volume": "Vol. 3",
+                    "issue": "No. 2",
+                    "indexing": "SINTA 3",
+                    "doi": "10.15575/jramt.v3i2.88",
+                    "doiUrl": "https://doi.org",
+                    "abstract": "Penentuan premi asuransi mikro syariah untuk petani tambak terhadap risiko banjir rob menggunakan distribusi Pareto Terampat (GPD)."
+                },
+                {
+                    "id": 3,
+                    "title": "Numerical Simulation of Convective Diffusion Equation using Finite Volume Method with High-Order Flux Limiter",
+                    "authors": [
+                        "M. Faisal, M.Si.",
+                        "Dr. Hendra Gunawan, M.Si."
+                    ],
+                    "journalName": "Journal of Mathematical and Fundamental Sciences",
+                    "year": 2025,
+                    "volume": "Vol. 57",
+                    "issue": "No. 1",
+                    "indexing": "Scopus Q3",
+                    "doi": "10.5614/j.math.fund.sci.2025.57.1.4",
+                    "doiUrl": "https://doi.org",
+                    "abstract": "Pengembangan algoritma komputasi volume hingga dengan pembatas fluks orde tinggi untuk meminimalkan difusi numerik pada simulasi polusi udara industri."
+                }
+            ],
+            "labs": [
+                {
+                    "name": "Laboratorium Komputasi Matematika & Sains Data",
+                    "code": "LAB-KOMP-MAT",
+                    "head": "Dr. Hendra Gunawan, M.Si.",
+                    "description": "Dilengkapi perangkat lunak komputasi simbolik dan numerik (MATLAB, R, Python, Maple) untuk riset pemodelan.",
+                    "focusAreas": [
+                        "Numerical Simulation",
+                        "Statistical Computing Cluster",
+                        "Mathematical Data Science"
+                    ]
+                },
+                {
+                    "name": "Laboratorium Aktuaria & Riset Operasi",
+                    "code": "LAB-AKTUARIA",
+                    "head": "Dian Permata, M.Sc.",
+                    "description": "Pusat pemodelan risiko kuantitatif finansial syariah dan simulasi riset operasi optimisasi rantai pasok.",
+                    "focusAreas": [
+                        "Actuarial Modeling",
+                        "Risk Analytics Sandbox",
+                        "Supply Chain Optimization"
+                    ]
+                }
+            ]
+        },
+        "fisika": {
+            "key": "fisika",
+            "name": "Fisika",
+            "fullName": "Program Studi Fisika",
+            "title": "Penelitian & Jurnal Ilmiah Fisika",
+            "subtitle": "Mengeksplorasi hukum-hukum fundamental alam untuk rekayasa material maju, instrumentasi canggih, dan teknologi energi terbarukan.",
+            "description": "Program Studi Fisika FST berfokus pada riset aplikatif fisika material semikonduktor, sel surya generasi baru, sistem instrumentasi berbasis mikrosensor, geofisika eksplorasi air tanah, dan biofisika radiasi.",
+            "stats": {
+                "publicationsCount": 47,
+                "sintaCount": 31,
+                "scopusCount": 16,
+                "labCount": 3
+            },
+            "journal": {
+                "name": "Jurnal Fisika Sains dan Terapan (JFST)",
+                "shortName": "JFST Banten",
+                "description": "Jurnal nasional peer-reviewed yang mempublikasikan hasil riset teoretis dan eksperimen dalam fisika material, fisika optik, geofisika, elektronika terapan, dan biofisika.",
+                "issnOnline": "2988-7711",
+                "issnPrint": "2988-6622",
+                "sintaRank": "SINTA 3",
+                "frequency": "2 Kali Setahun (April dan Oktober)",
+                "publisher": "Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin Banten",
+                "ojsUrl": "https://jurnal.uinbanten.ac.id/index.php/jfst",
+                "cover": "https://picsum.photos/seed/journal-fisika/400/560",
+                "indexing": [
+                    "SINTA 3",
+                    "Google Scholar",
+                    "Crossref",
+                    "Garuda",
+                    "Index Copernicus"
+                ],
+                "chiefEditor": "Prof. Dr. Bambang Priyono, M.Si."
+            },
+            "clusters": [
+                {
+                    "id": "materials-energy",
+                    "title": "Fisika Material Maju & Sel Surya",
+                    "description": "Fabrikasi lapisan tipis semikonduktor, sel surya perovskite, nanomaterial fotokatalis, dan material baterai ion-litium.",
+                    "topics": [
+                        "Perovskite Solar Cells Efisiensi Tinggi",
+                        "Sintesis Nanopartikel Logam Oksida Ramah Lingkungan",
+                        "Material Magnetik Lunak untuk Aplikasi Frekuensi Tinggi"
+                    ]
+                },
+                {
+                    "id": "instrumentation-sensors",
+                    "title": "Instrumentasi & Sensor Cerdas",
+                    "description": "Pengembangan instrumen pengukur fisis berpresisi tinggi, biosensor optik, dan detektor radiasi lingkungan.",
+                    "topics": [
+                        "Surface Plasmon Resonance (SPR) Biosensor",
+                        "Spektrometri Impedansi untuk Uji Kualitas Bahan",
+                        "Sistem Instrumentasi Pemantau Getaran Seismik"
+                    ]
+                },
+                {
+                    "id": "geophysics",
+                    "title": "Geofisika Lingkungan & Kebencanaan",
+                    "description": "Eksplorasi geolistrik tahanan jenis, mikrotremor tanah, dan pemodelan resiko tsunami perairan Banten.",
+                    "topics": [
+                        "Pemetaan Akuifer Air Bawah Tanah Kawasan Industri",
+                        "Mikrotremor HVSR untuk Zonasi Kerentanan Seismik",
+                        "Geofisika Panas Bumi Dataran Tinggi Banten"
+                    ]
+                }
+            ],
+            "publications": [
+                {
+                    "id": 1,
+                    "title": "Enhanced Efficiency of Perovskite Solar Cells via Sol-Gel Derived Graphene Quantum Dots Addition",
+                    "authors": [
+                        "Prof. Dr. Bambang Priyono, M.Si.",
+                        "Bayu Tri Nugroho, M.Sc.",
+                        "Kurniawan"
+                    ],
+                    "journalName": "Journal of Materials Science: Materials in Electronics",
+                    "year": 2026,
+                    "volume": "Vol. 37",
+                    "issue": "Iss. 6",
+                    "indexing": "Scopus Q2",
+                    "doi": "10.1007/s10854-026-12194-x",
+                    "doiUrl": "https://doi.org",
+                    "abstract": "Pemanfaatan graphene quantum dots yang disintesis dari limbah pertanian lokal sebagai transport layer elektron untuk mendongkrak efisiensi fotovoltaik hingga 21,2% dengan stabilitas jangka panjang yang unggul."
+                },
+                {
+                    "id": 2,
+                    "title": "Subsurface Geoelectrical Resistivity Imaging for Saline Groundwater Intrusion Mapping along Anyer Coastline",
+                    "authors": ["Bayu Tri Nugroho, M.Sc.", "Siti Aisyah"],
+                    "journalName": "Jurnal Fisika Sains dan Terapan (JFST)",
+                    "year": 2025,
+                    "volume": "Vol. 5",
+                    "issue": "No. 2",
+                    "indexing": "SINTA 3",
+                    "doi": "10.15575/jfst.v5i2.112",
+                    "doiUrl": "https://doi.org",
+                    "abstract": "Identifikasi batas intrusi air laut ke air tanah tawar di kawasan pesisir Anyer menggunakan metode resistivitas geolistrik 2-dimensi konfigurasi Wenner-Schlumberger."
+                }
+            ],
+            "labs": [
+                {
+                    "name": "Laboratorium Fisika Material & Energi Terbarukan",
+                    "code": "LAB-MAT-FIS",
+                    "head": "Prof. Dr. Bambang Priyono, M.Si.",
+                    "description": "Dilengkapi fasilitas spin coater, tube furnace suhu tinggi 1200°C, solar simulator, dan I-V tracer sel surya.",
+                    "focusAreas": [
+                        "Thin Film Deposition",
+                        "Photovoltaic Characterization",
+                        "Nanomaterials Synthesis"
+                    ]
+                },
+                {
+                    "name": "Laboratorium Instrumentasi & Geofisika",
+                    "code": "LAB-INSTR-GEO",
+                    "head": "Bayu Tri Nugroho, M.Sc.",
+                    "description": "Menyediakan resistivity meter multichanel, seismometer mikrotremor, spectrometer UV-Vis, dan sensor mikrokontroler.",
+                    "focusAreas": [
+                        "Geoelectrical Imaging",
+                        "Optical Spectroscopy",
+                        "Microcontroller Sensor Nodes"
+                    ]
+                }
+            ]
+        },
+        "kimia": {
+            "key": "kimia",
+            "name": "Kimia",
+            "fullName": "Program Studi Kimia",
+            "title": "Penelitian & Jurnal Ilmiah Kimia",
+            "subtitle": "Menghadirkan riset sains kimia hijau, kimia bahan alam khas Banten, dan pengujian otentikasi sains halal berbasis biokimia modern.",
+            "description": "Kimia FST berfokus pada integrasi sains kimia dengan industri halal, sintesis material katalis hijau, ekstraksi senyawa aktif tanaman endemik Taman Nasional Ujung Kulon, dan remediasi limbah industri ramah lingkungan.",
+            "stats": {
+                "publicationsCount": 58,
+                "sintaCount": 40,
+                "scopusCount": 18,
+                "labCount": 3
+            },
+            "journal": {
+                "name": "Jurnal Sains Kimia dan Halal Terapan (JSKHT)",
+                "shortName": "JSKHT FST",
+                "description": "Jurnal ilmiah peer-reviewed yang menerbitkan naskah penelitian original dalam kimia analitik halal, kimia bahan alam, kimia organik & anorganik sintesis, biokimia pangan, dan pengolahan limbah kimia hijau.",
+                "issnOnline": "2989-1144",
+                "issnPrint": "2989-0033",
+                "sintaRank": "SINTA 2",
+                "frequency": "2 Kali Setahun (Mei dan November)",
+                "publisher": "Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin Banten",
+                "ojsUrl": "https://jurnal.uinbanten.ac.id/index.php/jskht",
+                "cover": "https://picsum.photos/seed/journal-kimia/400/560",
+                "indexing": [
+                    "SINTA 2",
+                    "DOAJ",
+                    "Google Scholar",
+                    "Crossref",
+                    "Garuda"
+                ],
+                "chiefEditor": "Dr. Hj. Nurul Izzati, M.Si."
+            },
+            "clusters": [
+                {
+                    "id": "halal-science",
+                    "title": "Kimia Analitik Halal & Otentikasi Pangan",
+                    "description": "Deteksi asam lemak babi, gelatin non-halal, dan alkohol dalam produk makanan/kosmetik menggunakan instrumen analitik HPLC, GC-MS, dan FTIR.",
+                    "topics": [
+                        "Diferensiasi Gelatin Halal Berbasis FTIR Spektroskopi & Kemometrika",
+                        "Deteksi Alkohol Rendah pada Produk Minuman Fermentasi",
+                        "Kromatografi Gas Profiling Asam Lemak Minyak Nabati vs Hewani"
+                    ]
+                },
+                {
+                    "id": "natural-products",
+                    "title": "Kimia Bahan Alam & Fitokimia Pesisir",
+                    "description": "Isolasi dan elusidasi struktur senyawa bioaktif metabolit sekunder tumbuhan obat Banten sebagai antibakteri dan antioksidan.",
+                    "topics": [
+                        "Uji Sitotoksik Ekstrak Mangrove Avicennia marina",
+                        "Sintesis Senyawa Turunan Flavonoid untuk Obat Herbal",
+                        "Formulasi Nanokapsul Minyak Atsiri Sereh Wangi"
+                    ]
+                },
+                {
+                    "id": "green-chemistry",
+                    "title": "Kimia Lingkungan & Katalisis Hijau",
+                    "description": "Pengolahan limbah cair industri kimia Cilegon, fotokatalis pemecah zat warna tekstil, dan sintesis biodiesel terbarukan.",
+                    "topics": [
+                        "Fotodegradasi Limbah Metilen Biru dengan Nanokomposit TiO2/Zeolit",
+                        "Katalis Basa Heterogen dari Cangkang Rajungan untuk Biodiesel",
+                        "Adsorben Logam Berat Berbasis Limbah Biomassa Kelapa Sawit"
+                    ]
+                }
+            ],
+            "publications": [
+                {
+                    "id": 1,
+                    "title": "FTIR Spectroscopy Coupled with Chemometrics for Authentication of Halal Gelatin in Marshmallows and Capsule Shells",
+                    "authors": [
+                        "Dr. Hj. Nurul Izzati, M.Si.",
+                        "Ahmad Baihaqi, M.Si.",
+                        "Siti Mutmainnah"
+                    ],
+                    "journalName": "Food Chemistry / JSKHT Joint Publication",
+                    "year": 2026,
+                    "volume": "Vol. 408",
+                    "issue": "Part B",
+                    "indexing": "Scopus Q1",
+                    "doi": "10.1016/j.foodchem.2026.138402",
+                    "doiUrl": "https://doi.org",
+                    "abstract": "Metode non-destruktif cepat berbasis spektroskopi inframerah transformasi Fourier yang digabungkan dengan Principal Component Analysis (PCA) dan Partial Least Squares Discriminant Analysis (PLS-DA) untuk mengidentifikasi kontaminasi gelatin babi pada produk pangan manis dengan akurasi 99,1%."
+                },
+                {
+                    "id": 2,
+                    "title": "Green Synthesis of Zinc Oxide Nanoparticles using Mangrove Leaf Extract for Photocatalytic Dye Degradation",
+                    "authors": [
+                        "Ahmad Baihaqi, M.Si.",
+                        "Dr. Hj. Nurul Izzati, M.Si."
+                    ],
+                    "journalName": "Jurnal Sains Kimia dan Halal Terapan (JSKHT)",
+                    "year": 2025,
+                    "volume": "Vol. 3",
+                    "issue": "No. 2",
+                    "indexing": "SINTA 2",
+                    "doi": "10.15575/jskht.v3i2.41",
+                    "doiUrl": "https://doi.org",
+                    "abstract": "Sintesis ramah lingkungan nanopartikel ZnO menggunakan ekstrak air daun Rhizophora mucronata tanpa zat kimia reduktor berbahaya, menghasilkan degradasi zat warna rhodamine B sebesar 94,8% di bawah sinar matahari."
+                }
+            ],
+            "labs": [
+                {
+                    "name": "Laboratorium Sains Halal & Kimia Analitik",
+                    "code": "LAB-HALAL-CHEM",
+                    "head": "Dr. Hj. Nurul Izzati, M.Si.",
+                    "description": "Dilengkapi instrumen presisi FTIR ATR, HPLC UV-Vis, UV-Visible Spectrophotometer ganda, dan ruang preparasi steril.",
+                    "focusAreas": [
+                        "Halal Authentication Testing",
+                        "Chromatography Separation",
+                        "Chemometrics & Spectral Profiling"
+                    ]
+                },
+                {
+                    "name": "Laboratorium Kimia Bahan Alam & Sintesis Organik",
+                    "code": "LAB-KBA-ORG",
+                    "head": "Ahmad Baihaqi, M.Si.",
+                    "description": "Fasilitas rotary evaporator multi-unit, distilasi vakum, mikrosintesis gelombang mikro, dan reaktor fotokatalisis.",
+                    "focusAreas": [
+                        "Phytochemical Extraction",
+                        "Microwave-assisted Synthesis",
+                        "Green Photocatalysis"
+                    ]
+                }
+            ]
+        },
+        "biologi": {
+            "key": "biologi",
+            "name": "Biologi",
+            "fullName": "Program Studi Biologi",
+            "title": "Penelitian & Jurnal Ilmiah Biologi",
+            "subtitle": "Menyelidiki dinamika kehidupan hayati, konservasi biodiversitas tropis Banten, bioteknologi mikroba, dan sains pertanian berkelanjutan.",
+            "description": "Riset Biologi FST mencakup kajian ekosistem pesisir dan hutan Banten, mikroba endofit penghasil senyawa antimikroba, bioteknologi jaringan tanaman, kultur sel, dan konservasi genetika hayati endemik.",
+            "stats": {
+                "publicationsCount": 54,
+                "sintaCount": 39,
+                "scopusCount": 15,
+                "labCount": 3
+            },
+            "journal": {
+                "name": "Biosains: Jurnal Biologi dan Keanekaragaman Hayati",
+                "shortName": "BIOSAINS UIN Banten",
+                "description": "Jurnal ilmiah peer-reviewed nasional yang menerbitkan hasil penelitian biologi tumbuhan, biologi hewan, mikrobiologi terapan, genetika populasi, ekologi, dan etnobotani masyarakat Banten.",
+                "issnOnline": "2989-5566",
+                "issnPrint": "2989-4477",
+                "sintaRank": "SINTA 3",
+                "frequency": "2 Kali Setahun (Juni dan Desember)",
+                "publisher": "Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin Banten",
+                "ojsUrl": "https://jurnal.uinbanten.ac.id/index.php/biosains",
+                "cover": "https://picsum.photos/seed/journal-biologi/400/560",
+                "indexing": [
+                    "SINTA 3",
+                    "Google Scholar",
+                    "DOAJ",
+                    "Crossref",
+                    "Garuda"
+                ],
+                "chiefEditor": "Dr. Ilham Maulana, M.Si."
+            },
+            "clusters": [
+                {
+                    "id": "biodiversity-ecology",
+                    "title": "Biodiversitas & Konservasi Hayati",
+                    "description": "Studi keanekaragaman flora dan fauna endemik Banten, ekologi terumbu karang Selat Sunda, dan etnobotani kearifan lokal Baduy.",
+                    "topics": [
+                        "Etnobotani Tumbuhan Obat Tradisional Masyarakat Kasepuhan Banten",
+                        "Inventarisasi Biodiversitas Burung Migran di Cagar Alam Pulau Dua",
+                        "Kesehatan Ekosistem Terumbu Karang Pasca Erupsi Anak Krakatau"
+                    ]
+                },
+                {
+                    "id": "microbiology-biotech",
+                    "title": "Mikrobiologi & Bioteknologi Terapan",
+                    "description": "Eksplorasi bakteri dan jamur penghasil enzim industri, biofertilizer untuk pertanian organik, dan mikroba bioremediasi limbah.",
+                    "topics": [
+                        "Isolasi Bakteri Endofit Pelarut Fosfat dari Lahan Salin Pesisir",
+                        "Khamir Lokal untuk Produksi Bioetanol Generasi Kedua",
+                        "Konsorsium Bakteri Pendegradasi Minyak Bumi di Perairan Pelabuhan"
+                    ]
+                },
+                {
+                    "id": "plant-tissue-culture",
+                    "title": "Bioteknologi Tanaman & Kultur Jaringan",
+                    "description": "Perbanyakan massal bibit unggul tanaman langka, rekayasa genetika metabolit sekunder, dan ketahanan cekaman salinitas.",
+                    "topics": [
+                        "Kultur In Vitro Tumbuhan Gaharu dan Tanaman Obat Langka",
+                        "Induksi Kalus Penghasil Senyawa Antioksidan",
+                        "Seleksi Varian Somaklonal Tahan Kekeringan"
+                    ]
+                }
+            ],
+            "publications": [
+                {
+                    "id": 1,
+                    "title": "Ethnobotanical Study of Medicinal Plants Utilized by the Indigenous Baduy Community in Kanekes, Banten",
+                    "authors": [
+                        "Dr. Ilham Maulana, M.Si.",
+                        "Ratna Sari, M.Sc.",
+                        "Dewi Lestari"
+                    ],
+                    "journalName": "Biodiversitas Journal of Biological Diversity",
+                    "year": 2026,
+                    "volume": "Vol. 27",
+                    "issue": "No. 3",
+                    "indexing": "Scopus Q2",
+                    "doi": "10.13057/biodiv/d270318",
+                    "doiUrl": "https://doi.org",
+                    "abstract": "Dokumentasi komprehensif 142 spesies tumbuhan obat yang dilestarikan secara turun-temurun oleh masyarakat adat Baduy Luar dan Baduy Dalam, lengkap dengan analisis nilai Use Value (UV) dan Informant Consensus Factor (ICF)."
+                },
+                {
+                    "id": 2,
+                    "title": "Characterization of Salt-Tolerant Rhizobacteria from Coastal Mangroves of Banten and Their Growth-Promoting Effect on Rice",
+                    "authors": [
+                        "Ratna Sari, M.Sc.",
+                        "Dr. Ilham Maulana, M.Si."
+                    ],
+                    "journalName": "Biosains: Jurnal Biologi dan Keanekaragaman Hayati",
+                    "year": 2025,
+                    "volume": "Vol. 4",
+                    "issue": "No. 2",
+                    "indexing": "SINTA 3",
+                    "doi": "10.15575/biosains.v4i2.67",
+                    "doiUrl": "https://doi.org",
+                    "abstract": "Isolat rizobakteri Pseudomonas dan Bacillus dari perakaran mangrove terbukti memproduksi hormon auksin IAA dan enzim ACC deaminase yang meningkatkan ketahanan bibit padi pada tanah bersalinitas tinggi."
+                }
+            ],
+            "labs": [
+                {
+                    "name": "Laboratorium Bioteknologi Molekuler & Kultur Jaringan",
+                    "code": "LAB-BIOTECH-MOL",
+                    "head": "Dr. Ilham Maulana, M.Si.",
+                    "description": "Menyediakan Laminar Air Flow (LAF) cabinet, Thermal Cycler PCR, Elektroforesis gel agarosa, autoclave, dan ruang inkubasi terkontrol.",
+                    "focusAreas": [
+                        "Plant Tissue Culture Micropropagation",
+                        "PCR DNA Amplification",
+                        "Microbial Molecular Identification"
+                    ]
+                },
+                {
+                    "name": "Laboratorium Ekologi & Biosistematika",
+                    "code": "LAB-EKO-SISTEMATIK",
+                    "head": "Ratna Sari, M.Sc.",
+                    "description": "Dilengkapi mikroskop binokuler dengan kamera digital beresolusi tinggi, herbarium basah dan kering, serta peralatan sampling lapangan.",
+                    "focusAreas": [
+                        "Herbarium & Taxonomical Identification",
+                        "Environmental Biological Sampling",
+                        "Microscopic Morpho-Anatomy"
+                    ]
+                }
+            ]
+        }
+    },
+    "facilities": [
+        {
+            "id": "lab-komputasi",
+            "nameId": "Laboratorium Komputasi & AI",
+            "nameEn": "Computing & AI Laboratory",
+            "descriptionId": "Dilengkapi perangkat workstation berperforma tinggi untuk praktikum pemrograman, kecerdasan buatan, dan rekayasa perangkat lunak.",
+            "descriptionEn": "Equipped with high-performance workstations for programming, artificial intelligence, and software engineering practicums.",
+            "category": "laboratorium",
+            "image": "https://picsum.photos/seed/fst-lab-komputasi/900/600"
+        },
+        {
+            "id": "lab-fisika",
+            "nameId": "Laboratorium Fisika & Instrumentasi",
+            "nameEn": "Physics & Instrumentation Laboratory",
+            "descriptionId": "Fasilitas praktikum dan eksperimen bidang optik, elektronika, material maju, serta riset energi terbarukan.",
+            "descriptionEn": "Laboratory facilities for optics, electronics, advanced materials, and renewable energy experiments.",
+            "category": "laboratorium",
+            "image": "https://picsum.photos/seed/fst-lab-fisika/900/600"
+        },
+        {
+            "id": "lab-kimia",
+            "nameId": "Laboratorium Kimia Analisis & Halal",
+            "nameEn": "Analytical Chemistry & Halal Laboratory",
+            "descriptionId": "Menunjang praktikum analisis senyawa kimia, sintesis material, serta pengujian laboratorium berbasis riset produk halal.",
+            "descriptionEn": "Supports chemical compound analysis, material synthesis, and halal product laboratory testing.",
+            "category": "laboratorium",
+            "image": "https://picsum.photos/seed/fst-lab-kimia/900/600"
+        },
+        {
+            "id": "lab-biologi",
+            "nameId": "Laboratorium Bioteknologi & Mikrobiologi",
+            "nameEn": "Biotechnology & Microbiology Laboratory",
+            "descriptionId": "Sarana pengamatan mikroskopis, kultur jaringan, serta penelitian biodiversitas dan ekologi terapan.",
+            "descriptionEn": "Facilities for microscopic observation, tissue culture, and applied biodiversity and ecology research.",
+            "category": "laboratorium",
+            "image": "https://picsum.photos/seed/fst-lab-biologi/900/600"
+        },
+        {
+            "id": "ruang-smart-class",
+            "nameId": "Ruang Kuliah Cerdas (Smart Classroom)",
+            "nameEn": "Smart Classroom",
+            "descriptionId": "Ruang perkuliahan interaktif dengan proyektor definisi tinggi, perangkat telekonferensi, dan tata ruang ergonomis.",
+            "descriptionEn": "Interactive lecture room with high-definition projection, teleconferencing gear, and ergonomic seating.",
+            "category": "ruangan-khusus",
+            "image": "https://picsum.photos/seed/fst-smart-classroom/900/600"
+        },
+        {
+            "id": "ruang-auditorium",
+            "nameId": "Auditorium & Ruang Seminar",
+            "nameEn": "Auditorium & Seminar Hall",
+            "descriptionId": "Ruang pertemuan berkapasitas besar untuk penyelenggaraan kuliah umum, seminar ilmiah, dan sidang terbuka.",
+            "descriptionEn": "Large-capacity venue for guest lectures, scientific conferences, and open academic defenses.",
+            "category": "ruangan-khusus",
+            "image": "https://picsum.photos/seed/fst-auditorium-room/900/600"
+        },
+        {
+            "id": "ruang-baca",
+            "nameId": "Perpustakaan & Ruang Baca",
+            "nameEn": "Library & Reading Room",
+            "descriptionId": "Ruang koleksi buku referensi sains-teknologi, arsip tugas akhir, serta area belajar yang nyaman dan tenang.",
+            "descriptionEn": "Reference collection space for science textbooks, thesis archives, and a quiet study environment.",
+            "category": "ruangan-khusus",
+            "image": "https://picsum.photos/seed/fst-reading-room/900/600"
+        },
+        {
+            "id": "ruang-sidang",
+            "nameId": "Ruang Sidang & Rapat Akademik",
+            "nameEn": "Defense & Academic Meeting Room",
+            "descriptionId": "Ruangan khusus pelaksanaan ujian seminar proposal, sidang munaqasyah skripsi, dan rapat koordinasi pimpinan.",
+            "descriptionEn": "Dedicated room for thesis proposal seminars, final oral examinations, and faculty coordination meetings.",
+            "category": "ruangan-khusus",
+            "image": "https://picsum.photos/seed/fst-meeting-room/900/600"
+        },
+        {
+            "id": "ptsp",
+            "nameId": "Pelayanan Terpadu Satu Pintu (PTSP)",
+            "nameEn": "One-Stop Service Desk (PTSP)",
+            "descriptionId": "Loket layanan administrasi terpadu bagi mahasiswa, dosen, dan tamu untuk pengurusan surat dan informasi akademik.",
+            "descriptionEn": "Integrated administrative service counter for students, lecturers, and guests handling academic letters and inquiries.",
+            "category": "lainnya",
+            "image": "https://picsum.photos/seed/fst-ptsp-desk/900/600"
+        },
+        {
+            "id": "musholla",
+            "nameId": "Musholla Fakultas",
+            "nameEn": "Faculty Prayer Room",
+            "descriptionId": "Tempat ibadah yang bersih dan sejuk bagi seluruh sivitas akademika di lingkungan gedung fakultas.",
+            "descriptionEn": "Clean and comfortable prayer space available for the entire academic community inside the faculty building.",
+            "category": "lainnya",
+            "image": "https://picsum.photos/seed/fst-musholla/900/600"
+        },
+        {
+            "id": "student-lounge",
+            "nameId": "Teras Diskusi & Ruang Laktasi",
+            "nameEn": "Discussion Terrace & Lactation Room",
+            "descriptionId": "Area berkumpul dan diskusi mahasiswa yang dilengkapi akses Wi-Fi serta ruang laktasi yang nyaman dan privat.",
+            "descriptionEn": "Student gathering and discussion area with campus Wi-Fi alongside a comfortable, private lactation room.",
+            "category": "lainnya",
+            "image": "https://picsum.photos/seed/fst-lounge/900/600"
+        },
+        {
+            "id": "akses-parkir",
+            "nameId": "Area Parkir & Jalur Ramah Disabilitas",
+            "nameEn": "Parking Area & Accessible Pathways",
+            "descriptionId": "Fasilitas parkir tertata serta jalur landai (ramp) untuk memastikan aksesibilitas yang aman bagi semua pengunjung.",
+            "descriptionEn": "Organized parking zones and accessible ramps ensuring safe mobility for every campus visitor.",
+            "category": "lainnya",
+            "image": "https://picsum.photos/seed/fst-access/900/600"
+        }
+    ],
+    "denahImage": "https://picsum.photos/seed/fst-denah-gedung/1400/800"
+}

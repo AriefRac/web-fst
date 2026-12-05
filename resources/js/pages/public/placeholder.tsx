@@ -3,6 +3,7 @@ import { Reveal } from '@/components/motion/reveal';
 import {
     PageHeader,
     type PageHeaderDecoration,
+    type PageHeaderVariant,
 } from '@/components/public/page-header';
 import { useLanguage } from '@/hooks/use-language';
 import { translateNavLabel, translatePlaceholderTitle } from '@/i18n/core';
@@ -11,6 +12,7 @@ type PlaceholderProps = {
     title: string;
     eyebrow?: string;
     decoration?: PageHeaderDecoration;
+    variant?: PageHeaderVariant;
 };
 
 /** Halaman sementara untuk menu publik yang belum dibuat. */
@@ -18,6 +20,7 @@ export default function Placeholder({
     title,
     eyebrow,
     decoration,
+    variant,
 }: PlaceholderProps) {
     const { language, t } = useLanguage();
     const localizedTitle = translatePlaceholderTitle(title, language);
@@ -38,6 +41,7 @@ export default function Placeholder({
                     title={localizedTitle}
                     description={description}
                     decoration={decoration}
+                    variant={variant}
                 />
             </>
         );

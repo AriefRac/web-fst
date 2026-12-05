@@ -22,6 +22,7 @@ export const site = {
     links: {
         portalAkademik: 'https://neosiakad.uinbanten.ac.id',
         pmb: 'https://pmb.uinbanten.ac.id/',
+        ppid: 'https://fsaintek-ppid.uinbanten.ac.id/',
     },
 
     /** Angka di section statistik (nanti diambil dari database / pengaturan) */

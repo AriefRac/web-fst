@@ -37,6 +37,7 @@ Route::inertia('/program-studi/{slug}', 'public/placeholder', [
     'title' => 'Detail Program Studi',
     'eyebrow' => 'Akademik',
     'decoration' => 'dna-emblem',
+    'variant' => 'home-hero',
 ])->name('program-studi.show');
 Route::inertia('/beasiswa', 'public/beasiswa')->name('beasiswa.index');
 
@@ -68,9 +69,9 @@ $placeholders = [
 ];
 
 $placeholderHeaders = [
-    'kalender' => ['eyebrow' => 'Akademik', 'decoration' => 'dna-emblem'],
-    'panduan-akademik' => ['eyebrow' => 'Akademik', 'decoration' => 'dna-emblem'],
-    'etika-mahasiswa' => ['eyebrow' => 'Akademik', 'decoration' => 'dna-emblem'],
+    'kalender' => ['eyebrow' => 'Akademik', 'decoration' => 'dna-emblem', 'variant' => 'home-hero'],
+    'panduan-akademik' => ['eyebrow' => 'Akademik', 'decoration' => 'dna-emblem', 'variant' => 'home-hero'],
+    'etika-mahasiswa' => ['eyebrow' => 'Akademik', 'decoration' => 'dna-emblem', 'variant' => 'home-hero'],
 ];
 
 foreach ($placeholders as $path => $title) {

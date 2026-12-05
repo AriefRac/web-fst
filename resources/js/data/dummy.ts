@@ -944,7 +944,6 @@ export const studyPrograms: StudyProgramSummary[] = [
         accreditation: 'Unggul',
         description:
             'Mengembangkan fondasi matematika murni, komputasi, statistika, serta pemodelan analitis untuk pemecahan masalah sains dan industri.',
-        coverImage: img('prodi-matematika', 800, 800),
         href: '/program-studi/matematika',
     },
     {
@@ -955,7 +954,6 @@ export const studyPrograms: StudyProgramSummary[] = [
         accreditation: 'Baik Sekali',
         description:
             'Mempelajari struktur materi, sintesis senyawa, kimia analisis, dan riset laboratorium terapan berwawasan lingkungan dan halal.',
-        coverImage: img('prodi-kimia', 800, 800),
         href: '/program-studi/kimia',
     },
     {
@@ -966,7 +964,6 @@ export const studyPrograms: StudyProgramSummary[] = [
         accreditation: 'Unggul',
         description:
             'Mengkaji keanekaragaman hayati, bioteknologi, ekologi, dan konservasi sumber daya alam melalui riset lapangan dan laboratorium.',
-        coverImage: img('prodi-biologi', 800, 800),
         href: '/program-studi/biologi',
     },
     {
@@ -977,7 +974,6 @@ export const studyPrograms: StudyProgramSummary[] = [
         accreditation: 'Baik Sekali',
         description:
             'Mendalami fisika teoretis, material, instrumentasi, dan energi terbarukan untuk inovasi teknologi berbasis prinsip fisis.',
-        coverImage: img('prodi-fisika', 800, 800),
         href: '/program-studi/fisika',
     },
     {
@@ -988,7 +984,6 @@ export const studyPrograms: StudyProgramSummary[] = [
         accreditation: 'Unggul',
         description:
             'Pendidikan bidang rekayasa perangkat lunak, kecerdasan buatan, sistem informasi, dan keamanan siber untuk solusi teknologi modern.',
-        coverImage: img('prodi-informatika', 800, 800),
         logo: '/images/prodi/informatika.png',
         href: '/program-studi/informatika',
     },

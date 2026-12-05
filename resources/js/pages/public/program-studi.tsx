@@ -3,6 +3,7 @@ import { Reveal } from '@/components/motion/reveal';
 import { PageHeader } from '@/components/public/page-header';
 import { Button } from '@/components/ui/button';
 import { studyPrograms } from '@/data/dummy';
+import { getStudyProgramCoverImage } from '@/data/prodi-illustrations';
 import { site } from '@/data/site';
 import { useLanguage } from '@/hooks/use-language';
 import { getFacultyName } from '@/i18n/core';
@@ -27,6 +28,7 @@ export default function ProgramStudi() {
                     `Undergraduate degree options at the ${facultyName}, ${site.university}, blending science, technology, research, and Islamic values.`,
                 )}
                 decoration="dna-emblem"
+                variant="home-hero"
             />
 
             <section className="py-12 md:py-16">
@@ -66,7 +68,7 @@ export default function ProgramStudi() {
                         </div>
                     </Reveal>
 
-                    {/* Grid kartu program studi dengan foto dummy dan gradasi emas */}
+                    {/* Grid kartu program studi dengan foto atau ilustrasi 3D default dan gradasi emas */}
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
                         {localizedPrograms.map((program, index) => (
                             <Reveal
@@ -78,18 +80,19 @@ export default function ProgramStudi() {
                                     href={program.href}
                                     className="group relative block aspect-[4/4.2] overflow-hidden rounded-xl border border-amber-500/25 bg-neutral-900 shadow-md transition-all duration-300 hover:-translate-y-1 hover:border-amber-400/60 hover:shadow-xl hover:shadow-amber-900/15 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
                                 >
-                                    {program.coverImage && (
-                                        <img
-                                            src={program.coverImage}
-                                            alt={t(
-                                                `Program Studi ${program.name}`,
-                                                `${program.name} Study Program`,
-                                            )}
-                                            loading="lazy"
-                                            decoding="async"
-                                            className="absolute inset-0 size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                                        />
-                                    )}
+                                    <img
+                                        src={getStudyProgramCoverImage(
+                                            program.coverImage,
+                                            program.slug,
+                                        )}
+                                        alt={t(
+                                            `Program Studi ${program.name}`,
+                                            `${program.name} Study Program`,
+                                        )}
+                                        loading="lazy"
+                                        decoding="async"
+                                        className="absolute inset-0 size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                                    />
 
                                     {/* Overlay gradasi emas lembut dari bawah agar gambar tetap dominan dan teks terbaca */}
                                     <div
