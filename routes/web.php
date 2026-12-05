@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AcademicGuideController;
 use App\Http\Controllers\TranslationController;
 use Illuminate\Support\Facades\Route;
 
@@ -40,6 +41,11 @@ Route::inertia('/program-studi/{slug}', 'public/placeholder', [
     'variant' => 'home-hero',
 ])->name('program-studi.show');
 Route::inertia('/beasiswa', 'public/beasiswa')->name('beasiswa.index');
+Route::get('/panduan-akademik', [AcademicGuideController::class, 'show'])->name('panduan-akademik.index');
+Route::middleware(['auth'])->group(function () {
+    Route::put('/panduan-akademik', [AcademicGuideController::class, 'upsert'])->name('panduan-akademik.upsert');
+    Route::delete('/panduan-akademik', [AcademicGuideController::class, 'destroy'])->name('panduan-akademik.destroy');
+});
 
 // Halaman Penelitian & Jurnal Ilmiah per Program Studi
 Route::inertia('penelitian', 'public/penelitian', ['prodiKey' => 'informatika'])->name('penelitian.index');
@@ -64,13 +70,11 @@ $placeholders = [
 
     // Akademik
     'kalender' => 'Kalender Akademik',
-    'panduan-akademik' => 'Panduan Akademik',
     'etika-mahasiswa' => 'Etika Mahasiswa',
 ];
 
 $placeholderHeaders = [
     'kalender' => ['eyebrow' => 'Akademik', 'decoration' => 'dna-emblem', 'variant' => 'home-hero'],
-    'panduan-akademik' => ['eyebrow' => 'Akademik', 'decoration' => 'dna-emblem', 'variant' => 'home-hero'],
     'etika-mahasiswa' => ['eyebrow' => 'Akademik', 'decoration' => 'dna-emblem', 'variant' => 'home-hero'],
 ];
 
