@@ -65,11 +65,10 @@ export default function Home() {
 
             <HeroSlider banners={banners} />
 
-            <div className="flow-root dark:bg-neutral-900/60">
-                <StatsBand />
+            <StatsBand />
 
-                {/* Headline + berita terbaru */}
-                <section className="bg-muted/40 py-20 md:py-24 dark:bg-transparent">
+            {/* Headline + berita terbaru */}
+            <section className="bg-muted/40 py-14 md:py-18 dark:bg-neutral-900/60">
                     <div className="mx-auto max-w-7xl px-4 md:px-6">
                         <Reveal>
                             <SectionHeading
@@ -161,10 +160,9 @@ export default function Home() {
                         </div>
                     </div>
                 </section>
-            </div>
 
             {/* Pengumuman + agenda */}
-            <section className="mx-auto grid max-w-7xl gap-12 px-4 py-20 md:px-6 md:py-24 lg:grid-cols-2">
+            <section className="mx-auto grid max-w-7xl gap-12 px-4 py-14 md:px-6 md:py-18 lg:grid-cols-2">
                 <div>
                     <Reveal>
                         <SectionHeading
@@ -289,7 +287,7 @@ export default function Home() {
             </section>
 
             {/* Video profil fakultas */}
-            <section className="bg-muted/40 py-20 md:py-24 dark:bg-neutral-900/60">
+            <section className="bg-muted/40 py-14 md:py-18 dark:bg-neutral-900/60">
                 <div className="mx-auto max-w-5xl px-4 md:px-6">
                     <Reveal>
                         <SectionHeading
@@ -301,26 +299,21 @@ export default function Home() {
                             )}
                         />
                     </Reveal>
-                    <Reveal delay={0.1} y={32}>
-                        <div className="relative">
-                            <div className="absolute -inset-3 -z-0 rounded-3xl bg-gradient-to-br from-primary/15 via-transparent to-brand-yellow/25" />
-                            <div className="relative">
-                                <YoutubeEmbed
-                                    videoId={site.profileVideo.youtubeId}
-                                    start={site.profileVideo.start}
-                                    title={t(
-                                        `Video Profil ${getFacultyName(language)}`,
-                                        `${getFacultyName(language)} Profile Video`,
-                                    )}
-                                />
-                            </div>
-                        </div>
+                    <Reveal delay={0.1} y={24}>
+                        <YoutubeEmbed
+                            videoId={site.profileVideo.youtubeId}
+                            start={site.profileVideo.start}
+                            title={t(
+                                `Video Profil ${getFacultyName(language)}`,
+                                `${getFacultyName(language)} Profile Video`,
+                            )}
+                        />
                     </Reveal>
                 </div>
             </section>
 
             {/* Mitra kerja sama */}
-            <section className="pt-20 md:pt-24">
+            <section className="pt-14 md:pt-18">
                 <div className="mx-auto max-w-7xl px-4 md:px-6">
                     <Reveal>
                         <SectionHeading

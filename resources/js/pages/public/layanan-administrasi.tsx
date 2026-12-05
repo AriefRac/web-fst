@@ -7,9 +7,6 @@ import {
     ExternalLink,
     FileText,
     Search,
-    Shield,
-    ShieldCheck,
-    Star,
     X,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -64,20 +61,16 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
             />
 
             {/* Hero Section */}
-            <section className="relative overflow-hidden bg-gradient-to-br from-surface-purple via-primary to-primary/85 py-16 md:py-24 dark:from-surface-purple dark:via-[#2b0b47] dark:to-neutral-950">
-                <div className="pointer-events-none absolute -top-32 -right-32 size-96 rounded-full bg-brand-yellow/20 blur-3xl" />
-                <div className="pointer-events-none absolute -bottom-32 -left-32 size-96 rounded-full bg-white/10 blur-3xl" />
-
+            <section className="relative overflow-hidden bg-gradient-to-br from-surface-purple via-primary to-primary/85 py-12 md:py-16 dark:from-surface-purple dark:via-[#2b0b47] dark:to-neutral-950">
                 <div className="relative mx-auto max-w-5xl px-4 text-center md:px-6">
                     <Reveal>
-                        <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1 text-xs font-bold tracking-wider text-brand-yellow uppercase backdrop-blur-md">
-                            <ShieldCheck className="size-3.5" />
+                        <p className="mb-2 text-xs font-bold tracking-[0.2em] text-brand-yellow uppercase">
                             {t(
                                 'Pelayanan Publik Prima & Transparan',
                                 'Excellent & Transparent Public Service',
                             )}
-                        </span>
-                        <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl md:text-5xl">
+                        </p>
+                        <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl md:text-5xl">
                             {t(
                                 'Layanan Administrasi & Penjaminan Mutu',
                                 'Administrative Services & Quality Assurance',
@@ -89,30 +82,6 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                                 'An integrated portal for online administrative services and transparent, accountable, extortion-free educational quality assurance.',
                             )}
                         </p>
-                    </Reveal>
-
-                    {/* Ringkasan Skor Kepuasan */}
-                    <Reveal delay={0.1}>
-                        <div className="mx-auto mt-8 flex max-w-md flex-wrap items-center justify-center gap-3">
-                            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
-                                <Star className="size-4 fill-brand-yellow text-brand-yellow" />
-                                <span>
-                                    {t(
-                                        'IKM Pelayanan: 4.84 / 5.00 (Sangat Baik)',
-                                        'Service Satisfaction: 4.84 / 5.00 (Excellent)',
-                                    )}
-                                </span>
-                            </div>
-                            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
-                                <Shield className="size-4 text-brand-yellow" />
-                                <span>
-                                    {t(
-                                        'Kawasan Bebas Gratifikasi & Pungli',
-                                        'Zero-Gratification & Anti-Extortion Zone',
-                                    )}
-                                </span>
-                            </div>
-                        </div>
                     </Reveal>
                 </div>
             </section>

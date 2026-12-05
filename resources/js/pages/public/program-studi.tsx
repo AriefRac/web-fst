@@ -33,53 +33,40 @@ export default function ProgramStudi() {
 
             <section className="py-12 md:py-16">
                 <div className="mx-auto max-w-6xl px-4 md:px-6">
-                    {/* Tajuk pengantar 2 kolom sesuai referensi */}
+                    {/* Tajuk pengantar */}
                     <Reveal>
-                        <div className="mb-10 grid gap-6 md:mb-12 md:grid-cols-12 md:items-start md:gap-10">
-                            <div className="md:col-span-5">
-                                <p className="mb-2 text-xs font-bold tracking-[0.18em] text-primary uppercase">
-                                    {t(
-                                        'Program Pendidikan',
-                                        'Academic Programs',
-                                    )}
-                                </p>
-                                <h2 className="text-2xl leading-tight font-extrabold tracking-tight text-foreground sm:text-3xl md:text-[34px]">
-                                    {t(
-                                        'Temukan bidang yang sesuai dengan minat dan tujuan',
-                                        'Find the field that matches your interests and goals',
-                                    )}
-                                </h2>
-                            </div>
-
-                            <div className="space-y-2.5 text-xs leading-relaxed font-medium text-foreground/85 sm:text-sm md:col-span-7 md:space-y-3 md:pt-1 md:text-base md:font-normal md:text-foreground/75">
-                                <p>
-                                    {t(
-                                        `${facultyName} menyelenggarakan ${studyPrograms.length} program sarjana yang mencakup matematika, kimia, biologi, fisika, dan informatika.`,
-                                        `The ${facultyName} offers ${studyPrograms.length} undergraduate programs encompassing mathematics, chemistry, biology, physics, and informatics.`,
-                                    )}
-                                </p>
-                                <p>
-                                    {t(
-                                        'Setiap program memadukan fondasi keilmuan, praktik laboratorium dan rekayasa, serta pengalaman belajar melalui riset, proyek, dan kolaborasi bernilai keislaman.',
-                                        'Each program integrates scientific foundations, laboratory and engineering practice, and experiential learning through research, projects, and Islamic-grounded collaboration.',
-                                    )}
-                                </p>
-                            </div>
+                        <div className="mb-8 max-w-2xl md:mb-10">
+                            <p className="mb-2 text-xs font-bold tracking-[0.18em] text-primary uppercase">
+                                {t(
+                                    'Program Pendidikan',
+                                    'Academic Programs',
+                                )}
+                            </p>
+                            <h2 className="text-2xl leading-tight font-extrabold tracking-tight text-foreground sm:text-3xl md:text-[34px]">
+                                {t(
+                                    'Temukan bidang yang sesuai dengan minat dan tujuan',
+                                    'Find the field that matches your interests and goals',
+                                )}
+                            </h2>
+                            <p className="mt-3 text-xs leading-relaxed font-medium text-foreground/85 sm:text-sm md:text-base md:font-normal md:text-foreground/75">
+                                {t(
+                                    `${facultyName} menyelenggarakan ${studyPrograms.length} program sarjana yang mencakup matematika, kimia, biologi, fisika, dan informatika.`,
+                                    `The ${facultyName} offers ${studyPrograms.length} undergraduate programs encompassing mathematics, chemistry, biology, physics, and informatics.`,
+                                )}
+                            </p>
                         </div>
                     </Reveal>
 
                     {/* Grid kartu program studi dengan foto atau ilustrasi 3D default dan gradasi emas */}
-                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-                        {localizedPrograms.map((program, index) => (
-                            <Reveal
-                                key={program.id}
-                                delay={index * 0.05}
-                                y={16}
-                            >
-                                <Link
-                                    href={program.href}
-                                    className="group relative block aspect-[4/4.2] overflow-hidden rounded-xl border border-amber-500/25 bg-neutral-900 shadow-md transition-all duration-300 hover:-translate-y-1 hover:border-amber-400/60 hover:shadow-xl hover:shadow-amber-900/15 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
-                                >
+                    <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 lg:gap-6">
+                        {localizedPrograms.map((program, index) => {
+                            const isExternal = /^https?:\/\//.test(
+                                program.href,
+                            );
+                            const cardClassName =
+                                'group relative block aspect-[4/4.2] overflow-hidden rounded-xl border border-amber-500/25 bg-neutral-900 shadow-md transition-all duration-300 hover:-translate-y-1 hover:border-amber-400/60 hover:shadow-xl hover:shadow-amber-900/15 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none';
+                            const cardInner = (
+                                <>
                                     <img
                                         src={getStudyProgramCoverImage(
                                             program.coverImage,
@@ -100,25 +87,51 @@ export default function ProgramStudi() {
                                         className="absolute inset-0 bg-gradient-to-t from-[#5C3D02]/85 via-[#9E7009]/42 via-40% to-transparent transition-opacity duration-300 group-hover:from-[#4E3301]/88 group-hover:via-[#8F6406]/50"
                                     />
 
-                                    <div className="relative z-10 flex size-full flex-col justify-end p-5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] sm:p-6">
-                                        <p className="text-[10px] font-bold tracking-[0.16em] text-amber-200 uppercase sm:text-[11px]">
+                                    <div className="relative z-10 flex size-full flex-col justify-end p-3 drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] sm:p-5 md:p-6">
+                                        <p className="text-[9px] font-bold tracking-[0.14em] text-amber-200 uppercase sm:text-[11px] sm:tracking-[0.16em]">
                                             {t(
                                                 'Program Sarjana',
                                                 'Undergraduate Program',
                                             )}
                                         </p>
-                                        <h3 className="mt-1 text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+                                        <h3 className="mt-0.5 text-base leading-snug font-extrabold tracking-tight text-white sm:mt-1 sm:text-xl md:text-2xl">
                                             {program.name}
                                         </h3>
                                         {program.description && (
-                                            <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-white/90 sm:text-sm">
+                                            <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-white/90 sm:mt-2 sm:line-clamp-3 sm:text-sm sm:leading-relaxed">
                                                 {program.description}
                                             </p>
                                         )}
                                     </div>
-                                </Link>
-                            </Reveal>
-                        ))}
+                                </>
+                            );
+
+                            return (
+                                <Reveal
+                                    key={program.id}
+                                    delay={index * 0.05}
+                                    y={16}
+                                >
+                                    {isExternal ? (
+                                        <a
+                                            href={program.href}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className={cardClassName}
+                                        >
+                                            {cardInner}
+                                        </a>
+                                    ) : (
+                                        <Link
+                                            href={program.href}
+                                            className={cardClassName}
+                                        >
+                                            {cardInner}
+                                        </Link>
+                                    )}
+                                </Reveal>
+                            );
+                        })}
                     </div>
 
                     {/* Panel informasi penerimaan mahasiswa baru */}

@@ -1,8 +1,5 @@
 import type { ProgramStudiKey, ProgramStudiResearch } from '@/types/research';
 
-const img = (seed: string, w: number, h: number) =>
-    `https://picsum.photos/seed/${seed}/${w}/${h}`;
-
 export const researchData: Record<ProgramStudiKey, ProgramStudiResearch> = {
     informatika: {
         key: 'informatika',
@@ -31,7 +28,6 @@ export const researchData: Record<ProgramStudiKey, ProgramStudiResearch> = {
             publisher:
                 'Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin Banten',
             ojsUrl: 'https://jurnal.uinbanten.ac.id/index.php/jaics',
-            cover: img('journal-informatika', 400, 560),
             indexing: [
                 'SINTA 2',
                 'DOAJ',
@@ -286,7 +282,6 @@ export const researchData: Record<ProgramStudiKey, ProgramStudiResearch> = {
             publisher:
                 'Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin Banten',
             ojsUrl: 'https://jurnal.uinbanten.ac.id/index.php/jramt',
-            cover: img('journal-matematika', 400, 560),
             indexing: [
                 'SINTA 3',
                 'Google Scholar',
@@ -436,7 +431,6 @@ export const researchData: Record<ProgramStudiKey, ProgramStudiResearch> = {
             publisher:
                 'Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin Banten',
             ojsUrl: 'https://jurnal.uinbanten.ac.id/index.php/jfst',
-            cover: img('journal-fisika', 400, 560),
             indexing: [
                 'SINTA 3',
                 'Google Scholar',
@@ -571,7 +565,6 @@ export const researchData: Record<ProgramStudiKey, ProgramStudiResearch> = {
             publisher:
                 'Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin Banten',
             ojsUrl: 'https://jurnal.uinbanten.ac.id/index.php/jskht',
-            cover: img('journal-kimia', 400, 560),
             indexing: [
                 'SINTA 2',
                 'DOAJ',
@@ -708,7 +701,6 @@ export const researchData: Record<ProgramStudiKey, ProgramStudiResearch> = {
             publisher:
                 'Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin Banten',
             ojsUrl: 'https://jurnal.uinbanten.ac.id/index.php/biosains',
-            cover: img('journal-biologi', 400, 560),
             indexing: [
                 'SINTA 3',
                 'Google Scholar',

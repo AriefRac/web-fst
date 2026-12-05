@@ -1,5 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { ChevronDown, ExternalLink } from 'lucide-react';
+import { AnimatePresence, m } from 'motion/react';
+import { useEffect, useState } from 'react';
 import {
     Sheet,
     SheetContent,
@@ -41,6 +43,23 @@ export default function MobileMenu({
     const { language, t } = useLanguage();
     const localizedNav = translateNavItems(publicNav, language);
 
+    const [openIndex, setOpenIndex] = useState<number | null>(() => {
+        const idx = publicNav.findIndex(
+            (item) => item.children && isActiveGroup(url, item.children),
+        );
+        return idx >= 0 ? idx : null;
+    });
+
+    useEffect(() => {
+        if (!open) {
+            return;
+        }
+        const idx = publicNav.findIndex(
+            (item) => item.children && isActiveGroup(url, item.children),
+        );
+        setOpenIndex(idx >= 0 ? idx : null);
+    }, [open, url]);
+
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
             <SheetContent
@@ -58,19 +77,47 @@ export default function MobileMenu({
                     >
                         {t('Beranda', 'Home')}
                     </Link>
-                    {localizedNav.map((item) =>
-                        item.children ? (
-                            // <details> = accordion bawaan browser, tanpa JS tambahan
-                            <details
-                                key={item.label}
-                                open={isActiveGroup(url, item.children)}
-                                className="group"
-                            >
-                                <summary className="flex cursor-pointer list-none items-center justify-between rounded-md px-3 py-2.5 text-sm font-semibold hover:bg-primary-soft hover:text-primary [&::-webkit-details-marker]:hidden">
-                                    {item.label}
-                                    <ChevronDown className="size-4 transition-transform group-open:rotate-180" />
-                                </summary>
-                                <div className="mt-1 mb-2 ml-3 flex flex-col gap-1 border-l pl-2">
+                    {localizedNav.map((item, index) => {
+                        if (item.children) {
+                            const isOpen = openIndex === index;
+
+                            return (
+                                <div key={item.label}>
+                                    <button
+                                        type="button"
+                                        aria-expanded={isOpen}
+                                        onClick={() =>
+                                            setOpenIndex(isOpen ? null : index)
+                                        }
+                                        className="flex w-full cursor-pointer items-center justify-between rounded-md px-3 py-2.5 text-left text-sm font-semibold hover:bg-primary-soft hover:text-primary"
+                                    >
+                                        <span>{item.label}</span>
+                                        <ChevronDown
+                                            className={cn(
+                                                'size-4 shrink-0 transition-transform duration-200',
+                                                isOpen && 'rotate-180',
+                                            )}
+                                        />
+                                    </button>
+                                    <AnimatePresence initial={false}>
+                                        {isOpen && (
+                                            <m.div
+                                                initial={{
+                                                    height: 0,
+                                                    opacity: 0,
+                                                }}
+                                                animate={{
+                                                    height: 'auto',
+                                                    opacity: 1,
+                                                }}
+                                                exit={{ height: 0, opacity: 0 }}
+                                                transition={{
+                                                    duration: 0.22,
+                                                    ease: 'easeInOut',
+                                                }}
+                                                className="overflow-hidden"
+                                            >
+                                                <div className="mt-1 mb-2 ml-3 flex flex-col gap-1 border-l pl-2">
                                     {item.children.map((child) => {
                                         if (isSubGroup(child)) {
                                             return (
@@ -171,9 +218,15 @@ export default function MobileMenu({
                                             </Link>
                                         );
                                     })}
+                                                </div>
+                                            </m.div>
+                                        )}
+                                    </AnimatePresence>
                                 </div>
-                            </details>
-                        ) : (
+                            );
+                        }
+
+                        return (
                             <Link
                                 key={item.href}
                                 href={item.href}
@@ -184,8 +237,8 @@ export default function MobileMenu({
                             >
                                 {item.label}
                             </Link>
-                        ),
-                    )}
+                        );
+                    })}
                 </nav>
             </SheetContent>
         </Sheet>

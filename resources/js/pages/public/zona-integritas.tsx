@@ -1,5 +1,5 @@
 import { Head } from '@inertiajs/react';
-import { Award, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { Reveal } from '@/components/motion/reveal';
 import { PageHeader } from '@/components/public/page-header';
 import { pilarZonaIntegritas } from '@/data/layanan';
@@ -34,14 +34,11 @@ export default function ZonaIntegritas() {
                 decoration="building"
             />
 
-            <main className="bg-muted/25 py-12 md:py-20 dark:bg-background">
-                <div className="mx-auto max-w-7xl space-y-16 px-4 md:px-6">
+            <main className="bg-muted/25 py-10 md:py-14 dark:bg-background">
+                <div className="mx-auto max-w-7xl space-y-12 px-4 md:px-6">
                     {/* Maklumat Pelayanan */}
                     <Reveal>
-                        <div className="rounded-3xl border-2 border-brand-yellow/30 bg-gradient-to-br from-amber-500/10 via-card to-primary-soft/30 p-8 text-center shadow-sm md:p-12">
-                            <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl bg-brand-yellow text-brand-yellow-foreground shadow-md">
-                                <Award className="size-7" />
-                            </div>
+                        <div className="rounded-2xl border border-border border-t-4 border-t-brand-yellow bg-card p-6 text-center shadow-sm md:p-10">
                             <span className="text-xs font-bold tracking-widest text-primary uppercase">
                                 {t(
                                     'Komitmen Bersama Dekanat FST',
@@ -62,15 +59,12 @@ export default function ZonaIntegritas() {
                                 )}
                                 &rdquo;
                             </p>
-                            <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-border bg-card px-5 py-2 text-xs font-bold text-primary shadow-sm">
-                                <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400" />
-                                <span>
-                                    {t(
-                                        'Dekan & Jajaran Pimpinan FST UIN Banten',
-                                        'Dean & Leadership Board, FST UIN Banten',
-                                    )}
-                                </span>
-                            </div>
+                            <p className="mt-5 text-xs font-bold text-primary">
+                                {t(
+                                    'Dekan & Jajaran Pimpinan FST UIN Banten',
+                                    'Dean & Leadership Board, FST UIN Banten',
+                                )}
+                            </p>
                         </div>
                     </Reveal>
 

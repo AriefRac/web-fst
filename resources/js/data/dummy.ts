@@ -31,7 +31,7 @@ export const banners: Banner[] = [
         imageDesktop: '/images/hero/1.webp',
         imageFit: 'contain',
         ctaLabel: 'Jelajahi Program Studi',
-        ctaUrl: '#program-studi',
+        ctaUrl: '/program-studi',
     },
     {
         id: 2,
@@ -944,7 +944,7 @@ export const studyPrograms: StudyProgramSummary[] = [
         accreditation: 'Unggul',
         description:
             'Mengembangkan fondasi matematika murni, komputasi, statistika, serta pemodelan analitis untuk pemecahan masalah sains dan industri.',
-        href: '/program-studi/matematika',
+        href: 'https://matematika-uinbanten.id/',
     },
     {
         id: 2,
@@ -954,7 +954,7 @@ export const studyPrograms: StudyProgramSummary[] = [
         accreditation: 'Baik Sekali',
         description:
             'Mempelajari struktur materi, sintesis senyawa, kimia analisis, dan riset laboratorium terapan berwawasan lingkungan dan halal.',
-        href: '/program-studi/kimia',
+        href: 'https://kimia-uinbanten.id/',
     },
     {
         id: 3,
@@ -964,7 +964,7 @@ export const studyPrograms: StudyProgramSummary[] = [
         accreditation: 'Unggul',
         description:
             'Mengkaji keanekaragaman hayati, bioteknologi, ekologi, dan konservasi sumber daya alam melalui riset lapangan dan laboratorium.',
-        href: '/program-studi/biologi',
+        href: 'https://biologi-v2.fsainsuinbanten.my.id/',
     },
     {
         id: 4,
@@ -974,7 +974,7 @@ export const studyPrograms: StudyProgramSummary[] = [
         accreditation: 'Baik Sekali',
         description:
             'Mendalami fisika teoretis, material, instrumentasi, dan energi terbarukan untuk inovasi teknologi berbasis prinsip fisis.',
-        href: '/program-studi/fisika',
+        href: 'https://fisika.fsainsuinbanten.my.id/',
     },
     {
         id: 5,
@@ -985,7 +985,7 @@ export const studyPrograms: StudyProgramSummary[] = [
         description:
             'Pendidikan bidang rekayasa perangkat lunak, kecerdasan buatan, sistem informasi, dan keamanan siber untuk solusi teknologi modern.',
         logo: '/images/prodi/informatika.png',
-        href: '/program-studi/informatika',
+        href: 'https://informatika.fsainsuinbanten.my.id/',
     },
 ];
 

@@ -15,7 +15,7 @@ export type JournalInfo = {
     frequency?: string;
     publisher: string;
     ojsUrl: string;
-    cover: string;
+    cover?: string;
     indexing: string[];
     chiefEditor: string;
 };

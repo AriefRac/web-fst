@@ -1,5 +1,5 @@
 import { Head } from '@inertiajs/react';
-import { Download, FileText, FolderDown, Search, X } from 'lucide-react';
+import { Download, FileText, Search, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Reveal } from '@/components/motion/reveal';
 import {
@@ -69,20 +69,16 @@ export default function Dokumen({ documents = allDocuments }: DokumenProps) {
             />
 
             {/* Hero Section */}
-            <section className="relative overflow-hidden bg-gradient-to-br from-surface-purple via-primary to-primary/85 py-16 md:py-24 dark:from-surface-purple dark:via-[#2b0b47] dark:to-neutral-950">
-                <div className="pointer-events-none absolute -top-32 -right-32 size-96 rounded-full bg-brand-yellow/20 blur-3xl" />
-                <div className="pointer-events-none absolute -bottom-32 -left-32 size-96 rounded-full bg-white/10 blur-3xl" />
-
+            <section className="relative overflow-hidden bg-gradient-to-br from-surface-purple via-primary to-primary/85 py-12 md:py-16 dark:from-surface-purple dark:via-[#2b0b47] dark:to-neutral-950">
                 <div className="relative mx-auto max-w-4xl px-4 text-center md:px-6">
                     <Reveal>
-                        <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1 text-xs font-bold tracking-wider text-brand-yellow uppercase backdrop-blur-md">
-                            <FolderDown className="size-3.5" />
+                        <p className="mb-2 text-xs font-bold tracking-[0.2em] text-brand-yellow uppercase">
                             {t(
                                 'Pusat Repositori Berkas Resmi',
                                 'Official Document Repository Center',
                             )}
-                        </span>
-                        <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl md:text-5xl">
+                        </p>
+                        <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl md:text-5xl">
                             {t('Unduhan Dokumen FST', 'FST Document Downloads')}
                         </h1>
                         <p className="mx-auto mt-4 max-w-2xl text-base text-white/80 md:text-lg">
@@ -157,7 +153,7 @@ export default function Dokumen({ documents = allDocuments }: DokumenProps) {
             </div>
 
             {/* List Dokumen */}
-            <main className="min-h-[50vh] bg-muted/25 py-12 md:py-20 dark:bg-background">
+            <main className="min-h-[50vh] bg-muted/25 py-10 md:py-14 dark:bg-background">
                 <div className="mx-auto max-w-5xl px-4 md:px-6">
                     <div className="mb-6 flex items-center justify-between">
                         <p className="text-xs font-semibold text-muted-foreground">

@@ -161,15 +161,11 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
 
             {/* Hero Section */}
             <section className="relative overflow-hidden bg-gradient-to-br from-[#68429e] via-[#7c53b8] to-[#9068cc] pt-16 pb-24 md:pt-20 md:pb-28 dark:from-[#3d1c63] dark:via-[#4e277a] dark:to-[#5f3591]">
-                <div className="pointer-events-none absolute -top-32 -right-32 size-96 rounded-full bg-brand-yellow/25 blur-3xl" />
-                <div className="pointer-events-none absolute -bottom-32 -left-32 size-96 rounded-full bg-white/20 blur-3xl" />
-
                 {/* Dekorasi Emblem 3D FST — Kiri Teks Utama */}
                 <div
                     aria-hidden="true"
                     className="pointer-events-none absolute top-1/2 -left-6 size-40 -translate-y-1/2 opacity-20 select-none sm:-left-2 sm:size-48 sm:opacity-35 md:left-2 md:size-52 md:opacity-55 lg:left-3 lg:size-56 lg:opacity-90 xl:left-6 xl:size-60"
                 >
-                    <div className="pointer-events-none absolute inset-4 rounded-full bg-white/20 blur-2xl" />
                     <DnaAtomEmblem
                         decorative
                         className="relative size-full max-w-none"
@@ -182,7 +178,6 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
                     aria-hidden="true"
                     className="pointer-events-none absolute top-1/2 -right-6 size-40 -translate-y-1/2 opacity-20 select-none sm:-right-2 sm:size-48 sm:opacity-35 md:right-2 md:size-52 md:opacity-55 lg:right-3 lg:size-56 lg:opacity-90 xl:right-6 xl:size-60"
                 >
-                    <div className="pointer-events-none absolute inset-4 rounded-full bg-white/20 blur-2xl" />
                     <DnaAtomEmblem
                         decorative
                         className="relative size-full max-w-none"
@@ -288,8 +283,8 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
             </div>
 
             {/* Konten Halaman Penelitian */}
-            <main className="bg-muted/25 py-12 md:py-20 dark:bg-background">
-                <div className="mx-auto max-w-7xl space-y-16 px-4 md:space-y-24 md:px-6">
+            <main className="bg-muted/25 py-10 md:py-14 dark:bg-background">
+                <div className="mx-auto max-w-7xl space-y-12 px-4 md:space-y-16 md:px-6">
                     {/* SECTION 1: JURNAL ILMIAH RESMI PRODI */}
                     <section>
                         <Reveal>
@@ -318,13 +313,13 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
                                     <div className="flex justify-center md:col-span-4 lg:col-span-3">
                                         <div className="group relative w-48 overflow-hidden rounded-2xl border-2 border-primary/25 bg-primary-soft shadow-lg transition-transform duration-300 hover:scale-105 sm:w-56">
                                             <img
-                                                src={prodi.journal.cover}
+                                                src={
+                                                    prodi.journal.cover ||
+                                                    '/images/journal-default.webp'
+                                                }
                                                 alt={`Cover ${prodi.journal.name}`}
                                                 className="aspect-[3/4] size-full object-cover"
                                             />
-                                            <div className="absolute top-3 right-3 rounded-none bg-brand-yellow px-2.5 py-0.5 text-[11px] font-black text-brand-yellow-foreground shadow">
-                                                {prodi.journal.sintaRank}
-                                            </div>
                                         </div>
                                     </div>
 

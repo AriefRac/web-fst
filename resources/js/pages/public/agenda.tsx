@@ -7,10 +7,11 @@ import {
     Search,
     User,
     Video,
+    X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Reveal } from '@/components/motion/reveal';
-import { allEvents, eventCategories, type EventItem } from '@/data/events';
+import { allEvents, type EventItem } from '@/data/events';
 import { useLanguage } from '@/hooks/use-language';
 import { getFacultyName, translateCategory } from '@/i18n/core';
 import { useLocalizedEvents } from '@/i18n/use-localized-content';
@@ -27,7 +28,6 @@ export default function Agenda({ events = allEvents }: AgendaProps) {
     const [activeTab, setActiveTab] = useState<'mendatang' | 'selesai'>(
         'mendatang',
     );
-    const [selectedCategory, setSelectedCategory] = useState<string>('Semua');
 
     const localizedList = useLocalizedEvents(events, language);
 
@@ -50,9 +50,6 @@ export default function Agenda({ events = allEvents }: AgendaProps) {
 
             const matchTab =
                 activeTab === 'mendatang' ? isUpcoming : !isUpcoming;
-            const matchCat =
-                selectedCategory === 'Semua' ||
-                raw.category === selectedCategory;
             const matchSearch =
                 !q ||
                 localized.title.toLowerCase().includes(q) ||
@@ -62,18 +59,9 @@ export default function Agenda({ events = allEvents }: AgendaProps) {
                 (localized.speaker &&
                     localized.speaker.toLowerCase().includes(q));
 
-            return matchTab && matchCat && matchSearch;
+            return matchTab && matchSearch;
         });
-    }, [activeTab, localizedEvents, selectedCategory, search]);
-
-    function handleAddToCalendar(ev: (typeof allEvents)[0]) {
-        alert(
-            t(
-                `Agenda "${ev.title}" siap disimpan ke kalender digital Anda (.ics / Google Calendar).`,
-                `Event "${ev.title}" is ready to be saved to your digital calendar (.ics / Google Calendar).`,
-            ),
-        );
-    }
+    }, [activeTab, localizedEvents, search]);
 
     return (
         <>
@@ -85,20 +73,16 @@ export default function Agenda({ events = allEvents }: AgendaProps) {
             />
 
             {/* Hero Section */}
-            <section className="relative overflow-hidden bg-gradient-to-br from-surface-purple via-primary to-primary/85 py-16 md:py-24 dark:from-surface-purple dark:via-[#2b0b47] dark:to-neutral-950">
-                <div className="pointer-events-none absolute -top-32 -right-32 size-96 rounded-full bg-brand-yellow/20 blur-3xl" />
-                <div className="pointer-events-none absolute -bottom-32 -left-32 size-96 rounded-full bg-white/10 blur-3xl" />
-
+            <section className="relative overflow-hidden bg-gradient-to-br from-surface-purple via-primary to-primary/85 py-12 md:py-16 dark:from-surface-purple dark:via-[#2b0b47] dark:to-neutral-950">
                 <div className="relative mx-auto max-w-4xl px-4 text-center md:px-6">
                     <Reveal>
-                        <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1 text-xs font-bold tracking-wider text-brand-yellow uppercase backdrop-blur-md">
-                            <CalendarIcon className="size-3.5" />
+                        <p className="mb-2 text-xs font-bold tracking-[0.2em] text-brand-yellow uppercase">
                             {t(
                                 'Agenda & Jadwal Kegiatan',
                                 'Events & Activity Schedule',
                             )}
-                        </span>
-                        <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl md:text-5xl">
+                        </p>
+                        <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl md:text-5xl">
                             {t('Kalender Agenda FST', 'FST Event Calendar')}
                         </h1>
                         <p className="mx-auto mt-4 max-w-2xl text-base text-white/80 md:text-lg">
@@ -123,14 +107,22 @@ export default function Agenda({ events = allEvents }: AgendaProps) {
                                 )}
                                 className="h-12 w-full rounded-full border border-white/20 bg-white/10 pr-12 pl-11 text-sm text-white backdrop-blur-sm transition-all outline-none placeholder:text-white/50 focus:border-brand-yellow focus:bg-white/15 focus:ring-2 focus:ring-brand-yellow/30"
                             />
+                            {search && (
+                                <button
+                                    onClick={() => setSearch('')}
+                                    className="absolute top-1/2 right-4 -translate-y-1/2 rounded-full p-1 text-white/60 hover:text-white"
+                                >
+                                    <X className="size-4" />
+                                </button>
+                            )}
                         </div>
                     </Reveal>
                 </div>
             </section>
 
-            {/* Tab Mendatang / Selesai & Filter Kategori (Sticky) */}
+            {/* Tab Mendatang / Selesai (Sticky) */}
             <div className="sticky top-0 z-20 border-b border-border bg-background/95 shadow-sm backdrop-blur-md">
-                <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 md:px-6">
+                <div className="mx-auto flex max-w-7xl items-center justify-center px-4 py-3 md:px-6">
                     {/* Tab Switcher */}
                     <div className="flex items-center gap-1.5 rounded-full bg-muted p-1">
                         <button
@@ -154,28 +146,11 @@ export default function Agenda({ events = allEvents }: AgendaProps) {
                             {t('Telah Selesai', 'Past Events')}
                         </button>
                     </div>
-
-                    {/* Kategori Pills */}
-                    <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto py-0.5">
-                        {eventCategories.map((cat) => (
-                            <button
-                                key={cat}
-                                onClick={() => setSelectedCategory(cat)}
-                                className={`rounded-full px-3 py-1 text-xs font-semibold transition-all ${
-                                    selectedCategory === cat
-                                        ? 'bg-primary-soft font-bold text-primary'
-                                        : 'bg-muted text-foreground/75 hover:bg-accent'
-                                }`}
-                            >
-                                {translateCategory(cat, language)}
-                            </button>
-                        ))}
-                    </div>
                 </div>
             </div>
 
             {/* List Agenda */}
-            <main className="min-h-[50vh] bg-muted/25 py-12 md:py-20 dark:bg-background">
+            <main className="min-h-[50vh] bg-muted/25 py-10 md:py-14 dark:bg-background">
                 <div className="mx-auto max-w-5xl px-4 md:px-6">
                     {filteredEvents.length === 0 ? (
                         <div className="rounded-3xl border border-dashed border-border bg-card p-12 text-center">
@@ -239,14 +214,6 @@ export default function Agenda({ events = allEvents }: AgendaProps) {
                                                                     : ev.locationType}
                                                             </span>
                                                         </span>
-                                                        {ev.isFeatured && (
-                                                            <span className="rounded-full bg-brand-yellow px-2.5 py-0.5 text-xs font-bold text-brand-yellow-foreground">
-                                                                {t(
-                                                                    'Unggulan',
-                                                                    'Featured',
-                                                                )}
-                                                            </span>
-                                                        )}
                                                     </div>
 
                                                     <h2 className="text-xl font-extrabold tracking-tight text-foreground transition-colors group-hover:text-primary md:text-2xl">
@@ -289,8 +256,8 @@ export default function Agenda({ events = allEvents }: AgendaProps) {
                                                     </div>
 
                                                     {/* Action Buttons */}
-                                                    <div className="flex flex-wrap items-center gap-3 border-t border-border/70 pt-3">
-                                                        {ev.registrationUrl && (
+                                                    {ev.registrationUrl && (
+                                                        <div className="flex flex-wrap items-center gap-3 border-t border-border/70 pt-3">
                                                             <a
                                                                 href={
                                                                     ev.registrationUrl
@@ -307,24 +274,8 @@ export default function Agenda({ events = allEvents }: AgendaProps) {
                                                                 </span>
                                                                 <ExternalLink className="size-3.5" />
                                                             </a>
-                                                        )}
-                                                        <button
-                                                            onClick={() =>
-                                                                handleAddToCalendar(
-                                                                    ev,
-                                                                )
-                                                            }
-                                                            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-xs font-bold text-foreground transition-colors hover:border-primary hover:text-primary"
-                                                        >
-                                                            <CalendarIcon className="size-3.5" />
-                                                            <span>
-                                                                {t(
-                                                                    'Simpan ke Kalender',
-                                                                    'Save to Calendar',
-                                                                )}
-                                                            </span>
-                                                        </button>
-                                                    </div>
+                                                        </div>
+                                                    )}
                                                 </div>
                                             </div>
                                         </div>

@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { ChevronDown, ExternalLink } from 'lucide-react';
+import { ChevronDown, ChevronRight, ExternalLink } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { FocusEvent, KeyboardEvent } from 'react';
 import { isSubGroup } from '@/data/navigation';
@@ -45,7 +45,13 @@ export function NavDropdown({
 
     const renderLink = (link: NavLink) => {
         const isExternal = /^https?:\/\//.test(link.href);
-        const linkActive = !isExternal && isActiveNav(url, link.href);
+        const hasNested = Boolean(link.children && link.children.length > 0);
+        const linkActive =
+            !isExternal &&
+            (isActiveNav(url, link.href) ||
+                Boolean(
+                    link.children?.some((sub) => isActiveNav(url, sub.href)),
+                ));
         const classes = cn(
             'flex items-center justify-between gap-2 rounded-lg border-l-[3px] px-3 py-2 text-sm font-medium transition-colors hover:bg-primary-soft hover:text-primary',
             linkActive
@@ -54,7 +60,7 @@ export function NavDropdown({
         );
 
         return (
-            <li key={link.href}>
+            <li key={link.href} className={hasNested ? 'group/sub relative' : undefined}>
                 {isExternal ? (
                     <a
                         href={link.href}
@@ -72,8 +78,63 @@ export function NavDropdown({
                         onClick={() => setOpen(false)}
                         className={classes}
                     >
-                        {link.label}
+                        <span>{link.label}</span>
+                        {hasNested && (
+                            <ChevronRight className="size-3.5 shrink-0 opacity-60 transition-transform duration-150 group-hover/sub:translate-x-0.5" />
+                        )}
                     </Link>
+                )}
+
+                {hasNested && link.children && (
+                    <div className="pointer-events-none invisible absolute top-0 left-full z-50 -translate-x-1 pl-2 opacity-0 transition duration-150 group-focus-within/sub:pointer-events-auto group-focus-within/sub:visible group-focus-within/sub:translate-x-0 group-focus-within/sub:opacity-100 group-hover/sub:pointer-events-auto group-hover/sub:visible group-hover/sub:translate-x-0 group-hover/sub:opacity-100">
+                        <div className="w-52 overflow-hidden rounded-xl border bg-popover p-2 text-popover-foreground shadow-xl shadow-primary/10">
+                            <ul className="flex flex-col gap-0.5">
+                                {link.children.map((sub) => {
+                                    const subExternal = /^https?:\/\//.test(
+                                        sub.href,
+                                    );
+                                    const subActive =
+                                        !subExternal &&
+                                        isActiveNav(url, sub.href);
+                                    const subClasses = cn(
+                                        'flex items-center justify-between gap-2 rounded-lg border-l-[3px] px-3 py-2 text-sm font-medium transition-colors hover:bg-primary-soft hover:text-primary',
+                                        subActive
+                                            ? 'border-brand-yellow bg-primary-soft text-primary'
+                                            : 'border-transparent text-foreground/80',
+                                    );
+
+                                    return (
+                                        <li key={sub.href}>
+                                            {subExternal ? (
+                                                <a
+                                                    href={sub.href}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    onClick={() =>
+                                                        setOpen(false)
+                                                    }
+                                                    className={subClasses}
+                                                >
+                                                    <span>{sub.label}</span>
+                                                    <ExternalLink className="size-3.5 shrink-0 opacity-60" />
+                                                </a>
+                                            ) : (
+                                                <Link
+                                                    href={sub.href}
+                                                    onClick={() =>
+                                                        setOpen(false)
+                                                    }
+                                                    className={subClasses}
+                                                >
+                                                    {sub.label}
+                                                </Link>
+                                            )}
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        </div>
+                    </div>
                 )}
             </li>
         );
@@ -122,7 +183,7 @@ export function NavDropdown({
             >
                 <div
                     className={cn(
-                        'overflow-hidden rounded-xl border bg-popover p-3 text-popover-foreground shadow-xl shadow-primary/10',
+                        'rounded-xl border bg-popover p-3 text-popover-foreground shadow-xl shadow-primary/10',
                         hasSubgroups
                             ? links.length >= 3
                                 ? 'w-[680px]'
@@ -131,7 +192,10 @@ export function NavDropdown({
                     )}
                 >
                     {/* Garis aksen di atas panel */}
-                    <div aria-hidden className="-mx-3 -mt-3 mb-3 flex h-1">
+                    <div
+                        aria-hidden
+                        className="-mx-3 -mt-3 mb-3 flex h-1 overflow-hidden rounded-t-xl"
+                    >
                         <span className="flex-[3] bg-primary" />
                         <span className="flex-1 bg-brand-yellow" />
                     </div>

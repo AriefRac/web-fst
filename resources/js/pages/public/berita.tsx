@@ -137,9 +137,7 @@ export default function Berita({ posts = allPosts }: BeritaProps) {
             <Head title={`${t('Berita', 'News')} - ${facultyName}`} />
 
             {/* Hero Section */}
-            <section className="relative overflow-hidden bg-gradient-to-br from-surface-purple via-primary to-primary/85 py-16 md:py-24 dark:from-surface-purple dark:via-[#2b0b47] dark:to-neutral-950">
-                <div className="pointer-events-none absolute -top-32 -right-32 size-96 rounded-full bg-brand-yellow/20 blur-3xl" />
-                <div className="pointer-events-none absolute -bottom-32 -left-32 size-96 rounded-full bg-white/10 blur-3xl" />
+            <section className="relative overflow-hidden bg-gradient-to-br from-surface-purple via-primary to-primary/85 py-12 md:py-16 dark:from-surface-purple dark:via-[#2b0b47] dark:to-neutral-950">
                 <div className="relative mx-auto max-w-4xl px-4 text-center md:px-6">
                     <Reveal>
                         <p className="mb-3 text-xs font-bold tracking-[0.2em] text-brand-yellow uppercase">

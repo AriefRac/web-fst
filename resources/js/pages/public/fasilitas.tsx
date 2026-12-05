@@ -238,10 +238,10 @@ export default function Fasilitas() {
                 </div>
             </div>
 
-            <main className="bg-muted/25 py-12 md:py-20 dark:bg-background">
-                <div className="mx-auto max-w-7xl space-y-20 px-4 md:px-6">
+            <main className="bg-muted/25 py-10 md:py-14 dark:bg-background">
+                <div className="mx-auto max-w-7xl space-y-14 px-4 md:px-6">
                     {/* Direktori Fasilitas Berdasarkan Kategori */}
-                    <div className="space-y-16">
+                    <div className="space-y-12">
                         {directorySections.map((section) => (
                             <section key={section.key} id={section.key}>
                                 <Reveal>

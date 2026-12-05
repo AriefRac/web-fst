@@ -1,8 +1,10 @@
+import { studyPrograms } from '@/data/dummy';
 import { site } from '@/data/site';
 
 export type NavLink = {
     label: string;
     href: string;
+    children?: NavLink[];
 };
 
 export type NavSubGroup = {
@@ -59,11 +61,17 @@ export const publicNav: NavItem[] = [
     {
         label: 'Akademik',
         children: [
-            { label: 'Program Studi', href: '/program-studi' },
+            {
+                label: 'Program Studi',
+                href: '/program-studi',
+                children: studyPrograms.map((program) => ({
+                    label: program.name,
+                    href: program.href,
+                })),
+            },
             { label: 'Kalender Akademik', href: '/kalender' },
             { label: 'Panduan Akademik', href: '/panduan-akademik' },
             { label: 'Beasiswa', href: '/beasiswa' },
-            { label: 'Etika Mahasiswa', href: '/etika-mahasiswa' },
             { label: 'Portal Akademik', href: site.links.portalAkademik },
             {
                 label: 'Penerimaan Mahasiswa Baru (PMB)',

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AcademicCalendarController;
 use App\Http\Controllers\AcademicGuideController;
 use App\Http\Controllers\TranslationController;
 use Illuminate\Support\Facades\Route;
@@ -34,17 +35,14 @@ Route::inertia('berita/{slug}', 'public/berita-detail')->name('berita.show');
 
 // Halaman Akademik
 Route::inertia('/program-studi', 'public/program-studi')->name('program-studi.index');
-Route::inertia('/program-studi/{slug}', 'public/placeholder', [
-    'title' => 'Detail Program Studi',
-    'eyebrow' => 'Akademik',
-    'decoration' => 'dna-emblem',
-    'variant' => 'home-hero',
-])->name('program-studi.show');
 Route::inertia('/beasiswa', 'public/beasiswa')->name('beasiswa.index');
 Route::get('/panduan-akademik', [AcademicGuideController::class, 'show'])->name('panduan-akademik.index');
+Route::get('/kalender', [AcademicCalendarController::class, 'show'])->name('kalender.index');
 Route::middleware(['auth'])->group(function () {
     Route::put('/panduan-akademik', [AcademicGuideController::class, 'upsert'])->name('panduan-akademik.upsert');
     Route::delete('/panduan-akademik', [AcademicGuideController::class, 'destroy'])->name('panduan-akademik.destroy');
+    Route::put('/kalender', [AcademicCalendarController::class, 'upsert'])->name('kalender.upsert');
+    Route::delete('/kalender', [AcademicCalendarController::class, 'destroy'])->name('kalender.destroy');
 });
 
 // Halaman Penelitian & Jurnal Ilmiah per Program Studi
@@ -67,16 +65,9 @@ Route::inertia('dokumen', 'public/dokumen')->name('dokumen.index');
 $placeholders = [
     // Profil
     'profil' => 'Profil Fakultas',
-
-    // Akademik
-    'kalender' => 'Kalender Akademik',
-    'etika-mahasiswa' => 'Etika Mahasiswa',
 ];
 
-$placeholderHeaders = [
-    'kalender' => ['eyebrow' => 'Akademik', 'decoration' => 'dna-emblem', 'variant' => 'home-hero'],
-    'etika-mahasiswa' => ['eyebrow' => 'Akademik', 'decoration' => 'dna-emblem', 'variant' => 'home-hero'],
-];
+$placeholderHeaders = [];
 
 foreach ($placeholders as $path => $title) {
     $props = ['title' => $title, ...($placeholderHeaders[$path] ?? [])];

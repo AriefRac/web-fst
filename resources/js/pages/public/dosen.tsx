@@ -35,6 +35,7 @@ const studyProgramFilters = [
     'Biologi',
     'Fisika',
     'Informatika',
+    'Tenaga Pengajar',
 ] as const;
 
 export default function Dosen() {
@@ -86,7 +87,7 @@ export default function Dosen() {
     const selectedLecturer =
         selectedLecturerId !== null
             ? (localizedLecturers.find((l) => l.id === selectedLecturerId) ??
-              null)
+                null)
             : null;
 
     return (
@@ -125,9 +126,9 @@ export default function Dosen() {
                                     prodi === 'Semua'
                                         ? lecturers.length
                                         : lecturers.filter(
-                                              (item) =>
-                                                  item.studyProgram === prodi,
-                                          ).length;
+                                            (item) =>
+                                                item.studyProgram === prodi,
+                                        ).length;
                                 const isActive = activeProdi === prodi;
 
                                 return (
@@ -229,7 +230,7 @@ export default function Dosen() {
                                             className={cn(
                                                 'relative block aspect-square w-full cursor-pointer overflow-hidden text-left focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none focus-visible:ring-inset',
                                                 programPhotoBgClasses[
-                                                    lecturer.studyProgram
+                                                lecturer.studyProgram
                                                 ] ?? 'bg-primary-soft',
                                             )}
                                         >
@@ -273,16 +274,13 @@ export default function Dosen() {
                                                     className={cn(
                                                         'inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold sm:px-2.5 sm:text-[11px]',
                                                         programBadgeClasses[
-                                                            lecturer
-                                                                .studyProgram
+                                                        lecturer
+                                                            .studyProgram
                                                         ] ??
-                                                            'border-border bg-primary-soft text-primary',
+                                                        'border-border bg-primary-soft text-primary',
                                                     )}
                                                 >
-                                                    {t(
-                                                        `Prodi ${prodiLabel}`,
-                                                        `${prodiLabel} Program`,
-                                                    )}
+                                                    {prodiLabel}
                                                 </span>
                                                 <span className="text-[10px] font-semibold text-muted-foreground sm:text-[11px]">
                                                     {
@@ -352,7 +350,7 @@ export default function Dosen() {
                                     className={cn(
                                         'w-28 shrink-0 overflow-hidden rounded-xl border-2 border-neutral-300 sm:w-32 dark:border-neutral-700',
                                         programPhotoBgClasses[
-                                            selectedLecturer.studyProgram
+                                        selectedLecturer.studyProgram
                                         ] ?? 'bg-primary-soft',
                                     )}
                                 >
@@ -382,10 +380,10 @@ export default function Dosen() {
                                             className={cn(
                                                 'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold',
                                                 programBadgeClasses[
-                                                    selectedLecturer
-                                                        .studyProgram
+                                                selectedLecturer
+                                                    .studyProgram
                                                 ] ??
-                                                    'border-border bg-primary-soft text-primary',
+                                                'border-border bg-primary-soft text-primary',
                                             )}
                                         >
                                             {t(

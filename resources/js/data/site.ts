@@ -25,13 +25,8 @@ export const site = {
         ppid: 'https://fsaintek-ppid.uinbanten.ac.id/',
     },
 
-    /** Angka di section statistik (nanti diambil dari database / pengaturan) */
-    stats: [
-        { label: 'Dosen', value: 40 },
-        { label: 'Mahasiswa', value: 778 },
-        { label: 'Program Studi', value: 5 },
-        { label: 'Perjanjian Kerja Sama', value: 36 },
-    ],
+    /** Jumlah mahasiswa aktif (diinput oleh admin nanti melalui CMS) */
+    studentCount: 0,
 
     dean: {
         name: 'Prof. Dr. H. Hidayatul, M.Pd.',

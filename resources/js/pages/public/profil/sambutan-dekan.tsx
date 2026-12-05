@@ -15,7 +15,7 @@ export default function SambutanDekan() {
         <>
             <Head title={t('Sambutan Dekan', "Dean's Welcome")} />
 
-            <section className="relative overflow-hidden py-16 md:py-24">
+            <section className="relative overflow-hidden py-12 md:py-16">
                 {/* Dekorasi lembut latar belakang (radial-gradient ringan tanpa blur-3xl) */}
                 <div className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-[radial-gradient(circle,var(--primary-soft)_0%,transparent_70%)]" />
                 <div className="pointer-events-none absolute -bottom-24 -left-24 size-96 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--brand-yellow)_18%,transparent)_0%,transparent_70%)]" />

@@ -14,14 +14,26 @@ export function SiteFooter() {
     const navLinks = translateNavLinks(publicNavLinks, language);
 
     return (
-        <footer className="relative mt-16 overflow-hidden border-t border-white/15 bg-gradient-to-br from-[#68429e] via-[#7c53b8] to-[#9068cc] text-white dark:from-[#3d1c63] dark:via-[#4e277a] dark:to-[#5f3591]">
-            <div
+        <footer className="relative mt-16 overflow-hidden border-t border-white/15 bg-[#68429e] text-white dark:bg-[#3d1c63]">
+            <img
+                src="/images/footer-bg.jpg"
+                alt=""
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-32 -right-32 size-96 rounded-full bg-brand-yellow/25 blur-3xl"
+                loading="lazy"
+                decoding="async"
+                className="pointer-events-none absolute inset-0 size-full object-cover object-[center_65%]"
             />
             <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-32 -left-32 size-96 rounded-full bg-white/15 blur-3xl"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#68429e]/88 via-[#7c53b8]/85 to-[#9068cc]/82 dark:from-[#3d1c63]/90 dark:via-[#4e277a]/88 dark:to-[#5f3591]/85"
+            />
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-32 -right-32 size-96 rounded-full bg-brand-yellow/20 blur-3xl"
+            />
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-32 -left-32 size-96 rounded-full bg-white/10 blur-3xl"
             />
 
             {/* Garis aksen ungu + kuning */}
@@ -30,20 +42,20 @@ export function SiteFooter() {
                 <span className="flex-1 bg-brand-yellow" />
             </div>
 
-            <div className="relative z-10 mx-auto grid max-w-7xl gap-6 px-4 py-8 md:px-6 md:py-10 lg:grid-cols-12 lg:gap-8">
-                <div className="space-y-4 lg:col-span-5">
+            <div className="relative z-10 mx-auto grid max-w-7xl gap-5 px-5 py-6 sm:px-6 sm:py-8 md:py-10 lg:grid-cols-12 lg:gap-8">
+                <div className="min-w-0 space-y-3 sm:space-y-4 lg:col-span-5">
                     <SiteLogo inverted />
 
                     <div className="max-w-md">
                         <div className="mb-1.5 flex items-center justify-between">
-                            <p className="text-sm font-bold text-white">
+                            <p className="text-xs font-bold text-white sm:text-sm">
                                 {t('Lokasi Kampus', 'Campus Location')}
                             </p>
                             <a
                                 href={site.mapsUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-xs font-semibold text-brand-yellow transition-colors hover:text-brand-yellow/80"
+                                className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-yellow transition-colors hover:text-brand-yellow/80 sm:text-xs"
                             >
                                 {t(
                                     'Buka di Google Maps',
@@ -59,7 +71,7 @@ export function SiteFooter() {
                                     `Peta lokasi ${facultyName}`,
                                     `Location map of ${facultyName}`,
                                 )}
-                                className="h-28 w-full md:h-32"
+                                className="h-24 w-full sm:h-28 md:h-32"
                                 loading="lazy"
                                 referrerPolicy="no-referrer-when-downgrade"
                                 allowFullScreen
@@ -67,63 +79,70 @@ export function SiteFooter() {
                         </div>
                     </div>
 
-                    <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/85">
-                        <li className="flex items-center gap-2">
-                            <MapPin className="size-4 shrink-0 text-brand-yellow" />
-                            {site.address}
+                    <ul className="flex flex-nowrap items-center justify-between gap-x-1.5 text-[9px] whitespace-nowrap text-white/85 sm:justify-start sm:gap-x-4 sm:text-xs md:text-sm">
+                        <li className="flex items-center gap-1 sm:gap-1.5">
+                            <MapPin className="size-2.5 shrink-0 text-brand-yellow sm:size-3.5 md:size-4" />
+                            <span>{site.address}</span>
                         </li>
                         <li>
                             <a
                                 href={site.phoneHref}
-                                className="flex items-center gap-2 transition-colors hover:text-brand-yellow"
+                                className="flex items-center gap-1 transition-colors hover:text-brand-yellow sm:gap-1.5"
                             >
-                                <Phone className="size-4 shrink-0 text-brand-yellow" />
-                                {site.phone}
+                                <Phone className="size-2.5 shrink-0 text-brand-yellow sm:size-3.5 md:size-4" />
+                                <span>{site.phone}</span>
                             </a>
                         </li>
                         <li>
                             <a
                                 href={`mailto:${site.email}`}
-                                className="flex items-center gap-2 transition-colors hover:text-brand-yellow"
+                                className="flex items-center gap-1 transition-colors hover:text-brand-yellow sm:gap-1.5"
                             >
-                                <Mail className="size-4 shrink-0 text-brand-yellow" />
-                                {site.email}
+                                <Mail className="size-2.5 shrink-0 text-brand-yellow sm:size-3.5 md:size-4" />
+                                <span>{site.email}</span>
                             </a>
                         </li>
                     </ul>
                 </div>
 
-                <div className="lg:col-span-7">
-                    <p className="mb-2.5 text-sm font-bold text-white">
+                <div className="min-w-0 lg:col-span-7">
+                    <p className="mb-2 text-xs font-bold text-white sm:mb-2.5 sm:text-sm">
                         {t('Navigasi', 'Navigation')}
                     </p>
-                    <ul className="grid grid-cols-2 gap-x-5 gap-y-1.5 text-sm text-white/85 sm:grid-cols-3">
-                        {navLinks.map((item) => (
-                            <li key={item.href}>
-                                {/^https?:\/\//.test(item.href) ? (
-                                    <a
-                                        href={item.href}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="transition-colors hover:text-brand-yellow"
-                                    >
-                                        {item.label}
-                                    </a>
-                                ) : (
-                                    <Link
-                                        href={item.href}
-                                        className="transition-colors hover:text-brand-yellow"
-                                    >
-                                        {item.label}
-                                    </Link>
-                                )}
-                            </li>
-                        ))}
+                    <ul className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] leading-snug text-white/85 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-1.5 sm:text-xs md:text-sm">
+                        {navLinks.map((item) => {
+                            const allowWrap = /PMB/i.test(item.label);
+                            const linkClasses = allowWrap
+                                ? 'transition-colors hover:text-brand-yellow'
+                                : 'whitespace-nowrap transition-colors hover:text-brand-yellow';
+
+                            return (
+                                <li key={item.href}>
+                                    {/^https?:\/\//.test(item.href) ? (
+                                        <a
+                                            href={item.href}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className={linkClasses}
+                                        >
+                                            {item.label}
+                                        </a>
+                                    ) : (
+                                        <Link
+                                            href={item.href}
+                                            className={linkClasses}
+                                        >
+                                            {item.label}
+                                        </Link>
+                                    )}
+                                </li>
+                            );
+                        })}
                     </ul>
                 </div>
             </div>
 
-            <div className="relative z-10 border-t border-white/15 py-4 text-center text-xs text-white/75">
+            <div className="relative z-10 border-t border-white/15 px-5 py-3 text-center text-[8.5px] leading-tight text-white/75 sm:px-6 sm:py-4 sm:text-xs">
                 © {new Date().getFullYear()} {facultyName}, {site.university}
             </div>
         </footer>

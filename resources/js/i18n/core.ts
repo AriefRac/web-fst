@@ -82,6 +82,10 @@ export function translateNavItems(items: NavItem[], lang: Language): NavItem[] {
                     : {
                           ...child,
                           label: translateNavLabel(child.label, lang),
+                          children: child.children?.map((sub) => ({
+                              ...sub,
+                              label: translateNavLabel(sub.label, lang),
+                          })),
                       },
             ) as NavChildren,
         };
@@ -115,6 +119,7 @@ const studyProgramEn: Record<string, string> = {
     Biologi: 'Biology',
     Fisika: 'Physics',
     Informatika: 'Informatics',
+    'Tenaga Pengajar': 'Teaching Staff',
 };
 
 export function translateStudyProgram(name: string, lang: Language): string {
