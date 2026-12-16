@@ -125,7 +125,7 @@ export default function Beasiswa({
                 variant="home-hero"
             />
 
-            <section className="py-10 md:py-16">
+            <section className="py-7 sm:py-10 md:py-12">
                 <div className="mx-auto max-w-7xl px-3 sm:px-4 md:px-6">
                     {visibleScholarships.length === 0 ? (
                         <div className="rounded-xl border border-dashed bg-muted/25 p-10 text-center text-sm text-muted-foreground">

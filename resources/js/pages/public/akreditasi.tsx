@@ -7,19 +7,12 @@ import {
     FileText,
     ShieldCheck,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { CountUp } from '@/components/motion/count-up';
 import { Reveal } from '@/components/motion/reveal';
 import { PageHeader } from '@/components/public/page-header';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
-import { programAccreditations } from '@/data/dummy';
+import { programAccreditations as dummyAccreditations } from '@/data/dummy';
 import { site } from '@/data/site';
 import { useLanguage } from '@/hooks/use-language';
 import {
@@ -41,16 +34,18 @@ function hasDirectCertificateFile(url?: string | null): url is string {
     return Boolean(url && !url.startsWith('#'));
 }
 
-export default function Akreditasi() {
+type AkreditasiProps = {
+    accreditations?: ProgramAccreditation[] | null;
+};
+
+export default function Akreditasi({ accreditations }: AkreditasiProps) {
     const { language, t } = useLanguage();
     const facultyName = getFacultyName(language);
-    const [previewItem, setPreviewItem] = useState<ProgramAccreditation | null>(
-        null,
-    );
+    const items = accreditations ?? dummyAccreditations;
 
     const accreditationStats = useMemo(() => {
         const counts = new Map<string, number>();
-        for (const item of programAccreditations) {
+        for (const item of items) {
             counts.set(
                 item.accreditation,
                 (counts.get(item.accreditation) ?? 0) + 1,
@@ -71,7 +66,7 @@ export default function Akreditasi() {
             {
                 key: 'total',
                 label: t('Total Program Studi', 'Total Study Programs'),
-                value: programAccreditations.length,
+                value: items.length,
                 icon: BookOpen,
             },
             ...sortedRanks.map(([rank, total]) => {
@@ -109,7 +104,7 @@ export default function Akreditasi() {
             />
 
             {/* Kartu akumulasi akreditasi menumpang di tepi bawah hero (gaya StatsBand beranda) */}
-            <section className="theme-light relative z-20 mx-auto -mt-8 max-w-7xl px-3 sm:px-4 md:-mt-12 md:px-6">
+            <section className="theme-light relative z-20 mx-auto -mt-6 max-w-7xl px-3 sm:-mt-8 sm:px-4 md:-mt-12 md:px-6">
                 <Reveal y={24}>
                     <div
                         className={cn(
@@ -127,18 +122,18 @@ export default function Akreditasi() {
                             return (
                                 <div
                                     key={stat.key}
-                                    className="group relative flex flex-col items-center gap-1.5 p-3.5 text-center sm:gap-2 sm:p-5 md:flex-row md:gap-4 md:p-7 md:text-left"
+                                    className="group relative flex flex-col items-center gap-1 p-2.5 text-center sm:gap-2 sm:p-5 md:flex-row md:gap-4 md:p-7 md:text-left"
                                 >
-                                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-primary-foreground md:size-12">
-                                        <Icon className="size-5 md:size-6" />
+                                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-primary-foreground sm:size-10 sm:rounded-xl md:size-12">
+                                        <Icon className="size-4 sm:size-5 md:size-6" />
                                     </span>
                                     <div className="min-w-0">
                                         <CountUp
                                             to={stat.value}
                                             duration={1.4 + i * 0.15}
-                                            className="block text-2xl font-extrabold tracking-tight text-primary-strong tabular-nums md:text-4xl"
+                                            className="block text-xl font-extrabold tracking-tight text-primary-strong tabular-nums sm:text-2xl md:text-4xl"
                                         />
-                                        <span className="block text-[11px] leading-tight font-medium text-muted-foreground sm:text-xs md:text-sm">
+                                        <span className="block text-[10px] leading-tight font-medium text-muted-foreground sm:text-xs md:text-sm">
                                             {stat.label}
                                         </span>
                                     </div>
@@ -150,7 +145,7 @@ export default function Akreditasi() {
             </section>
 
             {/* Tabel Akreditasi */}
-            <section className="py-8 md:py-12">
+            <section className="py-6 sm:py-8 md:py-10">
                 <div className="mx-auto max-w-7xl px-2.5 sm:px-4 md:px-6">
                     <div className="overflow-hidden rounded-xl border-2 border-neutral-300/90 bg-card shadow-sm dark:border-neutral-700">
                         <table className="w-full border-collapse text-left">
@@ -183,7 +178,7 @@ export default function Akreditasi() {
                                 </tr>
                             </thead>
                             <tbody className="divide-y-2 divide-primary/15 bg-purple-50/80 dark:divide-primary/25 dark:bg-purple-950/35">
-                                {programAccreditations.map((item) => {
+                                {items.map((item) => {
                                     const isDirectUrl =
                                         hasDirectCertificateFile(
                                             item.certificateUrl,
@@ -262,27 +257,6 @@ export default function Akreditasi() {
                                                             <ExternalLink className="hidden size-3.5 text-muted-foreground sm:inline" />
                                                         </a>
                                                     </Button>
-                                                ) : item.certificateUrl ? (
-                                                    <Button
-                                                        type="button"
-                                                        variant="outline"
-                                                        size="sm"
-                                                        className="h-6 gap-1 px-1.5 text-[10px] sm:h-9 sm:gap-2 sm:px-3.5 sm:text-sm"
-                                                        onClick={() =>
-                                                            setPreviewItem(item)
-                                                        }
-                                                    >
-                                                        <FileText className="size-3 text-primary sm:size-4" />
-                                                        <span className="sm:hidden">
-                                                            File
-                                                        </span>
-                                                        <span className="hidden sm:inline">
-                                                            {t(
-                                                                'Lihat Sertifikat',
-                                                                'View Certificate',
-                                                            )}
-                                                        </span>
-                                                    </Button>
                                                 ) : (
                                                     <Button
                                                         type="button"
@@ -317,79 +291,6 @@ export default function Akreditasi() {
                     </p>
                 </div>
             </section>
-
-            {/* Pratinjau info sertifikat saat tautan PDF belum diisi di CMS */}
-            <Dialog
-                open={previewItem !== null}
-                onOpenChange={(open) => {
-                    if (!open) {
-                        setPreviewItem(null);
-                    }
-                }}
-            >
-                <DialogContent className="sm:max-w-md">
-                    {previewItem && (
-                        <>
-                            <DialogHeader>
-                                <DialogTitle>
-                                    {t(
-                                        `Sertifikat Akreditasi ${previewItem.degree} ${previewItem.studyProgram}`,
-                                        `Accreditation Certificate – ${previewItem.degree} ${translateStudyProgram(previewItem.studyProgram, language)}`,
-                                    )}
-                                </DialogTitle>
-                                <DialogDescription>
-                                    {t(
-                                        `Peringkat ${previewItem.accreditation} · Berlaku s.d. ${previewItem.validUntil}`,
-                                        `Rating: ${translateAccreditation(previewItem.accreditation, language)} · Valid until ${translateIndonesianDateLabel(previewItem.validUntil, language)}`,
-                                    )}
-                                </DialogDescription>
-                            </DialogHeader>
-
-                            <div className="space-y-3 text-sm">
-                                {previewItem.issuer && (
-                                    <div className="rounded-lg border bg-muted/35 p-3">
-                                        <p className="text-xs font-medium text-muted-foreground">
-                                            {t(
-                                                'Lembaga Akreditasi',
-                                                'Accreditation Body',
-                                            )}
-                                        </p>
-                                        <p className="mt-0.5 font-semibold text-foreground">
-                                            {previewItem.issuer}
-                                        </p>
-                                    </div>
-                                )}
-                                {previewItem.decreeNumber && (
-                                    <div className="rounded-lg border bg-muted/35 p-3">
-                                        <p className="text-xs font-medium text-muted-foreground">
-                                            {t('Nomor SK', 'Decree Number')}
-                                        </p>
-                                        <p className="mt-0.5 font-semibold text-foreground">
-                                            {previewItem.decreeNumber}
-                                        </p>
-                                    </div>
-                                )}
-                                <p className="text-xs leading-relaxed text-muted-foreground">
-                                    {t(
-                                        'Berkas PDF sertifikat akreditasi akan segera ditautkan melalui sistem CMS. Anda dapat memeriksa arsip publik di halaman',
-                                        'The accreditation certificate PDF will be linked soon via the CMS. You may browse public archives on the',
-                                    )}{' '}
-                                    <Link
-                                        href="/dokumen"
-                                        className="font-semibold text-primary underline-offset-4 hover:underline"
-                                    >
-                                        {t(
-                                            'Unduhan & Dokumen',
-                                            'Downloads & Documents',
-                                        )}
-                                    </Link>
-                                    {t('.', ' page.')}
-                                </p>
-                            </div>
-                        </>
-                    )}
-                </DialogContent>
-            </Dialog>
         </>
     );
 }

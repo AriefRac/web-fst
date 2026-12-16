@@ -70,8 +70,8 @@ export default function BeritaDetail({
 
             {/* Breadcrumb */}
             <div className="border-b border-border bg-muted/40">
-                <div className="mx-auto max-w-4xl px-4 py-3 md:px-6">
-                    <nav className="flex items-center gap-2 text-sm text-muted-foreground">
+                <div className="mx-auto max-w-4xl px-4 py-2.5 md:px-6 md:py-3">
+                    <nav className="flex items-center gap-1.5 text-xs text-muted-foreground sm:gap-2 sm:text-sm">
                         <Link href="/" className="hover:text-primary">
                             {t('Beranda', 'Home')}
                         </Link>
@@ -87,26 +87,26 @@ export default function BeritaDetail({
                 </div>
             </div>
 
-            <div className="mx-auto max-w-7xl px-4 py-10 md:px-6 md:py-16">
-                <div className="grid gap-10 lg:grid-cols-3">
+            <div className="mx-auto max-w-7xl px-4 py-6 sm:py-10 md:px-6 md:py-16">
+                <div className="grid gap-7 lg:grid-cols-3 lg:gap-10">
                     {/* Artikel Utama */}
                     <article className="lg:col-span-2">
-                        <Reveal>
+                        <Reveal disableOnMobile>
                             {/* Badge Kategori */}
                             <div className="flex flex-wrap items-center gap-2">
-                                <span className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">
+                                <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold text-primary-foreground sm:px-3 sm:py-1 sm:text-xs">
                                     <Tag className="size-3" />
                                     {translateCategory(post.category, language)}
                                 </span>
                             </div>
 
                             {/* Judul */}
-                            <h1 className="mt-4 text-3xl leading-tight font-extrabold tracking-tight text-foreground md:text-4xl">
+                            <h1 className="mt-3 text-xl leading-snug font-extrabold tracking-tight text-foreground sm:mt-4 sm:text-3xl sm:leading-tight md:text-4xl">
                                 {post.title}
                             </h1>
 
                             {/* Meta */}
-                            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+                            <div className="mt-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[11px] text-muted-foreground sm:mt-4 sm:gap-x-5 sm:gap-y-2 sm:text-sm">
                                 <span className="flex items-center gap-1.5">
                                     <Calendar className="size-4 text-primary" />
                                     {formatDate(post.publishedAt, language)}
@@ -124,7 +124,7 @@ export default function BeritaDetail({
                         </Reveal>
 
                         {/* Thumbnail */}
-                        <Reveal delay={0.1}>
+                        <Reveal disableOnMobile delay={0.1}>
                             <div className="mt-6 overflow-hidden rounded-2xl">
                                 <img
                                     src={post.thumbnail}
@@ -135,7 +135,7 @@ export default function BeritaDetail({
                         </Reveal>
 
                         {/* Konten artikel */}
-                        <Reveal delay={0.15}>
+                        <Reveal disableOnMobile delay={0.15}>
                             <div
                                 className="prose prose-neutral prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-foreground prose-h2:mt-8 prose-h2:text-2xl prose-h2:border-l-4 prose-h2:border-brand-yellow prose-h2:pl-4 prose-p:text-foreground/80 prose-p:leading-relaxed prose-li:text-foreground/80 prose-blockquote:border-l-4 prose-blockquote:border-primary prose-blockquote:bg-primary-soft prose-blockquote:rounded-r-xl prose-blockquote:py-1 prose-blockquote:px-4 prose-blockquote:text-foreground/80 prose-blockquote:not-italic prose-strong:text-foreground prose-a:text-primary prose-a:no-underline hover:prose-a:underline mt-8 max-w-none"
                                 dangerouslySetInnerHTML={{
@@ -146,7 +146,7 @@ export default function BeritaDetail({
 
                         {/* Tags */}
                         {post.tags.length > 0 && (
-                            <Reveal delay={0.2}>
+                            <Reveal disableOnMobile delay={0.2}>
                                 <div className="mt-8 flex flex-wrap items-center gap-2 border-t pt-6">
                                     <span className="text-sm font-semibold text-muted-foreground">
                                         {t('Tag:', 'Tags:')}
@@ -164,7 +164,7 @@ export default function BeritaDetail({
                         )}
 
                         {/* Tombol Bagikan & Kembali */}
-                        <Reveal delay={0.25}>
+                        <Reveal disableOnMobile delay={0.25}>
                             <div className="mt-8 flex flex-wrap items-center gap-3 border-t pt-6">
                                 <Link
                                     href="/berita"
@@ -198,7 +198,7 @@ export default function BeritaDetail({
                     {/* Sidebar */}
                     <aside className="space-y-6">
                         {/* Berita Terkait */}
-                        <Reveal delay={0.1}>
+                        <Reveal disableOnMobile delay={0.1}>
                             <div className="rounded-2xl border p-5">
                                 <h2 className="mb-4 font-bold text-foreground">
                                     {t('Berita Terkait', 'Related Articles')}
@@ -252,7 +252,7 @@ export default function BeritaDetail({
                         </Reveal>
 
                         {/* Kategori */}
-                        <Reveal delay={0.15}>
+                        <Reveal disableOnMobile delay={0.15}>
                             <div className="rounded-2xl border border-border bg-card p-5">
                                 <h2 className="mb-4 font-bold text-foreground">
                                     {t('Kategori', 'Categories')}

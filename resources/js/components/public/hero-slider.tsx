@@ -119,7 +119,7 @@ export function HeroSlider({ banners, interval = 6000 }: HeroSliderProps) {
                 <Meteors number={10} />
             </div>
 
-            <div className="relative z-10 h-[70vh] max-h-[720px] min-h-[420px] overflow-hidden">
+            <div className="relative z-10 h-[56vh] max-h-[520px] min-h-[360px] overflow-hidden sm:h-[64vh] sm:max-h-[620px] md:h-[70vh] md:max-h-[720px]">
                 <AnimatePresence initial={false}>
                     <m.div
                         key={active.id}
@@ -129,7 +129,7 @@ export function HeroSlider({ banners, interval = 6000 }: HeroSliderProps) {
                             opacity: 0,
                             zIndex: 20,
                             transition: {
-                                duration: reduceMotion ? 0 : 1.5,
+                                duration: reduceMotion ? 0 : 0.55,
                                 ease: 'easeInOut',
                             },
                         }}
@@ -156,7 +156,7 @@ export function HeroSlider({ banners, interval = 6000 }: HeroSliderProps) {
                                 src={active.imageDesktop}
                                 alt=""
                                 className={cn(
-                                    'absolute inset-0 size-full',
+                                    'absolute inset-0 size-full will-change-transform',
                                     active.imageFit === 'contain'
                                         ? 'object-contain object-right-bottom pb-14 md:pb-16'
                                         : 'object-cover',
@@ -203,7 +203,7 @@ export function HeroSlider({ banners, interval = 6000 }: HeroSliderProps) {
 
             {/* Teks slide aktif, dianimasikan ulang setiap ganti slide */}
             <div className="pointer-events-none absolute inset-0 z-20 flex items-start md:items-center">
-                <div className="mx-auto w-full max-w-7xl px-4 pt-16 pb-32 md:px-6 md:pt-4 md:pb-28">
+                <div className="mx-auto w-full max-w-7xl px-4 pt-8 pb-20 sm:pt-12 sm:pb-28 md:px-6 md:pt-4 md:pb-28">
                     <AnimatePresence mode="wait">
                         <m.div
                             key={active.id}
@@ -224,21 +224,21 @@ export function HeroSlider({ banners, interval = 6000 }: HeroSliderProps) {
                         >
                             <m.span
                                 variants={fadeUp}
-                                className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide backdrop-blur"
+                                className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold tracking-wide backdrop-blur sm:mb-4 sm:gap-2 sm:px-3 sm:py-1 sm:text-xs"
                             >
                                 <span className="size-1.5 rounded-full bg-brand-yellow" />
                                 {getFacultyName(language)}
                             </m.span>
                             <m.h1
                                 variants={fadeUp}
-                                className="text-xl leading-tight font-extrabold tracking-tight text-balance sm:text-3xl md:text-4xl lg:text-[42px]"
+                                className="text-2xl leading-tight font-extrabold tracking-tight text-balance sm:text-3xl md:text-4xl lg:text-[42px]"
                             >
                                 {active.title}
                             </m.h1>
                             {active.subtitle && (
                                 <m.p
                                     variants={fadeUp}
-                                    className="mt-2.5 max-w-2xl text-xs leading-relaxed text-white/85 sm:mt-3 sm:text-sm md:mt-4 md:text-base"
+                                    className="mt-1.5 max-w-2xl text-[11px] leading-snug text-white/85 sm:mt-3 sm:text-sm sm:leading-relaxed md:mt-4 md:text-base"
                                 >
                                     {active.subtitle}
                                 </m.p>
@@ -246,12 +246,12 @@ export function HeroSlider({ banners, interval = 6000 }: HeroSliderProps) {
                             {active.ctaUrl && active.ctaLabel && (
                                 <m.div
                                     variants={fadeUp}
-                                    className="mt-5 md:mt-8"
+                                    className="mt-4 sm:mt-6 md:mt-8"
                                 >
                                     <Button
                                         asChild
                                         size="lg"
-                                        className="h-12 rounded-full bg-brand-yellow px-7 font-bold text-brand-yellow-foreground shadow-lg shadow-black/20 hover:bg-brand-yellow/90"
+                                        className="h-9 rounded-full bg-brand-yellow px-5 text-xs font-bold text-brand-yellow-foreground shadow-lg shadow-black/20 hover:bg-brand-yellow/90 sm:h-11 sm:px-6 sm:text-sm md:h-12 md:px-7"
                                     >
                                         {/^https?:\/\//.test(active.ctaUrl) ? (
                                             // Tautan ke situs lain (mis. PMB) tidak boleh lewat Inertia

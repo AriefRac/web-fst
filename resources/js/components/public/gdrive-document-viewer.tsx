@@ -43,7 +43,7 @@ export function GDriveDocumentViewer({
 
     return (
         <>
-            <section className="py-10 md:py-14">
+            <section className="py-6 sm:py-10 md:py-14">
                 <div className="mx-auto max-w-4xl px-4 md:px-6">
                     {document && parsed ? (
                         <Reveal y={16}>
@@ -65,7 +65,7 @@ export function GDriveDocumentViewer({
                                         src={parsed.previewUrl}
                                         title={document.title}
                                         onLoad={() => setIsIframeLoaded(true)}
-                                        className="relative z-10 h-[72vh] min-h-[540px] w-full border-0 md:h-[78vh]"
+                                        className="relative z-10 h-[60vh] min-h-[400px] w-full border-0 sm:h-[72vh] sm:min-h-[540px] md:h-[78vh]"
                                         allow="autoplay"
                                     />
                                 </div>

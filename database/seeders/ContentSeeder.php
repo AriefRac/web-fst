@@ -112,11 +112,14 @@ class ContentSeeder extends Seeder
             Banner::updateOrCreate(
                 ['title' => (string) $row['title']],
                 [
+                    'title_en' => $row['titleEn'] ?? null,
                     'subtitle' => $row['subtitle'] ?? null,
+                    'subtitle_en' => $row['subtitleEn'] ?? null,
                     'image_desktop' => (string) ($row['imageDesktop'] ?? ''),
                     'image_mobile' => $row['imageMobile'] ?? null,
                     'image_fit' => (string) ($row['imageFit'] ?? 'cover'),
                     'cta_label' => $row['ctaLabel'] ?? null,
+                    'cta_label_en' => $row['ctaLabelEn'] ?? null,
                     'cta_url' => $row['ctaUrl'] ?? null,
                     'sort_order' => $idx + 1,
                     'is_active' => true,
@@ -467,16 +470,15 @@ class ContentSeeder extends Seeder
     {
         foreach (array_values($rows) as $idx => $row) {
             AdministrativeService::updateOrCreate(
-                ['code' => (string) ($row['id'] ?? Str::slug((string) $row['title']))],
+                ['slug' => (string) ($row['id'] ?? Str::slug((string) $row['title']))],
                 [
                     'title' => (string) $row['title'],
-                    'category' => (string) ($row['category'] ?? 'akademik'),
                     'description' => (string) ($row['description'] ?? ''),
                     'requirements' => $row['requirements'] ?? [],
-                    'process_time' => $row['processTime'] ?? null,
                     'target_url' => $row['targetUrl'] ?? null,
-                    'cta_label' => (string) ($row['ctaLabel'] ?? 'Ajukan'),
+                    'is_external' => (bool) ($row['isExternal'] ?? true),
                     'sort_order' => $idx + 1,
+                    'is_active' => true,
                 ],
             );
         }
@@ -493,9 +495,8 @@ class ContentSeeder extends Seeder
                 [
                     'description' => (string) ($row['description'] ?? ''),
                     'url' => (string) ($row['url'] ?? '#'),
-                    'badge' => (string) ($row['badge'] ?? 'Layanan'),
-                    'icon' => (string) ($row['icon'] ?? 'ExternalLink'),
                     'sort_order' => $idx + 1,
+                    'is_active' => true,
                 ],
             );
         }
@@ -508,14 +509,12 @@ class ContentSeeder extends Seeder
     {
         foreach (array_values($rows) as $idx => $row) {
             QualityStandard::updateOrCreate(
-                ['code' => (string) $row['code']],
+                ['title' => (string) $row['title']],
                 [
-                    'title' => (string) $row['title'],
                     'description' => (string) ($row['desc'] ?? $row['description'] ?? ''),
-                    'file_type' => (string) ($row['fileType'] ?? 'PDF'),
-                    'file_size' => (string) ($row['fileSize'] ?? '1 MB'),
-                    'download_url' => $row['downloadUrl'] ?? null,
+                    'document_path' => $row['documentPath'] ?? $row['downloadUrl'] ?? null,
                     'sort_order' => $idx + 1,
+                    'is_active' => true,
                 ],
             );
         }
@@ -550,4 +549,3 @@ class ContentSeeder extends Seeder
         );
     }
 }
-

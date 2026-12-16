@@ -160,11 +160,11 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
             <Head title={`${prodi.title} - FST UIN Banten`} />
 
             {/* Hero Section */}
-            <section className="relative overflow-hidden bg-gradient-to-br from-[#68429e] via-[#7c53b8] to-[#9068cc] pt-16 pb-24 md:pt-20 md:pb-28 dark:from-[#3d1c63] dark:via-[#4e277a] dark:to-[#5f3591]">
+            <section className="relative overflow-hidden bg-gradient-to-br from-[#68429e] via-[#7c53b8] to-[#9068cc] pt-9 pb-14 sm:pt-16 sm:pb-24 md:pt-20 md:pb-28 dark:from-[#3d1c63] dark:via-[#4e277a] dark:to-[#5f3591]">
                 {/* Dekorasi Emblem 3D FST — Kiri Teks Utama */}
                 <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute top-1/2 -left-6 size-40 -translate-y-1/2 opacity-20 select-none sm:-left-2 sm:size-48 sm:opacity-35 md:left-2 md:size-52 md:opacity-55 lg:left-3 lg:size-56 lg:opacity-90 xl:left-6 xl:size-60"
+                    className="pointer-events-none absolute top-1/2 -left-6 hidden size-32 -translate-y-1/2 opacity-20 select-none sm:-left-2 sm:block sm:size-48 sm:opacity-35 md:left-2 md:size-52 md:opacity-55 lg:left-3 lg:size-56 lg:opacity-90 xl:left-6 xl:size-60"
                 >
                     <DnaAtomEmblem
                         decorative
@@ -176,7 +176,7 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
                 {/* Dekorasi Emblem 3D FST — Kanan Teks Utama */}
                 <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute top-1/2 -right-6 size-40 -translate-y-1/2 opacity-20 select-none sm:-right-2 sm:size-48 sm:opacity-35 md:right-2 md:size-52 md:opacity-55 lg:right-3 lg:size-56 lg:opacity-90 xl:right-6 xl:size-60"
+                    className="pointer-events-none absolute top-1/2 -right-6 hidden size-32 -translate-y-1/2 opacity-20 select-none sm:-right-2 sm:block sm:size-48 sm:opacity-35 md:right-2 md:size-52 md:opacity-55 lg:right-3 lg:size-56 lg:opacity-90 xl:right-6 xl:size-60"
                 >
                     <DnaAtomEmblem
                         decorative
@@ -187,16 +187,10 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
 
                 <div className="relative z-10 mx-auto max-w-4xl px-4 text-center md:px-6">
                     <Reveal>
-                        <p className="mb-2 text-xs font-bold tracking-[0.18em] text-brand-yellow uppercase">
-                            {t(
-                                'Riset & Publikasi Ilmiah FST',
-                                'FST Research & Scientific Publications',
-                            )}
-                        </p>
-                        <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl md:text-5xl">
+                        <h1 className="text-2xl leading-tight font-extrabold tracking-tight text-white sm:text-4xl md:text-5xl">
                             {prodi.title}
                         </h1>
-                        <p className="mx-auto mt-4 max-w-2xl text-base text-white/90 md:text-lg">
+                        <p className="mx-auto mt-2 max-w-2xl text-[11px] leading-snug text-white/90 sm:mt-4 sm:text-base sm:leading-relaxed md:text-lg">
                             {prodi.subtitle}
                         </p>
                     </Reveal>
@@ -204,7 +198,7 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
             </section>
 
             {/* Kartu Akumulasi Publikasi (Gaya StatsBand Beranda) */}
-            <section className="relative z-20 mx-auto -mt-12 max-w-5xl px-3 pb-6 sm:px-4 md:-mt-16 md:px-6 md:pb-8">
+            <section className="relative z-20 mx-auto -mt-8 max-w-5xl px-3 pb-4 sm:-mt-12 sm:px-4 sm:pb-6 md:-mt-16 md:px-6 md:pb-8">
                 <Reveal y={28}>
                     <div className="grid grid-cols-3 overflow-hidden rounded-2xl border-2 border-border bg-card shadow-xl shadow-primary/10 [&>*+*]:border-l [&>*+*]:border-border">
                         {publicationStats.map((stat, i) => {
@@ -213,19 +207,19 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
                             return (
                                 <div
                                     key={stat.key}
-                                    className="group relative flex flex-col items-center gap-1.5 p-3.5 text-center sm:gap-2 sm:p-5 md:flex-row md:gap-4 md:p-7 md:text-left"
+                                    className="group relative flex flex-col items-center gap-1 p-2.5 text-center sm:gap-2 sm:p-5 md:flex-row md:gap-4 md:p-7 md:text-left"
                                 >
-                                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-primary-foreground md:size-12">
-                                        <Icon className="size-5 md:size-6" />
+                                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-primary-foreground sm:size-10 sm:rounded-xl md:size-12">
+                                        <Icon className="size-4 sm:size-5 md:size-6" />
                                     </span>
                                     <div className="min-w-0">
                                         <CountUp
                                             key={`${selectedProdi}-${stat.key}-${stat.value}`}
                                             to={stat.value}
                                             duration={1.4 + i * 0.15}
-                                            className="block text-2xl font-extrabold tracking-tight text-primary-strong tabular-nums md:text-4xl"
+                                            className="block text-xl font-extrabold tracking-tight text-primary-strong tabular-nums sm:text-2xl md:text-4xl"
                                         />
-                                        <span className="block text-[11px] leading-tight font-medium text-muted-foreground sm:text-xs md:text-sm">
+                                        <span className="block text-[10px] leading-tight font-medium text-muted-foreground sm:text-xs md:text-sm">
                                             {stat.label}
                                         </span>
                                     </div>
@@ -238,7 +232,7 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
             </section>
 
             {/* Tab Navigasi Antar Program Studi (Sticky) */}
-            <div className="sticky top-0 z-20 border-b-2 border-border bg-background/95 shadow-sm backdrop-blur-md">
+            <div className="sticky top-0 z-20 border-b-2 border-border bg-background shadow-sm">
                 <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 md:px-6">
                     <div className="no-scrollbar flex items-center gap-2 overflow-x-auto py-0.5">
                         <span className="mr-1 hidden text-xs font-bold tracking-wider text-muted-foreground uppercase sm:inline-block">
@@ -283,20 +277,14 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
             </div>
 
             {/* Konten Halaman Penelitian */}
-            <main className="bg-muted/25 py-10 md:py-14 dark:bg-background">
-                <div className="mx-auto max-w-7xl space-y-12 px-4 md:space-y-16 md:px-6">
+            <main className="bg-muted/25 py-7 sm:py-10 md:py-12 dark:bg-background">
+                <div className="mx-auto max-w-7xl space-y-8 px-4 md:space-y-10 md:px-6">
                     {/* SECTION 1: JURNAL ILMIAH RESMI PRODI */}
                     <section>
                         <Reveal>
-                            <div className="mb-6 flex items-center justify-between">
+                            <div className="mb-5 flex items-center justify-between">
                                 <div>
-                                    <p className="text-xs font-bold tracking-[0.18em] text-primary uppercase">
-                                        {t(
-                                            'Publikasi Berkala',
-                                            'Periodic Publications',
-                                        )}
-                                    </p>
-                                    <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+                                    <h2 className="text-2xl font-bold tracking-tight text-amber-600 md:text-3xl dark:text-brand-yellow">
                                         {t(
                                             'Jurnal Ilmiah Program Studi',
                                             'Study Program Scientific Journal',
@@ -434,12 +422,9 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
                     {/* SECTION 2: ARTIKEL & PUBLIKASI JURNAL TERBARU */}
                     <section>
                         <Reveal>
-                            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+                            <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
                                 <div>
-                                    <p className="text-xs font-bold tracking-[0.18em] text-primary uppercase">
-                                        {t('Hasil Riset', 'Research Outputs')}
-                                    </p>
-                                    <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+                                    <h2 className="text-2xl font-bold tracking-tight text-amber-600 md:text-3xl dark:text-brand-yellow">
                                         {t(
                                             'Artikel & Publikasi Jurnal Terbaru',
                                             'Latest Journal Articles & Publications',

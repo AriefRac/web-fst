@@ -163,32 +163,28 @@ export const alurLayanan = [
 
 export const standarMutu = [
     {
-        code: 'SPMI-FST-01',
+        id: 'spmi-pendidikan-kurikulum',
         title: 'Standar Mutu Pendidikan & Kurikulum',
         desc: 'Pedoman pelaksanaan kurikulum berbasis Outcome-Based Education (OBE), RPS terstandar, dan evaluasi hasil belajar.',
-        fileType: 'PDF',
-        fileSize: '2.4 MB',
+        documentUrl: null as string | null,
     },
     {
-        code: 'SPMI-FST-02',
+        id: 'spmi-penelitian-publikasi',
         title: 'Standar Mutu Penelitian & Publikasi',
         desc: 'Panduan tata kelola hibah riset fakultas, etika penelitian, dan insentif publikasi internasional bereputasi.',
-        fileType: 'PDF',
-        fileSize: '1.8 MB',
+        documentUrl: null as string | null,
     },
     {
-        code: 'SPMI-FST-03',
+        id: 'spmi-pelayanan-minimum',
         title: 'Standar Pelayanan Minimum (SPM) Tata Usaha',
         desc: 'Batas waktu respon layanan administrasi mahasiswa, kepastian prosedur, dan transparansi proses perizinan.',
-        fileType: 'PDF',
-        fileSize: '1.2 MB',
+        documentUrl: null as string | null,
     },
     {
-        code: 'SPMI-FST-04',
+        id: 'spmi-survei-kepuasan',
         title: 'Laporan Survei Indeks Kepuasan Layanan 2026',
         desc: 'Hasil rekapitulasi penilaian kepuasan mahasiswa dan dosen terhadap sarana, pembelajaran, dan layanan birokrasi.',
-        fileType: 'PDF',
-        fileSize: '3.1 MB',
+        documentUrl: null as string | null,
     },
 ];
 

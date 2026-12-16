@@ -64,7 +64,7 @@ function DivisionHeading({
 }) {
     return (
         <div className="mb-8">
-            <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+            <h2 className="text-2xl font-bold tracking-tight text-amber-600 md:text-3xl dark:text-brand-yellow">
                 {title}
             </h2>
             {description && (
@@ -162,7 +162,7 @@ function DirectoryDivisionSection({
             >
                 <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
                     <div>
-                        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+                        <h2 className="text-2xl font-bold tracking-tight text-amber-600 md:text-3xl dark:text-brand-yellow">
                             {division.name}
                         </h2>
                         {division.taskDescription && (
@@ -358,10 +358,10 @@ export default function StrukturOrganisasi() {
             </PageHeader>
 
             {/* Konten Struktur Organisasi */}
-            <section className="py-10 md:py-14">
+            <section className="py-7 sm:py-10 md:py-12">
                 <div className="mx-auto max-w-7xl px-4 md:px-6">
                     {/* Bar Pengalih Mode Tampilan */}
-                    <div className="mb-12 flex flex-col gap-4 rounded-xl border bg-muted/25 p-4 sm:flex-row sm:items-center sm:justify-between dark:bg-neutral-900/40">
+                    <div className="mb-7 flex flex-col gap-4 rounded-xl border bg-muted/25 p-4 sm:mb-9 sm:flex-row sm:items-center sm:justify-between dark:bg-neutral-900/40">
                         <p className="text-sm font-bold text-foreground">
                             {t(
                                 'Tampilan Struktur Organisasi',

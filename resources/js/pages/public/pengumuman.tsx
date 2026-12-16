@@ -4,6 +4,7 @@ import {
     Bell,
     Calendar,
     ChevronDown,
+    ChevronRight,
     Download,
     Pin,
     Search,
@@ -11,6 +12,13 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Reveal } from '@/components/motion/reveal';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import {
     allAnnouncements,
     announcementCategories,
@@ -32,6 +40,7 @@ export default function Pengumuman({
     const [search, setSearch] = useState('');
     const [selectedCategory, setSelectedCategory] = useState<string>('Semua');
     const [expandedId, setExpandedId] = useState<number | null>(null);
+    const [selectedItemId, setSelectedItemId] = useState<number | null>(null);
 
     const localizedList = useLocalizedAnnouncements(announcements, language);
 
@@ -74,6 +83,13 @@ export default function Pengumuman({
         setExpandedId((prev) => (prev === id ? null : id));
     }
 
+    const selectedItem =
+        selectedItemId !== null
+            ? (localizedAnnouncements.find(
+                  ({ raw }) => raw.id === selectedItemId,
+              )?.localized ?? null)
+            : null;
+
     return (
         <>
             <Head
@@ -84,19 +100,13 @@ export default function Pengumuman({
             />
 
             {/* Hero Section */}
-            <section className="relative overflow-hidden bg-gradient-to-br from-surface-purple via-primary to-primary/85 py-12 md:py-16 dark:from-surface-purple dark:via-[#2b0b47] dark:to-neutral-950">
+            <section className="relative overflow-hidden bg-gradient-to-br from-surface-purple via-primary to-primary/85 py-7 sm:py-10 md:py-16 dark:from-surface-purple dark:via-[#2b0b47] dark:to-neutral-950">
                 <div className="relative mx-auto max-w-4xl px-4 text-center md:px-6">
-                    <Reveal>
-                        <p className="mb-2 text-xs font-bold tracking-[0.2em] text-brand-yellow uppercase">
-                            {t(
-                                'Papan Informasi Resmi Dekanat',
-                                "Dean's Official Notice Board",
-                            )}
-                        </p>
-                        <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl md:text-5xl">
+                    <Reveal disableOnMobile>
+                        <h1 className="text-2xl leading-tight font-extrabold tracking-tight text-white sm:text-4xl md:text-5xl">
                             {t('Pengumuman Fakultas', 'Faculty Announcements')}
                         </h1>
-                        <p className="mx-auto mt-4 max-w-2xl text-base text-white/80 md:text-lg">
+                        <p className="mx-auto mt-2 max-w-2xl text-[11px] leading-snug text-white/85 sm:mt-4 sm:text-base sm:leading-relaxed md:text-lg">
                             {t(
                                 'Pemberitahuan resmi mengenai jadwal akademik, kebijakan perkuliahan, beasiswa, dan pengumuman penting civitas akademika FST.',
                                 'Official notices on academic schedules, lecture policies, scholarships, and important updates for the FST academic community.',
@@ -105,9 +115,9 @@ export default function Pengumuman({
                     </Reveal>
 
                     {/* Kolom Pencarian */}
-                    <Reveal delay={0.1}>
-                        <div className="relative mx-auto mt-8 max-w-lg">
-                            <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-white/50" />
+                    <Reveal disableOnMobile delay={0.1}>
+                        <div className="relative mx-auto mt-4 max-w-lg sm:mt-8">
+                            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-white/50 sm:left-4 sm:size-5" />
                             <input
                                 type="text"
                                 value={search}
@@ -116,7 +126,7 @@ export default function Pengumuman({
                                     'Cari surat edaran, beasiswa, atau pengumuman...',
                                     'Search circulars, scholarships, or notices...',
                                 )}
-                                className="h-12 w-full rounded-full border border-white/20 bg-white/10 pr-12 pl-11 text-sm text-white backdrop-blur-sm transition-all outline-none placeholder:text-white/50 focus:border-brand-yellow focus:bg-white/15 focus:ring-2 focus:ring-brand-yellow/30"
+                                className="h-10 w-full rounded-full border border-white/20 bg-white/10 pr-10 pl-10 text-xs text-white backdrop-blur-sm transition-all outline-none placeholder:text-white/50 focus:border-brand-yellow focus:bg-white/15 focus:ring-2 focus:ring-brand-yellow/30 sm:h-12 sm:pr-12 sm:pl-11 sm:text-sm"
                             />
                             {search && (
                                 <button
@@ -132,7 +142,7 @@ export default function Pengumuman({
             </section>
 
             {/* Filter Kategori Sticky */}
-            <div className="sticky top-0 z-20 border-b border-border bg-background/95 shadow-sm backdrop-blur-md">
+            <div className="sticky top-0 z-20 border-b border-border bg-background shadow-sm">
                 <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 md:px-6">
                     <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto py-0.5">
                         <span className="mr-1 hidden text-xs font-bold tracking-wider text-muted-foreground uppercase sm:inline-block">
@@ -168,7 +178,7 @@ export default function Pengumuman({
             </div>
 
             {/* Konten Pengumuman */}
-            <main className="min-h-[50vh] bg-muted/25 py-10 md:py-14 dark:bg-background">
+            <main className="min-h-[50vh] bg-muted/25 py-6 sm:py-8 md:py-12 dark:bg-background">
                 <div className="mx-auto max-w-4xl px-4 md:px-6">
                     {filtered.length === 0 ? (
                         <div className="rounded-3xl border border-dashed border-border bg-card p-12 text-center">
@@ -187,21 +197,21 @@ export default function Pengumuman({
                             </p>
                         </div>
                     ) : (
-                        <div className="space-y-6">
+                        <div className="space-y-3.5 sm:space-y-6">
                             {filtered.map(({ localized: item }, idx) => (
-                                <Reveal key={item.id} delay={0.05 * idx}>
+                                <Reveal disableOnMobile key={item.id} delay={0.05 * idx}>
                                     <div
-                                        className={`overflow-hidden rounded-3xl border bg-card p-6 shadow-sm transition-all md:p-8 ${
+                                        className={`overflow-hidden rounded-2xl border bg-card p-4 shadow-sm transition-all sm:rounded-3xl sm:p-6 md:p-8 ${
                                             item.isPinned
                                                 ? 'border-brand-yellow/60 shadow-md shadow-brand-yellow/5'
                                                 : 'border-border/80 hover:shadow-lg'
                                         }`}
                                     >
                                         {/* Header Info */}
-                                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-3">
-                                            <div className="flex flex-wrap items-center gap-2">
+                                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-2.5 sm:pb-3">
+                                            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                                                 {item.isPinned && (
-                                                    <span className="inline-flex items-center gap-1 rounded-full bg-brand-yellow px-2.5 py-0.5 text-xs font-black text-brand-yellow-foreground">
+                                                    <span className="inline-flex items-center gap-1 rounded-full bg-brand-yellow px-2 py-0.5 text-[10px] font-black text-brand-yellow-foreground sm:px-2.5 sm:text-xs">
                                                         <Pin className="size-3 fill-current" />
                                                         {t(
                                                             'Disematkan',
@@ -211,7 +221,7 @@ export default function Pengumuman({
                                                 )}
                                                 {item.priority ===
                                                     'important' && (
-                                                    <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300">
+                                                    <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-700 sm:px-2.5 sm:text-xs dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300">
                                                         <AlertCircle className="size-3" />
                                                         {t(
                                                             'Penting',
@@ -219,7 +229,7 @@ export default function Pengumuman({
                                                         )}
                                                     </span>
                                                 )}
-                                                <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-bold text-primary">
+                                                <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-bold text-primary sm:px-2.5 sm:text-xs">
                                                     {translateCategory(
                                                         item.category,
                                                         language,
@@ -227,8 +237,8 @@ export default function Pengumuman({
                                                 </span>
                                             </div>
 
-                                            <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                                                <Calendar className="size-3.5 text-primary" />
+                                            <span className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground sm:gap-1.5 sm:text-xs">
+                                                <Calendar className="size-3 text-primary sm:size-3.5" />
                                                 {formatDate(
                                                     item.publishedAt,
                                                     language,
@@ -237,17 +247,17 @@ export default function Pengumuman({
                                         </div>
 
                                         {/* Judul & Ringkasan */}
-                                        <h2 className="mt-4 text-lg font-extrabold tracking-tight text-foreground sm:text-xl md:text-2xl">
+                                        <h2 className="mt-2.5 text-base leading-snug font-extrabold tracking-tight text-foreground sm:mt-4 sm:text-xl md:text-2xl">
                                             {item.title}
                                         </h2>
 
-                                        <p className="mt-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                                        <p className="mt-2 hidden text-xs leading-relaxed text-muted-foreground sm:block sm:text-sm">
                                             {item.summary}
                                         </p>
 
-                                        {/* Isi Lengkap Expandable */}
+                                        {/* Isi Lengkap Expandable (Desktop/Tablet) */}
                                         {expandedId === item.id && (
-                                            <div className="mt-4 rounded-2xl border border-border/70 bg-muted/40 p-5 text-xs leading-relaxed text-foreground sm:text-sm">
+                                            <div className="mt-4 hidden rounded-2xl border border-border/70 bg-muted/40 p-5 text-xs leading-relaxed text-foreground sm:block sm:text-sm">
                                                 <div
                                                     className="prose prose-sm dark:prose-invert max-w-none"
                                                     dangerouslySetInnerHTML={{
@@ -265,12 +275,31 @@ export default function Pengumuman({
                                         )}
 
                                         {/* Footer Action Bar */}
-                                        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-3">
+                                        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3 sm:mt-6 sm:gap-3">
+                                            {/* Tombol Popup Detail khusus tampilan HP */}
                                             <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setSelectedItemId(item.id)
+                                                }
+                                                className="inline-flex items-center gap-0.5 text-xs font-bold text-primary hover:underline sm:hidden"
+                                            >
+                                                <span>
+                                                    {t(
+                                                        'Baca Selengkapnya',
+                                                        'Read More',
+                                                    )}
+                                                </span>
+                                                <ChevronRight className="size-3.5" />
+                                            </button>
+
+                                            {/* Tombol Expand Inline Desktop/Tablet */}
+                                            <button
+                                                type="button"
                                                 onClick={() =>
                                                     toggleExpand(item.id)
                                                 }
-                                                className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+                                                className="hidden items-center gap-1 text-xs font-bold text-primary hover:underline sm:inline-flex"
                                             >
                                                 <span>
                                                     {expandedId === item.id
@@ -294,6 +323,7 @@ export default function Pengumuman({
 
                                             {item.attachmentName && (
                                                 <button
+                                                    type="button"
                                                     onClick={() =>
                                                         alert(
                                                             t(
@@ -302,9 +332,9 @@ export default function Pengumuman({
                                                             ),
                                                         )
                                                     }
-                                                    className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft/80 px-4 py-1.5 text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                                                    className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft/80 px-3 py-1 text-[11px] font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground sm:px-4 sm:py-1.5 sm:text-xs"
                                                 >
-                                                    <Download className="size-3.5" />
+                                                    <Download className="size-3 sm:size-3.5" />
                                                     <span>
                                                         {t(
                                                             'Lampiran',
@@ -322,6 +352,93 @@ export default function Pengumuman({
                     )}
                 </div>
             </main>
+
+            {/* Popup Detail Pengumuman (HP) */}
+            <Dialog
+                open={selectedItem !== null}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        setSelectedItemId(null);
+                    }
+                }}
+            >
+                <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
+                    {selectedItem && (
+                        <>
+                            <DialogHeader className="text-left">
+                                <div className="mb-1 flex flex-wrap items-center gap-1.5">
+                                    {selectedItem.isPinned && (
+                                        <span className="inline-flex items-center gap-1 rounded-full bg-brand-yellow px-2 py-0.5 text-[10px] font-black text-brand-yellow-foreground">
+                                            <Pin className="size-2.5 fill-current" />
+                                            {t('Disematkan', 'Pinned')}
+                                        </span>
+                                    )}
+                                    {selectedItem.priority === 'important' && (
+                                        <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300">
+                                            <AlertCircle className="size-2.5" />
+                                            {t('Penting', 'Important')}
+                                        </span>
+                                    )}
+                                    <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-bold text-primary">
+                                        {translateCategory(
+                                            selectedItem.category,
+                                            language,
+                                        )}
+                                    </span>
+                                </div>
+                                <DialogTitle className="text-base leading-snug font-extrabold text-foreground">
+                                    {selectedItem.title}
+                                </DialogTitle>
+                                <DialogDescription className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                                    <Calendar className="size-3 text-primary" />
+                                    {formatDate(
+                                        selectedItem.publishedAt,
+                                        language,
+                                    )}
+                                </DialogDescription>
+                            </DialogHeader>
+
+                            <p className="text-xs leading-relaxed text-muted-foreground">
+                                {selectedItem.summary}
+                            </p>
+
+                            <div className="rounded-xl border border-border/70 bg-muted/40 p-3.5 text-xs leading-relaxed text-foreground">
+                                <div
+                                    className="prose prose-sm dark:prose-invert max-w-none"
+                                    dangerouslySetInnerHTML={{
+                                        __html: selectedItem.content,
+                                    }}
+                                />
+                                <p className="mt-3 border-t border-border/70 pt-2.5 text-[11px] font-semibold text-muted-foreground">
+                                    {t('Diterbitkan oleh:', 'Issued by:')}{' '}
+                                    {selectedItem.issuer}
+                                </p>
+                            </div>
+
+                            {selectedItem.attachmentName && (
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        alert(
+                                            t(
+                                                `Mengunduh lampiran resmi: ${selectedItem.attachmentName}`,
+                                                `Downloading official attachment: ${selectedItem.attachmentName}`,
+                                            ),
+                                        )
+                                    }
+                                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary py-2.5 text-xs font-bold text-primary-foreground shadow-sm hover:bg-primary/90"
+                                >
+                                    <Download className="size-3.5" />
+                                    <span>
+                                        {t('Unduh Lampiran', 'Download Attachment')}{' '}
+                                        ({selectedItem.attachmentSize})
+                                    </span>
+                                </button>
+                            )}
+                        </>
+                    )}
+                </DialogContent>
+            </Dialog>
         </>
     );
 }

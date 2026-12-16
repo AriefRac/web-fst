@@ -14,7 +14,7 @@ export function SiteFooter() {
     const navLinks = translateNavLinks(publicNavLinks, language);
 
     return (
-        <footer className="relative mt-16 overflow-hidden border-t border-white/15 bg-[#68429e] text-white dark:bg-[#3d1c63]">
+        <footer className="relative mt-8 overflow-hidden border-t border-white/15 bg-[#68429e] text-white sm:mt-10 md:mt-12 dark:bg-[#3d1c63]">
             <img
                 src="/images/footer-bg.jpg"
                 alt=""
@@ -29,11 +29,11 @@ export function SiteFooter() {
             />
             <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-32 -right-32 size-96 rounded-full bg-brand-yellow/20 blur-3xl"
+                className="pointer-events-none absolute -top-32 -right-32 size-96 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--brand-yellow)_18%,transparent)_0%,transparent_70%)]"
             />
             <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-32 -left-32 size-96 rounded-full bg-white/10 blur-3xl"
+                className="pointer-events-none absolute -bottom-32 -left-32 size-96 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.1)_0%,transparent_70%)]"
             />
 
             {/* Garis aksen ungu + kuning */}

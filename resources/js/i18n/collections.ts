@@ -701,26 +701,26 @@ export function localizeAlurLayanan(items: typeof alurLayanan, lang: Language) {
 export function localizeStandarMutu(items: typeof standarMutu, lang: Language) {
     if (lang !== 'en') return items;
     const en: Record<string, { title: string; desc: string }> = {
-        'SPMI-FST-01': {
+        'spmi-pendidikan-kurikulum': {
             title: 'Education & Curriculum Quality Standard',
             desc: 'Guidelines for Outcome-Based Education (OBE) curriculum implementation, standardized syllabi (RPS), and learning assessment.',
         },
-        'SPMI-FST-02': {
+        'spmi-penelitian-publikasi': {
             title: 'Research & Publication Quality Standard',
             desc: 'Governance guidelines for faculty research grants, research ethics, and reputable international publication incentives.',
         },
-        'SPMI-FST-03': {
+        'spmi-pelayanan-minimum': {
             title: 'Administrative Minimum Service Standard (SPM)',
             desc: 'Student administrative service turnaround SLAs, procedural certainty, and licensing transparency.',
         },
-        'SPMI-FST-04': {
+        'spmi-survei-kepuasan': {
             title: 'Service Satisfaction Index Survey Report 2026',
             desc: 'Summary of student and lecturer satisfaction evaluations regarding facilities, teaching, and administrative services.',
         },
     };
     return items.map((item) => ({
         ...item,
-        ...en[item.code],
+        ...en[item.id],
     }));
 }
 

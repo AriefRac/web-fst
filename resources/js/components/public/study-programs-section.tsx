@@ -72,22 +72,19 @@ export function StudyProgramsSection({ programs }: StudyProgramsSectionProps) {
     return (
         <section
             id="program-studi"
-            className="scroll-mt-20 py-12 md:py-16"
+            className="scroll-mt-20 py-7 sm:py-10 md:py-12"
             aria-label={t('Navigasi Program Studi', 'Study Program Navigation')}
         >
             <div className="mx-auto max-w-7xl px-4 md:px-6">
                 <Reveal>
-                    <div className="mb-8">
-                        <p className="mb-2 text-xs font-bold tracking-[0.18em] text-primary uppercase">
-                            {t('Akademik', 'Academics')}
-                        </p>
-                        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+                    <div className="mb-4 sm:mb-6">
+                        <h2 className="text-xl leading-snug font-extrabold tracking-tight text-amber-600 sm:text-2xl md:text-3xl dark:text-brand-yellow">
                             {t(
                                 'Program Studi (S1)',
                                 'Undergraduate Study Programs (S1)',
                             )}
                         </h2>
-                        <p className="mt-2 max-w-2xl text-sm text-muted-foreground md:text-base">
+                        <p className="mt-1.5 max-w-2xl text-xs leading-snug text-muted-foreground sm:mt-2 sm:text-sm md:text-base">
                             {t(
                                 `Jelajahi pilihan program studi yang ada di ${site.facultyShort} ${site.university}.`,
                                 `Explore the study program options available at ${site.facultyShort}, ${site.university}.`,
@@ -165,8 +162,8 @@ export function StudyProgramsSection({ programs }: StudyProgramsSectionProps) {
                     </div>
                 </Reveal>
 
-                {/* Tampilan Mobile/HP: kotak bersih tanpa background foto */}
-                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 md:hidden">
+                {/* Tampilan Mobile/HP: 2 kolom ringkas untuk meminimalkan scroll vertikal */}
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 md:hidden">
                     {localizedPrograms.map((program) => {
                         const hoverColor =
                             mobileCardHoverClasses[program.slug] ??
@@ -177,14 +174,14 @@ export function StudyProgramsSection({ programs }: StudyProgramsSectionProps) {
                                 key={program.id}
                                 href={program.href}
                                 className={cn(
-                                    'group relative flex items-center justify-between gap-3 overflow-hidden rounded-none border-2 border-neutral-400/90 bg-card px-4 py-3.5 shadow-xs transition-all duration-300 hover:border-transparent hover:shadow-md focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none dark:border-neutral-600',
+                                    'group relative flex items-center justify-between gap-2 overflow-hidden rounded-none border-2 border-neutral-400/90 bg-card px-3 py-2.5 shadow-xs transition-all duration-300 hover:border-transparent hover:shadow-md focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none dark:border-neutral-600',
                                     hoverColor,
                                 )}
                             >
-                                <span className="text-base font-bold tracking-tight text-foreground transition-colors duration-300 group-hover:text-white">
+                                <span className="truncate text-sm font-bold tracking-tight text-foreground transition-colors duration-300 group-hover:text-white">
                                     {program.name}
                                 </span>
-                                <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-all duration-300 group-hover:translate-x-0.5 group-hover:text-white" />
+                                <ArrowRight className="size-3.5 shrink-0 text-muted-foreground transition-all duration-300 group-hover:translate-x-0.5 group-hover:text-white" />
                                 <span className="absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-brand-yellow transition-transform duration-300 group-hover:scale-x-100" />
                             </Link>
                         );
@@ -192,11 +189,11 @@ export function StudyProgramsSection({ programs }: StudyProgramsSectionProps) {
                 </div>
 
                 <Reveal delay={0.12} y={14}>
-                    <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                    <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 sm:mt-8 sm:gap-3">
                         <Button
                             asChild
                             size="lg"
-                            className="h-12 rounded-full bg-brand-yellow px-7 font-bold text-brand-yellow-foreground shadow-md shadow-primary/10 hover:bg-brand-yellow/90"
+                            className="h-9 rounded-full bg-brand-yellow px-5 text-xs font-bold text-brand-yellow-foreground shadow-md shadow-primary/10 hover:bg-brand-yellow/90 sm:h-11 sm:px-6 sm:text-sm md:h-12 md:px-7"
                         >
                             <a
                                 href={site.links.pmb}
@@ -211,7 +208,7 @@ export function StudyProgramsSection({ programs }: StudyProgramsSectionProps) {
                             asChild
                             size="lg"
                             variant="outline"
-                            className="group h-12 rounded-full border-2 border-neutral-300 bg-card px-7 font-semibold text-foreground shadow-xs transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground dark:border-neutral-700"
+                            className="group h-9 rounded-full border-2 border-neutral-300 bg-card px-5 text-xs font-semibold text-foreground shadow-xs transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground sm:h-11 sm:px-6 sm:text-sm md:h-12 md:px-7 dark:border-neutral-700"
                         >
                             <Link href="/program-studi">
                                 {t('Semua Prodi', 'All Programs')}

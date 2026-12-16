@@ -35,7 +35,7 @@
       }
     ],
     "dean": {
-      "name": "Prof. Dr. H. Hidayatul, M.Pd.",
+      "name": "Prof. Dr. H. Hidayatullah, M.Pd.",
       "photo": "/images/dekan.webp",
       "photo2x": "/images/dekan@2x.webp"
     },
@@ -80,12 +80,12 @@
     },
     {
       "id": 2,
-      "title": "Akreditasi Unggul untuk Tiga Program Studi",
-      "subtitle": "Komitmen fakultas terhadap mutu pendidikan diakui secara nasional.",
+      "title": "Seluruh Program Studi Terakreditasi Resmi Nasional",
+      "subtitle": "Lima program sarjana telah terakreditasi resmi secara nasional dengan komitmen peningkatan mutu berkelanjutan.",
       "imageDesktop": "/images/hero/2.webp",
       "imageFit": "contain",
-      "ctaLabel": "Baca Selengkapnya",
-      "ctaUrl": "/berita"
+      "ctaLabel": "Lihat Akreditasi",
+      "ctaUrl": "/akreditasi"
     },
     {
       "id": 3,
@@ -102,7 +102,7 @@
       "name": "Matematika",
       "slug": "matematika",
       "degree": "S1",
-      "accreditation": "Unggul",
+      "accreditation": "Baik",
       "description": "Mengembangkan fondasi matematika murni, komputasi, statistika, serta pemodelan analitis untuk pemecahan masalah sains dan industri.",
       "href": "https://matematika-uinbanten.id/"
     },
@@ -111,7 +111,7 @@
       "name": "Kimia",
       "slug": "kimia",
       "degree": "S1",
-      "accreditation": "Baik Sekali",
+      "accreditation": "Baik",
       "description": "Mempelajari struktur materi, sintesis senyawa, kimia analisis, dan riset laboratorium terapan berwawasan lingkungan dan halal.",
       "href": "https://kimia-uinbanten.id/"
     },
@@ -120,7 +120,7 @@
       "name": "Biologi",
       "slug": "biologi",
       "degree": "S1",
-      "accreditation": "Unggul",
+      "accreditation": "Baik Sekali",
       "description": "Mengkaji keanekaragaman hayati, bioteknologi, ekologi, dan konservasi sumber daya alam melalui riset lapangan dan laboratorium.",
       "href": "https://biologi-v2.fsainsuinbanten.my.id/"
     },
@@ -129,7 +129,7 @@
       "name": "Fisika",
       "slug": "fisika",
       "degree": "S1",
-      "accreditation": "Baik Sekali",
+      "accreditation": "Baik",
       "description": "Mendalami fisika teoretis, material, instrumentasi, dan energi terbarukan untuk inovasi teknologi berbasis prinsip fisis.",
       "href": "https://fisika.fsainsuinbanten.my.id/"
     },
@@ -138,7 +138,7 @@
       "name": "Informatika",
       "slug": "informatika",
       "degree": "S1",
-      "accreditation": "Unggul",
+      "accreditation": "Baik",
       "description": "Pendidikan bidang rekayasa perangkat lunak, kecerdasan buatan, sistem informasi, dan keamanan siber untuk solusi teknologi modern.",
       "logo": "/images/prodi/informatika.png",
       "href": "https://informatika.fsainsuinbanten.my.id/"
@@ -149,51 +149,51 @@
       "id": 1,
       "studyProgram": "Matematika",
       "degree": "S1",
-      "accreditation": "Unggul",
-      "validUntil": "14 Agustus 2030",
-      "decreeNumber": "SK LAMSAMA No. 042/SK/LAMSAMA/Akred/S/VIII/2025",
+      "accreditation": "Baik",
+      "validUntil": "11 Maret 2031",
+      "decreeNumber": "SK LAMSAMA No. 074/SK/LAMSAMA/Akred/S/III/2026",
       "issuer": "LAMSAMA",
-      "certificateUrl": "#sertifikat-matematika"
+      "certificateUrl": null
     },
     {
       "id": 2,
       "studyProgram": "Kimia",
       "degree": "S1",
-      "accreditation": "Baik Sekali",
-      "validUntil": "20 November 2028",
-      "decreeNumber": "SK LAMSAMA No. 118/SK/LAMSAMA/Akred/S/XI/2023",
+      "accreditation": "Baik",
+      "validUntil": "29 April 2031",
+      "decreeNumber": "SK LAMSAMA No. 118/SK/LAMSAMA/Akred/S/IV/2026",
       "issuer": "LAMSAMA",
-      "certificateUrl": "#sertifikat-kimia"
+      "certificateUrl": null
     },
     {
       "id": 3,
       "studyProgram": "Biologi",
       "degree": "S1",
-      "accreditation": "Unggul",
-      "validUntil": "12 Juli 2030",
-      "decreeNumber": "SK LAMSAMA No. 031/SK/LAMSAMA/Akred/S/VII/2025",
+      "accreditation": "Baik Sekali",
+      "validUntil": "29 April 2031",
+      "decreeNumber": "SK LAMSAMA No. 119/SK/LAMSAMA/Akred/S/IV/2026",
       "issuer": "LAMSAMA",
-      "certificateUrl": "#sertifikat-biologi"
+      "certificateUrl": null
     },
     {
       "id": 4,
       "studyProgram": "Fisika",
       "degree": "S1",
-      "accreditation": "Baik Sekali",
-      "validUntil": "28 September 2028",
-      "decreeNumber": "SK LAMSAMA No. 089/SK/LAMSAMA/Akred/S/IX/2023",
-      "issuer": "LAMSAMA",
-      "certificateUrl": "#sertifikat-fisika"
+      "accreditation": "Baik",
+      "validUntil": "12 Juli 2027",
+      "decreeNumber": "SK BAN-PT No. 4354/SK/BAN-PT/Akred/S/VII/2022",
+      "issuer": "BAN-PT",
+      "certificateUrl": null
     },
     {
       "id": 5,
       "studyProgram": "Informatika",
       "degree": "S1",
-      "accreditation": "Unggul",
-      "validUntil": "19 Juni 2030",
-      "decreeNumber": "SK LAM-INFOKOM No. 074/SK/LAM-INFOKOM/Ak/S/VI/2025",
+      "accreditation": "Baik",
+      "validUntil": "31 Agustus 2026",
+      "decreeNumber": "SK LAM-INFOKOM No. 117/SK/LAM-INFOKOM/Ak.S/S/III/2026",
       "issuer": "LAM-INFOKOM",
-      "certificateUrl": "#sertifikat-informatika"
+      "certificateUrl": null
     }
   ],
   "scholarships": [

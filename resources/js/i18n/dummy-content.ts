@@ -30,10 +30,10 @@ const bannerEn: Record<number, Partial<Banner>> = {
         ctaLabel: 'Explore Study Programs',
     },
     2: {
-        title: 'Excellent Accreditation for Three Study Programs',
+        title: 'All Study Programs Nationally Accredited',
         subtitle:
-            "The faculty's commitment to educational quality is nationally recognized.",
-        ctaLabel: 'Read More',
+            'Five undergraduate programs are officially nationally accredited with an ongoing commitment to quality improvement.',
+        ctaLabel: 'View Accreditation',
     },
     3: {
         title: 'National Seminar on Technology & Society',
@@ -73,6 +73,11 @@ const postSummaryEn: Record<number, { title: string; excerpt: string }> = {
         title: 'Faculty Establishes Partnerships with Three Partner Universities',
         excerpt:
             'Memorandum of Understanding signing covers student exchange programs and joint research initiatives.',
+    },
+    4: {
+        title: 'Community Service in Partner Village Continues',
+        excerpt:
+            'Lecturers and students provide digital literacy training for village MSME entrepreneurs.',
     },
 };
 

@@ -31,24 +31,18 @@ export default function ProgramStudi() {
                 variant="home-hero"
             />
 
-            <section className="py-12 md:py-16">
+            <section className="py-7 sm:py-10 md:py-12">
                 <div className="mx-auto max-w-6xl px-4 md:px-6">
                     {/* Tajuk pengantar */}
                     <Reveal>
-                        <div className="mb-8 max-w-2xl md:mb-10">
-                            <p className="mb-2 text-xs font-bold tracking-[0.18em] text-primary uppercase">
-                                {t(
-                                    'Program Pendidikan',
-                                    'Academic Programs',
-                                )}
-                            </p>
-                            <h2 className="text-2xl leading-tight font-extrabold tracking-tight text-foreground sm:text-3xl md:text-[34px]">
+                        <div className="mb-5 max-w-2xl sm:mb-7 md:mb-8">
+                            <h2 className="text-xl leading-snug font-extrabold tracking-tight text-amber-600 sm:text-3xl md:text-[34px] dark:text-brand-yellow">
                                 {t(
                                     'Temukan bidang yang sesuai dengan minat dan tujuan',
                                     'Find the field that matches your interests and goals',
                                 )}
                             </h2>
-                            <p className="mt-3 text-xs leading-relaxed font-medium text-foreground/85 sm:text-sm md:text-base md:font-normal md:text-foreground/75">
+                            <p className="mt-1.5 text-[11px] leading-snug font-medium text-foreground/80 sm:mt-3 sm:text-sm sm:leading-relaxed md:text-base md:font-normal md:text-foreground/75">
                                 {t(
                                     `${facultyName} menyelenggarakan ${studyPrograms.length} program sarjana yang mencakup matematika, kimia, biologi, fisika, dan informatika.`,
                                     `The ${facultyName} offers ${studyPrograms.length} undergraduate programs encompassing mathematics, chemistry, biology, physics, and informatics.`,
@@ -136,15 +130,15 @@ export default function ProgramStudi() {
 
                     {/* Panel informasi penerimaan mahasiswa baru */}
                     <Reveal delay={0.1}>
-                        <div className="mt-10 flex flex-col gap-5 rounded-none border-2 border-l-4 border-neutral-300/90 border-l-primary bg-muted/45 p-6 shadow-xs sm:flex-row sm:items-center sm:justify-between md:mt-12 md:p-7 dark:border-neutral-700 dark:border-l-primary dark:bg-neutral-900/50">
+                        <div className="mt-7 flex flex-col gap-3.5 rounded-none border-2 border-l-4 border-neutral-300/90 border-l-primary bg-muted/45 p-4 shadow-xs sm:mt-8 sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:p-6 md:mt-10 md:p-7 dark:border-neutral-700 dark:border-l-primary dark:bg-neutral-900/50">
                             <div className="max-w-2xl">
-                                <h3 className="text-base font-bold text-foreground md:text-lg">
+                                <h3 className="text-sm font-bold text-foreground sm:text-base md:text-lg">
                                     {t(
                                         'Informasi penerimaan mahasiswa',
                                         'Student admissions information',
                                     )}
                                 </h3>
-                                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                                <p className="mt-1 text-[11px] leading-snug text-muted-foreground sm:mt-1.5 sm:text-sm sm:leading-relaxed">
                                     {t(
                                         `Temukan informasi resmi mengenai jalur penerimaan, persyaratan, serta proses pendaftaran program sarjana di ${facultyName} ${site.university}.`,
                                         `Find official details on admission pathways, requirements, and undergraduate registration at the ${facultyName}, ${site.university}.`,

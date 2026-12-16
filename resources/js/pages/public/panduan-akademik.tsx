@@ -57,7 +57,7 @@ export default function PanduanAkademik({ guide }: Props) {
                 variant="home-hero"
             />
 
-            <section className="py-10 md:py-14">
+            <section className="py-6 sm:py-10 md:py-14">
                 <div className="mx-auto max-w-4xl px-4 md:px-6">
                     {/* Penampil Live Dokumen Google Drive */}
                     {guide && parsed ? (
@@ -139,8 +139,8 @@ export default function PanduanAkademik({ guide }: Props) {
                                 </h2>
                                 <p className="mt-1.5 max-w-md text-sm text-muted-foreground">
                                     {t(
-                                        'Belum ada tautan file Google Drive yang dipasang untuk halaman Pedoman Akademik.',
-                                        'No Google Drive file link has been configured for the Academic Guide page yet.',
+                                        'Dokumen Pedoman Akademik saat ini belum tersedia. Silakan periksa kembali secara berkala atau hubungi layanan akademik fakultas.',
+                                        'The Academic Guide document is not available yet. Please check back later or contact faculty academic services.',
                                     )}
                                 </p>
                             </div>

@@ -49,15 +49,18 @@ export function DnaAtomEmblem({
             let renderer: InstanceType<typeof THREE.WebGLRenderer>;
             try {
                 renderer = new THREE.WebGLRenderer({
-                    antialias: true,
+                    antialias: !decorative,
                     alpha: true,
-                    powerPreference: 'high-performance',
+                    powerPreference: 'default',
                 });
             } catch {
                 return;
             }
 
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            const maxDpr = decorative ? 1 : 1.5;
+            renderer.setPixelRatio(
+                Math.min(window.devicePixelRatio || 1, maxDpr),
+            );
             renderer.domElement.className = 'block size-full';
             container.appendChild(renderer.domElement);
 
@@ -436,17 +439,29 @@ export function DnaAtomEmblem({
                 return;
             }
 
+            const FRAME_INTERVAL_MS = 1000 / 30;
+            let lastFrameTime = performance.now();
+
             const tick = (now: number) => {
                 if (disposed) {
                     return;
                 }
-                const dt = (now - last) / 1000;
-                last = now;
-                if (inViewRef.current) {
-                    elapsed = (elapsed + dt) % LOOP_SECONDS;
-                    renderFrame(elapsed / LOOP_SECONDS);
-                }
                 rafId = window.requestAnimationFrame(tick);
+
+                if (document.hidden || !inViewRef.current) {
+                    last = now;
+                    return;
+                }
+
+                if (now - lastFrameTime < FRAME_INTERVAL_MS) {
+                    return;
+                }
+                lastFrameTime = now;
+
+                const dt = Math.min((now - last) / 1000, 0.1);
+                last = now;
+                elapsed = (elapsed + dt) % LOOP_SECONDS;
+                renderFrame(elapsed / LOOP_SECONDS);
             };
             rafId = window.requestAnimationFrame(tick);
 

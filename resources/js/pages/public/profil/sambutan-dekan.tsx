@@ -15,7 +15,7 @@ export default function SambutanDekan() {
         <>
             <Head title={t('Sambutan Dekan', "Dean's Welcome")} />
 
-            <section className="relative overflow-hidden py-12 md:py-16">
+            <section className="relative overflow-hidden py-7 sm:py-10 md:py-12">
                 {/* Dekorasi lembut latar belakang (radial-gradient ringan tanpa blur-3xl) */}
                 <div className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-[radial-gradient(circle,var(--primary-soft)_0%,transparent_70%)]" />
                 <div className="pointer-events-none absolute -bottom-24 -left-24 size-96 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--brand-yellow)_18%,transparent)_0%,transparent_70%)]" />
@@ -28,7 +28,7 @@ export default function SambutanDekan() {
                         />
                     </Reveal>
 
-                    <div className="mt-8 grid items-center gap-12 md:grid-cols-5 md:gap-16">
+                    <div className="mt-4 grid items-center gap-6 sm:mt-8 md:grid-cols-5 md:gap-12 lg:gap-16">
                         {/* Foto & Identitas Dekan */}
                         <Reveal className="md:col-span-2" y={32}>
                             <div className="flex flex-col items-center">
@@ -58,17 +58,17 @@ export default function SambutanDekan() {
                                 </CardContainer>
 
                                 {/* Keterangan Dekan di Bawah Foto */}
-                                <div className="mt-4 text-center">
-                                    <h3 className="text-lg font-bold text-foreground">
+                                <div className="mt-3 text-center sm:mt-4">
+                                    <h3 className="text-base font-bold text-foreground sm:text-lg">
                                         {site.dean.name}
                                     </h3>
-                                    <p className="mt-1 text-sm font-semibold text-primary">
+                                    <p className="mt-0.5 text-xs font-semibold text-primary sm:mt-1 sm:text-sm">
                                         {t(
                                             `Dekan ${facultyName}`,
                                             `Dean, ${facultyName}`,
                                         )}
                                     </p>
-                                    <p className="mt-0.5 text-xs text-muted-foreground">
+                                    <p className="mt-0.5 text-[11px] text-muted-foreground sm:text-xs">
                                         {site.university}
                                     </p>
                                 </div>
@@ -78,8 +78,8 @@ export default function SambutanDekan() {
                         {/* Naskah Sambutan Dekan */}
                         <Reveal className="md:col-span-3" delay={0.15}>
                             <div className="relative">
-                                <Quote className="absolute -top-3 -left-2 size-12 text-brand-yellow/40" />
-                                <div className="relative space-y-5 pl-8 text-base leading-relaxed text-foreground/85 md:text-lg">
+                                <Quote className="absolute -top-2 -left-1 size-8 text-brand-yellow/40 sm:-top-3 sm:-left-2 sm:size-12" />
+                                <div className="relative space-y-3 pl-5 text-xs leading-relaxed text-foreground/85 sm:space-y-5 sm:pl-8 sm:text-base md:text-lg">
                                     <p className="font-semibold text-primary">
                                         Assalamu&apos;alaikum warahmatullahi
                                         wabarakatuh.

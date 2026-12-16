@@ -3,6 +3,7 @@ import {
     ArrowRight,
     Award,
     CheckCircle2,
+    ChevronDown,
     Download,
     ExternalLink,
     FileText,
@@ -24,22 +25,213 @@ import {
     localizePortalTautan,
     localizeStandarMutu,
 } from '@/i18n/collections';
+import { parseGDriveUrl } from '@/lib/gdrive';
 
 type TabType = 'layanan' | 'mutu';
 
-type Props = {
-    initialTab?: TabType;
+export type ServicePortalProp = {
+    id: number;
+    name: string;
+    nameEn?: string | null;
+    description: string;
+    descriptionEn?: string | null;
+    url: string;
 };
 
-export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
+export type ServiceFlowProp = {
+    id?: number;
+    step: number;
+    title: string;
+    titleEn?: string | null;
+    desc: string;
+    descEn?: string | null;
+};
+
+export type AdministrativeServiceProp = {
+    id: string;
+    dbId?: number;
+    title: string;
+    titleEn?: string | null;
+    description: string;
+    descriptionEn?: string | null;
+    requirements: string[];
+    requirementsEn?: string[] | null;
+    targetUrl?: string | null;
+    isExternal?: boolean;
+};
+
+export type SpmiProfileProp = {
+    title: string;
+    titleEn?: string | null;
+    description: string;
+    descriptionEn?: string | null;
+    cycleLabel: string;
+    cycleLabelEn?: string | null;
+    auditLabel: string;
+    auditLabelEn?: string | null;
+    achievementValue: string;
+    achievementLabel: string;
+    achievementLabelEn?: string | null;
+    achievementPeriod: string;
+    achievementPeriodEn?: string | null;
+};
+
+export type QualityStandardProp = {
+    id: number | string;
+    title: string;
+    titleEn?: string | null;
+    desc: string;
+    descEn?: string | null;
+    documentUrl?: string | null;
+    downloadUrl?: string | null;
+};
+
+type Props = {
+    initialTab?: TabType;
+    portals?: ServicePortalProp[] | null;
+    flows?: ServiceFlowProp[] | null;
+    services?: AdministrativeServiceProp[] | null;
+    spmiProfile?: SpmiProfileProp | null;
+    qualityStandards?: QualityStandardProp[] | null;
+};
+
+export default function LayananAdministrasi({
+    initialTab = 'layanan',
+    portals,
+    flows,
+    services,
+    spmiProfile,
+    qualityStandards,
+}: Props) {
     const { language, t } = useLanguage();
     const [activeTab, setActiveTab] = useState<TabType>(initialTab);
     const [searchLayanan, setSearchLayanan] = useState<string>('');
+    const [openReqIds, setOpenReqIds] = useState<Record<string, boolean>>({});
 
-    const localizedPortals = localizePortalTautan(portalTautan, language);
-    const localizedAlur = localizeAlurLayanan(alurLayanan, language);
-    const localizedLayanan = localizeDaftarLayanan(daftarLayanan, language);
-    const localizedMutu = localizeStandarMutu(standarMutu, language);
+    function toggleRequirements(id: string) {
+        setOpenReqIds((prev) => ({
+            ...prev,
+            [id]: !prev[id],
+        }));
+    }
+
+    const localizedPortals = portals
+        ? portals.map((portal) => ({
+              id: portal.id,
+              name:
+                  language === 'en' && portal.nameEn
+                      ? portal.nameEn
+                      : portal.name,
+              description:
+                  language === 'en' && portal.descriptionEn
+                      ? portal.descriptionEn
+                      : portal.description,
+              url: portal.url,
+          }))
+        : localizePortalTautan(portalTautan, language).map((portal, idx) => ({
+              id: idx + 1,
+              name: portal.name,
+              description: portal.description,
+              url: portal.url,
+          }));
+
+    const localizedAlur = flows
+        ? flows.map((alur) => ({
+              step: alur.step,
+              title:
+                  language === 'en' && alur.titleEn ? alur.titleEn : alur.title,
+              desc: language === 'en' && alur.descEn ? alur.descEn : alur.desc,
+          }))
+        : localizeAlurLayanan(alurLayanan, language);
+
+    const localizedLayanan = services
+        ? services.map((item) => ({
+              id: item.id,
+              title:
+                  language === 'en' && item.titleEn ? item.titleEn : item.title,
+              description:
+                  language === 'en' && item.descriptionEn
+                      ? item.descriptionEn
+                      : item.description,
+              requirements:
+                  language === 'en' &&
+                  item.requirementsEn &&
+                  item.requirementsEn.length > 0
+                      ? item.requirementsEn
+                      : item.requirements,
+              targetUrl: item.targetUrl ?? null,
+              isExternal: item.isExternal ?? true,
+          }))
+        : localizeDaftarLayanan(daftarLayanan, language).map((item) => ({
+              id: item.id,
+              title: item.title,
+              description: item.description,
+              requirements: item.requirements,
+              targetUrl: item.targetUrl ?? null,
+              isExternal: item.isExternal ?? true,
+          }));
+
+    const spmiOverview = {
+        title: spmiProfile
+            ? language === 'en' && spmiProfile.titleEn
+                ? spmiProfile.titleEn
+                : spmiProfile.title
+            : t(
+                  'Sistem Penjaminan Mutu Internal (SPMI)',
+                  'Internal Quality Assurance System (SPMI)',
+              ),
+        description: spmiProfile
+            ? language === 'en' && spmiProfile.descriptionEn
+                ? spmiProfile.descriptionEn
+                : spmiProfile.description
+            : t(
+                  'Gugus Penjaminan Mutu FST memastikan siklus penetapan, pelaksanaan, evaluasi, pengendalian, dan peningkatan (PPEPP) standar pendidikan tinggi berjalan secara konsisten di seluruh program studi.',
+                  'The FST Quality Assurance Unit ensures that the PPEPP cycle (Setting, Implementation, Evaluation, Control, and Improvement) of higher education standards operates consistently across every study program.',
+              ),
+        cycleLabel: spmiProfile
+            ? language === 'en' && spmiProfile.cycleLabelEn
+                ? spmiProfile.cycleLabelEn
+                : spmiProfile.cycleLabel
+            : t('Siklus PPEPP Aktif', 'Active PPEPP Cycle'),
+        auditLabel: spmiProfile
+            ? language === 'en' && spmiProfile.auditLabelEn
+                ? spmiProfile.auditLabelEn
+                : spmiProfile.auditLabel
+            : t(
+                  'Audit Mutu Internal (AMI) Tahunan',
+                  'Annual Internal Quality Audit (AMI)',
+              ),
+        achievementValue: spmiProfile?.achievementValue ?? '98.2%',
+        achievementLabel: spmiProfile
+            ? language === 'en' && spmiProfile.achievementLabelEn
+                ? spmiProfile.achievementLabelEn
+                : spmiProfile.achievementLabel
+            : t('Ketercapaian Standar SPMI', 'SPMI Standard Achievement'),
+        achievementPeriod: spmiProfile
+            ? language === 'en' && spmiProfile.achievementPeriodEn
+                ? spmiProfile.achievementPeriodEn
+                : spmiProfile.achievementPeriod
+            : t(
+                  'Berdasarkan hasil AMI Periode 2025/2026',
+                  'Based on 2025/2026 AMI Audit Results',
+              ),
+    };
+
+    const localizedMutu = qualityStandards
+        ? qualityStandards.map((doc) => ({
+              id: doc.id,
+              title: language === 'en' && doc.titleEn ? doc.titleEn : doc.title,
+              desc: language === 'en' && doc.descEn ? doc.descEn : doc.desc,
+              documentUrl: doc.documentUrl ?? null,
+              downloadUrl: doc.downloadUrl ?? null,
+          }))
+        : localizeStandarMutu(standarMutu, language).map((doc) => ({
+              id: doc.id,
+              title: doc.title,
+              desc: doc.desc,
+              documentUrl: doc.documentUrl ?? null,
+              downloadUrl: null as string | null,
+          }));
 
     const filteredLayanan = localizedLayanan.filter((item) => {
         const q = searchLayanan.trim().toLowerCase();
@@ -61,22 +253,16 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
             />
 
             {/* Hero Section */}
-            <section className="relative overflow-hidden bg-gradient-to-br from-surface-purple via-primary to-primary/85 py-12 md:py-16 dark:from-surface-purple dark:via-[#2b0b47] dark:to-neutral-950">
+            <section className="relative overflow-hidden bg-gradient-to-br from-surface-purple via-primary to-primary/85 py-7 sm:py-10 md:py-16 dark:from-surface-purple dark:via-[#2b0b47] dark:to-neutral-950">
                 <div className="relative mx-auto max-w-5xl px-4 text-center md:px-6">
-                    <Reveal>
-                        <p className="mb-2 text-xs font-bold tracking-[0.2em] text-brand-yellow uppercase">
-                            {t(
-                                'Pelayanan Publik Prima & Transparan',
-                                'Excellent & Transparent Public Service',
-                            )}
-                        </p>
-                        <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl md:text-5xl">
+                    <Reveal disableOnMobile>
+                        <h1 className="text-2xl leading-tight font-extrabold tracking-tight text-white sm:text-4xl md:text-5xl">
                             {t(
                                 'Layanan Administrasi & Penjaminan Mutu',
                                 'Administrative Services & Quality Assurance',
                             )}
                         </h1>
-                        <p className="mx-auto mt-4 max-w-3xl text-base text-white/80 md:text-lg">
+                        <p className="mx-auto mt-2 max-w-3xl text-[11px] leading-snug text-white/85 sm:mt-4 sm:text-base sm:leading-relaxed md:text-lg">
                             {t(
                                 'Portal terpadu pengurusan administrasi online dan sistem penjaminan mutu pendidikan yang transparan, akuntabel, dan bebas pungutan liar.',
                                 'An integrated portal for online administrative services and transparent, accountable, extortion-free educational quality assurance.',
@@ -87,7 +273,7 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
             </section>
 
             {/* Navigasi Tab Sticky */}
-            <div className="sticky top-0 z-20 border-b border-border bg-background/95 shadow-sm backdrop-blur-md">
+            <div className="sticky top-0 z-20 border-b border-border bg-background shadow-sm">
                 <div className="no-scrollbar mx-auto flex max-w-7xl items-center justify-center overflow-x-auto px-4 py-3 md:px-6">
                     <div className="flex items-center gap-2">
                         <button
@@ -128,24 +314,18 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
             </div>
 
             {/* Isi Konten Berdasarkan Tab */}
-            <main className="min-h-[60vh] bg-muted/25 py-12 md:py-20 dark:bg-background">
+            <main className="min-h-[60vh] bg-muted/25 py-7 sm:py-10 md:py-12 dark:bg-background">
                 <div className="mx-auto max-w-7xl px-4 md:px-6">
                     {/* ============================================================== */}
                     {/* TAB 1: LAYANAN ADMINISTRASI ONLINE */}
                     {/* ============================================================== */}
                     {activeTab === 'layanan' && (
-                        <div className="space-y-16">
+                        <div className="space-y-8 sm:space-y-10">
                             {/* Portal Sistem Terintegrasi */}
                             <section>
-                                <Reveal>
-                                    <div className="mb-6">
-                                        <p className="text-xs font-bold tracking-[0.18em] text-primary uppercase">
-                                            {t(
-                                                'Akses Cepat Sistem Informasi',
-                                                'Information System Quick Access',
-                                            )}
-                                        </p>
-                                        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+                                <Reveal disableOnMobile>
+                                    <div className="mb-4 sm:mb-5">
+                                        <h2 className="text-xl leading-snug font-extrabold tracking-tight text-amber-600 sm:text-2xl md:text-3xl dark:text-brand-yellow">
                                             {t(
                                                 'Portal Akademik & Kemahasiswaan',
                                                 'Academic & Student Portals',
@@ -154,29 +334,27 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                                     </div>
                                 </Reveal>
 
-                                <div className="grid gap-6 md:grid-cols-3">
+                                <div className="grid gap-3.5 sm:gap-6 md:grid-cols-3">
                                     {localizedPortals.map((portal, idx) => (
                                         <Reveal
-                                            key={portal.name}
+                                            disableOnMobile
+                                            key={portal.id}
                                             delay={0.05 * idx}
                                         >
                                             <a
                                                 href={portal.url}
                                                 target="_blank"
                                                 rel="noreferrer"
-                                                className="group flex h-full flex-col justify-between rounded-2xl border border-border/80 bg-card p-6 shadow-sm transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10"
+                                                className="group flex h-full flex-col justify-between rounded-2xl border border-border/80 bg-card p-4 shadow-sm transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10 sm:p-6"
                                             >
                                                 <div>
-                                                    <div className="flex items-center justify-between">
-                                                        <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary">
-                                                            {portal.badge}
-                                                        </span>
-                                                        <ExternalLink className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" />
+                                                    <div className="flex items-start justify-between gap-2">
+                                                        <h3 className="text-base font-bold text-foreground transition-colors group-hover:text-primary sm:text-lg">
+                                                            {portal.name}
+                                                        </h3>
+                                                        <ExternalLink className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" />
                                                     </div>
-                                                    <h3 className="mt-4 text-lg font-bold text-foreground transition-colors group-hover:text-primary">
-                                                        {portal.name}
-                                                    </h3>
-                                                    <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                                                    <p className="mt-1.5 text-[11px] leading-snug text-muted-foreground sm:mt-2 sm:text-xs sm:leading-relaxed">
                                                         {portal.description}
                                                     </p>
                                                 </div>
@@ -197,16 +375,10 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
 
                             {/* Alur Prosedur Layanan 4 Langkah */}
                             <section>
-                                <Reveal>
-                                    <div className="rounded-3xl border border-primary/20 bg-gradient-to-br from-primary-soft/40 to-card p-6 md:p-10">
+                                <Reveal disableOnMobile>
+                                    <div className="rounded-3xl border border-primary/20 bg-gradient-to-br from-primary-soft/40 to-card p-6 md:p-8">
                                         <div className="text-center">
-                                            <span className="text-xs font-bold tracking-widest text-primary uppercase">
-                                                {t(
-                                                    'Standar Operasional Prosedur',
-                                                    'Standard Operating Procedure',
-                                                )}
-                                            </span>
-                                            <h2 className="mt-1 text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+                                            <h2 className="text-2xl font-bold tracking-tight text-amber-600 md:text-3xl dark:text-brand-yellow">
                                                 {t(
                                                     'Alur Pelayanan Administrasi FST',
                                                     'FST Administrative Service Workflow',
@@ -244,16 +416,10 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
 
                             {/* Katalog Layanan Surat & Dokumen */}
                             <section>
-                                <Reveal>
-                                    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+                                <Reveal disableOnMobile>
+                                    <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
                                         <div>
-                                            <p className="text-xs font-bold tracking-[0.18em] text-primary uppercase">
-                                                {t(
-                                                    'Pengajuan Mandiri',
-                                                    'Self-Service Requests',
-                                                )}
-                                            </p>
-                                            <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+                                            <h2 className="text-2xl font-bold tracking-tight text-amber-600 md:text-3xl dark:text-brand-yellow">
                                                 {t(
                                                     'Katalog Layanan Surat & Perizinan',
                                                     'Correspondence & Permit Service Catalog',
@@ -312,75 +478,128 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                                     </div>
                                 ) : (
                                     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                                        {filteredLayanan.map((layanan, i) => (
-                                            <Reveal
-                                                key={layanan.id}
-                                                delay={0.05 * i}
-                                            >
-                                                <div className="flex h-full flex-col justify-between rounded-2xl border border-border/80 bg-card p-6 shadow-sm transition-all hover:shadow-lg">
-                                                    <div>
-                                                        <h3 className="text-base font-bold text-foreground">
-                                                            {layanan.title}
-                                                        </h3>
-                                                        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                                                            {
-                                                                layanan.description
-                                                            }
-                                                        </p>
+                                        {filteredLayanan.map((layanan, i) => {
+                                            const isReqOpen = Boolean(
+                                                openReqIds[layanan.id],
+                                            );
 
-                                                        {/* Syarat Berkas */}
-                                                        <div className="mt-4 border-t border-border/70 pt-3">
-                                                            <p className="mb-2 text-[11px] font-bold tracking-wider text-foreground uppercase">
-                                                                {t(
-                                                                    'Persyaratan Berkas:',
-                                                                    'Required Documents:',
-                                                                )}
-                                                            </p>
-                                                            <ul className="space-y-1.5 text-xs text-muted-foreground">
-                                                                {layanan.requirements.map(
-                                                                    (
-                                                                        req,
-                                                                        idx,
-                                                                    ) => (
-                                                                        <li
-                                                                            key={
-                                                                                idx
-                                                                            }
-                                                                            className="flex items-start gap-1.5"
-                                                                        >
-                                                                            <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                                                                            <span>
-                                                                                {
-                                                                                    req
-                                                                                }
-                                                                            </span>
-                                                                        </li>
-                                                                    ),
-                                                                )}
-                                                            </ul>
-                                                        </div>
-                                                    </div>
-
-                                                    <div className="mt-6 border-t border-border/70 pt-4">
-                                                        <a
-                                                            href={
-                                                                layanan.targetUrl
-                                                            }
-                                                            target="_blank"
-                                                            rel="noreferrer"
-                                                            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-xs font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90"
-                                                        >
-                                                            <span>
+                                            return (
+                                                <Reveal
+                                                    disableOnMobile
+                                                    key={layanan.id}
+                                                    delay={0.05 * i}
+                                                >
+                                                    <div className="flex h-full flex-col justify-between rounded-2xl border border-border/80 bg-card p-6 shadow-sm transition-all hover:shadow-lg">
+                                                        <div>
+                                                            <h3 className="text-base font-bold text-foreground">
+                                                                {layanan.title}
+                                                            </h3>
+                                                            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                                                                 {
-                                                                    layanan.ctaLabel
+                                                                    layanan.description
                                                                 }
-                                                            </span>
-                                                            <ExternalLink className="size-3.5" />
-                                                        </a>
+                                                            </p>
+
+                                                            {/* Syarat Berkas (Gulir Buka-Tutup) */}
+                                                            {layanan.requirements
+                                                                .length > 0 && (
+                                                                <div className="mt-4 border-t border-border/70 pt-3">
+                                                                    <button
+                                                                        type="button"
+                                                                        aria-expanded={
+                                                                            isReqOpen
+                                                                        }
+                                                                        onClick={() =>
+                                                                            toggleRequirements(
+                                                                                layanan.id,
+                                                                            )
+                                                                        }
+                                                                        className="flex w-full items-center justify-between gap-2 rounded-lg border border-border/70 bg-muted/40 px-3 py-2 text-left text-[11px] font-bold tracking-wider text-foreground uppercase transition-colors hover:border-primary/40 hover:bg-primary-soft/50"
+                                                                    >
+                                                                        <span>
+                                                                            {t(
+                                                                                'Persyaratan Berkas',
+                                                                                'Required Documents',
+                                                                            )}{' '}
+                                                                            (
+                                                                            {
+                                                                                layanan
+                                                                                    .requirements
+                                                                                    .length
+                                                                            }
+                                                                            )
+                                                                        </span>
+                                                                        <ChevronDown
+                                                                            className={`size-4 shrink-0 text-primary transition-transform duration-200 ${
+                                                                                isReqOpen
+                                                                                    ? 'rotate-180'
+                                                                                    : ''
+                                                                            }`}
+                                                                        />
+                                                                    </button>
+
+                                                                    {isReqOpen && (
+                                                                        <ul className="mt-2.5 space-y-1.5 text-xs text-muted-foreground">
+                                                                            {layanan.requirements.map(
+                                                                                (
+                                                                                    req,
+                                                                                    idx,
+                                                                                ) => (
+                                                                                    <li
+                                                                                        key={
+                                                                                            idx
+                                                                                        }
+                                                                                        className="flex items-start gap-1.5"
+                                                                                    >
+                                                                                        <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                                                                                        <span>
+                                                                                            {
+                                                                                                req
+                                                                                            }
+                                                                                        </span>
+                                                                                    </li>
+                                                                                ),
+                                                                            )}
+                                                                        </ul>
+                                                                    )}
+                                                                </div>
+                                                            )}
+                                                        </div>
+
+                                                        {layanan.targetUrl && (
+                                                            <div className="mt-5 border-t border-border/70 pt-4">
+                                                                <a
+                                                                    href={
+                                                                        layanan.targetUrl
+                                                                    }
+                                                                    target={
+                                                                        layanan.isExternal
+                                                                            ? '_blank'
+                                                                            : undefined
+                                                                    }
+                                                                    rel={
+                                                                        layanan.isExternal
+                                                                            ? 'noreferrer'
+                                                                            : undefined
+                                                                    }
+                                                                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-xs font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90"
+                                                                >
+                                                                    <span>
+                                                                        {t(
+                                                                            'Ajukan',
+                                                                            'Apply',
+                                                                        )}
+                                                                    </span>
+                                                                    {layanan.isExternal && (
+                                                                        <ExternalLink className="size-3.5" />
+                                                                    )}
+                                                                </a>
+                                                            </div>
+                                                        )}
                                                     </div>
-                                                </div>
-                                            </Reveal>
-                                        ))}
+                                                </Reveal>
+                                            );
+                                        })}
                                     </div>
                                 )}
                             </section>
@@ -391,46 +610,28 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                     {/* TAB 2: PENJAMINAN MUTU (SPMI) */}
                     {/* ============================================================== */}
                     {activeTab === 'mutu' && (
-                        <div className="space-y-16">
+                        <div className="space-y-8 sm:space-y-10">
                             {/* Pengantar SPMI */}
-                            <Reveal>
-                                <div className="grid gap-8 rounded-3xl border border-border/80 bg-card p-6 shadow-sm md:grid-cols-12 md:p-10">
+                            <Reveal disableOnMobile>
+                                <div className="grid gap-6 rounded-3xl border border-border/80 bg-card p-6 shadow-sm md:grid-cols-12 md:p-8">
                                     <div className="md:col-span-8">
-                                        <span className="text-xs font-bold tracking-widest text-primary uppercase">
-                                            {t(
-                                                'Gugus Penjaminan Mutu (GPM)',
-                                                'Quality Assurance Unit (GPM)',
-                                            )}
-                                        </span>
-                                        <h2 className="mt-2 text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-                                            {t(
-                                                'Sistem Penjaminan Mutu Internal (SPMI)',
-                                                'Internal Quality Assurance System (SPMI)',
-                                            )}
+                                        <h2 className="text-2xl font-bold tracking-tight text-amber-600 md:text-3xl dark:text-brand-yellow">
+                                            {spmiOverview.title}
                                         </h2>
                                         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                                            {t(
-                                                'Gugus Penjaminan Mutu FST memastikan siklus penetapan, pelaksanaan, evaluasi, pengendalian, dan peningkatan (PPEPP) standar pendidikan tinggi berjalan secara konsisten di seluruh program studi.',
-                                                'The FST Quality Assurance Unit ensures that the PPEPP cycle (Setting, Implementation, Evaluation, Control, and Improvement) of higher education standards operates consistently across every study program.',
-                                            )}
+                                            {spmiOverview.description}
                                         </p>
                                         <div className="mt-6 flex flex-wrap gap-4 text-xs font-semibold">
                                             <div className="flex items-center gap-2 rounded-xl bg-muted px-3.5 py-2">
                                                 <Award className="size-4 text-primary" />
                                                 <span>
-                                                    {t(
-                                                        'Siklus PPEPP Aktif',
-                                                        'Active PPEPP Cycle',
-                                                    )}
+                                                    {spmiOverview.cycleLabel}
                                                 </span>
                                             </div>
                                             <div className="flex items-center gap-2 rounded-xl bg-muted px-3.5 py-2">
                                                 <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400" />
                                                 <span>
-                                                    {t(
-                                                        'Audit Mutu Internal (AMI) Tahunan',
-                                                        'Annual Internal Quality Audit (AMI)',
-                                                    )}
+                                                    {spmiOverview.auditLabel}
                                                 </span>
                                             </div>
                                         </div>
@@ -438,19 +639,13 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                                     <div className="flex items-center justify-center md:col-span-4">
                                         <div className="rounded-2xl border border-primary/20 bg-primary-soft p-6 text-center">
                                             <p className="text-3xl font-black text-primary">
-                                                98.2%
+                                                {spmiOverview.achievementValue}
                                             </p>
                                             <p className="mt-1 text-xs font-bold text-foreground">
-                                                {t(
-                                                    'Ketercapaian Standar SPMI',
-                                                    'SPMI Standard Achievement',
-                                                )}
+                                                {spmiOverview.achievementLabel}
                                             </p>
                                             <p className="mt-1 text-[11px] text-muted-foreground">
-                                                {t(
-                                                    'Berdasarkan hasil AMI Periode 2025/2026',
-                                                    'Based on 2025/2026 AMI Audit Results',
-                                                )}
+                                                {spmiOverview.achievementPeriod}
                                             </p>
                                         </div>
                                     </div>
@@ -459,15 +654,9 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
 
                             {/* Daftar Dokumen Standar Mutu */}
                             <section>
-                                <Reveal>
-                                    <div className="mb-6">
-                                        <p className="text-xs font-bold tracking-[0.18em] text-primary uppercase">
-                                            {t(
-                                                'Arsip Resmi',
-                                                'Official Archive',
-                                            )}
-                                        </p>
-                                        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+                                <Reveal disableOnMobile>
+                                    <div className="mb-5">
+                                        <h2 className="text-2xl font-bold tracking-tight text-amber-600 md:text-3xl dark:text-brand-yellow">
                                             {t(
                                                 'Dokumen Standar & Laporan Mutu',
                                                 'Quality Standards & Audit Reports',
@@ -477,53 +666,83 @@ export default function LayananAdministrasi({ initialTab = 'layanan' }: Props) {
                                 </Reveal>
 
                                 <div className="grid gap-6 sm:grid-cols-2">
-                                    {localizedMutu.map((doc, idx) => (
-                                        <Reveal
-                                            key={doc.code}
-                                            delay={0.05 * idx}
-                                        >
-                                            <div className="flex h-full flex-col justify-between rounded-2xl border border-border/80 bg-card p-6 shadow-sm transition-all hover:shadow-md">
-                                                <div>
-                                                    <div className="flex items-center justify-between border-b border-border/70 pb-3">
-                                                        <span className="font-mono text-xs font-bold text-primary">
-                                                            {doc.code}
-                                                        </span>
-                                                        <span className="text-[11px] font-semibold text-muted-foreground">
-                                                            {doc.fileType} •{' '}
-                                                            {doc.fileSize}
-                                                        </span>
+                                    {localizedMutu.map((doc, idx) => {
+                                        const parsedDrive = doc.documentUrl
+                                            ? parseGDriveUrl(doc.documentUrl)
+                                            : null;
+                                        const downloadHref =
+                                            parsedDrive?.downloadUrl ??
+                                            doc.downloadUrl ??
+                                            doc.documentUrl ??
+                                            null;
+                                        const isExternalDownload = downloadHref
+                                            ? /^https?:\/\//i.test(
+                                                  downloadHref,
+                                              ) || Boolean(parsedDrive)
+                                            : false;
+
+                                        return (
+                                            <Reveal
+                                                disableOnMobile
+                                                key={doc.id}
+                                                delay={0.05 * idx}
+                                            >
+                                                <div className="flex h-full flex-col justify-between rounded-2xl border border-border/80 bg-card p-6 shadow-sm transition-all hover:shadow-md">
+                                                    <div>
+                                                        <h3 className="text-base font-bold text-foreground">
+                                                            {doc.title}
+                                                        </h3>
+                                                        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                                                            {doc.desc}
+                                                        </p>
                                                     </div>
-                                                    <h3 className="mt-3 text-base font-bold text-foreground">
-                                                        {doc.title}
-                                                    </h3>
-                                                    <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                                                        {doc.desc}
-                                                    </p>
+                                                    <div className="mt-5 border-t border-border/70 pt-3">
+                                                        {downloadHref ? (
+                                                            <a
+                                                                href={
+                                                                    downloadHref
+                                                                }
+                                                                target={
+                                                                    isExternalDownload
+                                                                        ? '_blank'
+                                                                        : undefined
+                                                                }
+                                                                rel={
+                                                                    isExternalDownload
+                                                                        ? 'noopener noreferrer'
+                                                                        : undefined
+                                                                }
+                                                                download={
+                                                                    !isExternalDownload
+                                                                        ? ''
+                                                                        : undefined
+                                                                }
+                                                                className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
+                                                            >
+                                                                <Download className="size-3.5" />
+                                                                <span>
+                                                                    {t(
+                                                                        'Unduh Dokumen Standar',
+                                                                        'Download Standard Document',
+                                                                    )}
+                                                                </span>
+                                                            </a>
+                                                        ) : (
+                                                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                                                                <FileText className="size-3.5" />
+                                                                <span>
+                                                                    {t(
+                                                                        'Dokumen belum tersedia',
+                                                                        'Document not yet available',
+                                                                    )}
+                                                                </span>
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                 </div>
-                                                <div className="mt-5 border-t border-border/70 pt-3">
-                                                    <button
-                                                        onClick={() =>
-                                                            alert(
-                                                                t(
-                                                                    `Mengunduh dokumen: ${doc.title}`,
-                                                                    `Downloading document: ${doc.title}`,
-                                                                ),
-                                                            )
-                                                        }
-                                                        className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
-                                                    >
-                                                        <Download className="size-3.5" />
-                                                        <span>
-                                                            {t(
-                                                                'Unduh Dokumen Standar',
-                                                                'Download Standard Document',
-                                                            )}
-                                                        </span>
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </Reveal>
-                                    ))}
+                                            </Reveal>
+                                        );
+                                    })}
                                 </div>
                             </section>
                         </div>

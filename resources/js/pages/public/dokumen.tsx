@@ -1,7 +1,14 @@
 import { Head } from '@inertiajs/react';
-import { Download, FileText, Search, X } from 'lucide-react';
+import { ChevronRight, Download, FileText, Search, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Reveal } from '@/components/motion/reveal';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import {
     allDocuments,
     documentCategoriesList,
@@ -20,6 +27,7 @@ export default function Dokumen({ documents = allDocuments }: DokumenProps) {
     const { language, t } = useLanguage();
     const [search, setSearch] = useState('');
     const [selectedCategory, setSelectedCategory] = useState<string>('Semua');
+    const [selectedDocId, setSelectedDocId] = useState<number | null>(null);
 
     const localizedList = useLocalizedDocuments(documents, language);
 
@@ -50,7 +58,7 @@ export default function Dokumen({ documents = allDocuments }: DokumenProps) {
         });
     }, [language, localizedDocs, search, selectedCategory]);
 
-    function handleDownload(doc: (typeof allDocuments)[0]) {
+    function handleDownload(doc: DocumentItem) {
         alert(
             t(
                 `Mengunduh berkas resmi: "${doc.title}" (${doc.fileType} - ${doc.fileSize}).`,
@@ -58,6 +66,12 @@ export default function Dokumen({ documents = allDocuments }: DokumenProps) {
             ),
         );
     }
+
+    const selectedDoc =
+        selectedDocId !== null
+            ? (localizedDocs.find(({ raw }) => raw.id === selectedDocId)
+                  ?.localized ?? null)
+            : null;
 
     return (
         <>
@@ -69,19 +83,13 @@ export default function Dokumen({ documents = allDocuments }: DokumenProps) {
             />
 
             {/* Hero Section */}
-            <section className="relative overflow-hidden bg-gradient-to-br from-surface-purple via-primary to-primary/85 py-12 md:py-16 dark:from-surface-purple dark:via-[#2b0b47] dark:to-neutral-950">
+            <section className="relative overflow-hidden bg-gradient-to-br from-surface-purple via-primary to-primary/85 py-7 sm:py-10 md:py-16 dark:from-surface-purple dark:via-[#2b0b47] dark:to-neutral-950">
                 <div className="relative mx-auto max-w-4xl px-4 text-center md:px-6">
-                    <Reveal>
-                        <p className="mb-2 text-xs font-bold tracking-[0.2em] text-brand-yellow uppercase">
-                            {t(
-                                'Pusat Repositori Berkas Resmi',
-                                'Official Document Repository Center',
-                            )}
-                        </p>
-                        <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl md:text-5xl">
+                    <Reveal disableOnMobile>
+                        <h1 className="text-2xl leading-tight font-extrabold tracking-tight text-white sm:text-4xl md:text-5xl">
                             {t('Unduhan Dokumen FST', 'FST Document Downloads')}
                         </h1>
-                        <p className="mx-auto mt-4 max-w-2xl text-base text-white/80 md:text-lg">
+                        <p className="mx-auto mt-2 max-w-2xl text-[11px] leading-snug text-white/85 sm:mt-4 sm:text-base sm:leading-relaxed md:text-lg">
                             {t(
                                 'Akses mudah ke formulir akademik, buku pedoman skripsi & kerja praktik, surat keputusan dekan, dan sertifikat akreditasi program studi.',
                                 'Easy access to academic forms, thesis & internship handbooks, dean decrees, and study program accreditation certificates.',
@@ -90,9 +98,9 @@ export default function Dokumen({ documents = allDocuments }: DokumenProps) {
                     </Reveal>
 
                     {/* Kolom Pencarian */}
-                    <Reveal delay={0.1}>
-                        <div className="relative mx-auto mt-8 max-w-lg">
-                            <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-white/50" />
+                    <Reveal disableOnMobile delay={0.1}>
+                        <div className="relative mx-auto mt-4 max-w-lg sm:mt-8">
+                            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-white/50 sm:left-4 sm:size-5" />
                             <input
                                 type="text"
                                 value={search}
@@ -101,7 +109,7 @@ export default function Dokumen({ documents = allDocuments }: DokumenProps) {
                                     'Cari nama formulir, pedoman skripsi, atau SK...',
                                     'Search forms, thesis guidelines, or decrees...',
                                 )}
-                                className="h-12 w-full rounded-full border border-white/20 bg-white/10 pr-12 pl-11 text-sm text-white backdrop-blur-sm transition-all outline-none placeholder:text-white/50 focus:border-brand-yellow focus:bg-white/15 focus:ring-2 focus:ring-brand-yellow/30"
+                                className="h-10 w-full rounded-full border border-white/20 bg-white/10 pr-10 pl-10 text-xs text-white backdrop-blur-sm transition-all outline-none placeholder:text-white/50 focus:border-brand-yellow focus:bg-white/15 focus:ring-2 focus:ring-brand-yellow/30 sm:h-12 sm:pr-12 sm:pl-11 sm:text-sm"
                             />
                             {search && (
                                 <button
@@ -117,7 +125,7 @@ export default function Dokumen({ documents = allDocuments }: DokumenProps) {
             </section>
 
             {/* Filter Kategori Sticky */}
-            <div className="sticky top-0 z-20 border-b border-border bg-background/95 shadow-sm backdrop-blur-md">
+            <div className="sticky top-0 z-20 border-b border-border bg-background shadow-sm">
                 <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 md:px-6">
                     <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto py-0.5">
                         <span className="mr-1 hidden text-xs font-bold tracking-wider text-muted-foreground uppercase sm:inline-block">
@@ -153,7 +161,7 @@ export default function Dokumen({ documents = allDocuments }: DokumenProps) {
             </div>
 
             {/* List Dokumen */}
-            <main className="min-h-[50vh] bg-muted/25 py-10 md:py-14 dark:bg-background">
+            <main className="min-h-[50vh] bg-muted/25 py-6 sm:py-8 md:py-12 dark:bg-background">
                 <div className="mx-auto max-w-5xl px-4 md:px-6">
                     <div className="mb-6 flex items-center justify-between">
                         <p className="text-xs font-semibold text-muted-foreground">
@@ -190,12 +198,12 @@ export default function Dokumen({ documents = allDocuments }: DokumenProps) {
                                 const isPdf = doc.fileType === 'PDF';
                                 const isWord = doc.fileType === 'DOCX';
                                 return (
-                                    <Reveal key={doc.id} delay={0.04 * idx}>
-                                        <div className="flex h-full flex-col justify-between rounded-2xl border border-border/80 bg-card p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/5">
+                                    <Reveal disableOnMobile key={doc.id} delay={0.04 * idx}>
+                                        <div className="flex h-full flex-col justify-between rounded-2xl border border-border/80 bg-card p-4 shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/5 sm:p-6">
                                             <div>
-                                                <div className="flex items-center justify-between border-b border-border/70 pb-3">
+                                                <div className="flex items-center justify-between border-b border-border/70 pb-2.5 sm:pb-3">
                                                     <span
-                                                        className={`rounded-lg px-2.5 py-0.5 text-[11px] font-black tracking-wider ${
+                                                        className={`rounded-lg px-2 py-0.5 text-[10px] font-black tracking-wider sm:px-2.5 sm:text-[11px] ${
                                                             isPdf
                                                                 ? 'border border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300'
                                                                 : isWord
@@ -210,57 +218,97 @@ export default function Dokumen({ documents = allDocuments }: DokumenProps) {
                                                     </span>
                                                 </div>
 
-                                                <span className="mt-3 inline-block rounded-full bg-primary-soft px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-primary uppercase">
+                                                <span className="mt-2.5 inline-block rounded-full bg-primary-soft px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-primary uppercase sm:mt-3">
                                                     {translateCategory(
                                                         doc.category,
                                                         language,
                                                     )}
                                                 </span>
 
-                                                <h3 className="mt-2 text-sm leading-snug font-bold text-foreground">
+                                                <h3 className="mt-1.5 text-sm leading-snug font-bold text-foreground sm:mt-2">
                                                     {doc.title}
                                                 </h3>
 
-                                                <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                                                <p className="mt-2 hidden line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:block">
                                                     {doc.description}
                                                 </p>
                                             </div>
 
-                                            <div className="mt-6 border-t border-border/70 pt-3">
-                                                <div className="mb-3 flex items-center justify-between text-[11px] text-muted-foreground">
-                                                    <span>
-                                                        {t(
-                                                            'Diperbarui:',
-                                                            'Updated:',
-                                                        )}{' '}
-                                                        {formatDate(
-                                                            doc.updatedAt,
-                                                            language,
-                                                        )}
-                                                    </span>
-                                                    <span>
-                                                        {doc.downloadCount}x{' '}
-                                                        {t(
-                                                            'diunduh',
-                                                            'downloads',
-                                                        )}
-                                                    </span>
+                                            <div className="mt-4 border-t border-border/70 pt-3 sm:mt-6">
+                                                {/* Footer HP: Baca Selengkapnya di pojok kiri bawah + Unduh ringkas di kanan */}
+                                                <div className="flex items-center justify-between gap-2 sm:hidden">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setSelectedDocId(
+                                                                doc.id,
+                                                            )
+                                                        }
+                                                        className="inline-flex items-center gap-0.5 text-xs font-bold text-primary hover:underline"
+                                                    >
+                                                        <span>
+                                                            {t(
+                                                                'Baca Selengkapnya',
+                                                                'Read More',
+                                                            )}
+                                                        </span>
+                                                        <ChevronRight className="size-3.5" />
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            handleDownload(doc)
+                                                        }
+                                                        className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-[11px] font-bold text-primary-foreground shadow-xs hover:bg-primary/90"
+                                                    >
+                                                        <Download className="size-3" />
+                                                        <span>
+                                                            {t(
+                                                                'Unduh',
+                                                                'Download',
+                                                            )}
+                                                        </span>
+                                                    </button>
                                                 </div>
 
-                                                <button
-                                                    onClick={() =>
-                                                        handleDownload(doc)
-                                                    }
-                                                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-2 text-xs font-bold text-primary-foreground shadow-sm transition-all hover:gap-2.5 hover:bg-primary/90"
-                                                >
-                                                    <Download className="size-3.5" />
-                                                    <span>
-                                                        {t(
-                                                            'Unduh Berkas',
-                                                            'Download File',
-                                                        )}
-                                                    </span>
-                                                </button>
+                                                {/* Footer Desktop/Tablet */}
+                                                <div className="hidden sm:block">
+                                                    <div className="mb-3 flex items-center justify-between text-[11px] text-muted-foreground">
+                                                        <span>
+                                                            {t(
+                                                                'Diperbarui:',
+                                                                'Updated:',
+                                                            )}{' '}
+                                                            {formatDate(
+                                                                doc.updatedAt,
+                                                                language,
+                                                            )}
+                                                        </span>
+                                                        <span>
+                                                            {doc.downloadCount}x{' '}
+                                                            {t(
+                                                                'diunduh',
+                                                                'downloads',
+                                                            )}
+                                                        </span>
+                                                    </div>
+
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            handleDownload(doc)
+                                                        }
+                                                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-2 text-xs font-bold text-primary-foreground shadow-sm transition-all hover:gap-2.5 hover:bg-primary/90"
+                                                    >
+                                                        <Download className="size-3.5" />
+                                                        <span>
+                                                            {t(
+                                                                'Unduh Berkas',
+                                                                'Download File',
+                                                            )}
+                                                        </span>
+                                                    </button>
+                                                </div>
                                             </div>
                                         </div>
                                     </Reveal>
@@ -270,6 +318,68 @@ export default function Dokumen({ documents = allDocuments }: DokumenProps) {
                     )}
                 </div>
             </main>
+
+            {/* Popup Detail Dokumen (HP) */}
+            <Dialog
+                open={selectedDoc !== null}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        setSelectedDocId(null);
+                    }
+                }}
+            >
+                <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
+                    {selectedDoc && (
+                        <>
+                            <DialogHeader className="text-left">
+                                <div className="mb-1 flex flex-wrap items-center gap-2">
+                                    <span className="rounded-md bg-muted px-2 py-0.5 text-[10px] font-black tracking-wider text-foreground">
+                                        {selectedDoc.fileType} ·{' '}
+                                        {selectedDoc.fileSize}
+                                    </span>
+                                    <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-primary uppercase">
+                                        {translateCategory(
+                                            selectedDoc.category,
+                                            language,
+                                        )}
+                                    </span>
+                                </div>
+                                <DialogTitle className="text-base leading-snug font-bold text-foreground">
+                                    {selectedDoc.title}
+                                </DialogTitle>
+                                <DialogDescription className="text-xs leading-relaxed text-muted-foreground">
+                                    {selectedDoc.description}
+                                </DialogDescription>
+                            </DialogHeader>
+
+                            <div className="mt-2 flex items-center justify-between border-t border-border/70 pt-3 text-[11px] text-muted-foreground">
+                                <span>
+                                    {t('Diperbarui:', 'Updated:')}{' '}
+                                    {formatDate(
+                                        selectedDoc.updatedAt,
+                                        language,
+                                    )}
+                                </span>
+                                <span>
+                                    {selectedDoc.downloadCount}x{' '}
+                                    {t('diunduh', 'downloads')}
+                                </span>
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={() => handleDownload(selectedDoc)}
+                                className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-xs font-bold text-primary-foreground shadow-sm hover:bg-primary/90"
+                            >
+                                <Download className="size-4" />
+                                <span>
+                                    {t('Unduh Berkas', 'Download File')}
+                                </span>
+                            </button>
+                        </>
+                    )}
+                </DialogContent>
+            </Dialog>
         </>
     );
 }

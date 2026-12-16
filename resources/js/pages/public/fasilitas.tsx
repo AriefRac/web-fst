@@ -1,5 +1,5 @@
 import { Head } from '@inertiajs/react';
-import { Expand, Map, X } from 'lucide-react';
+import { Expand, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Reveal } from '@/components/motion/reveal';
 import { PageHeader } from '@/components/public/page-header';
@@ -219,14 +219,14 @@ export default function Fasilitas() {
             />
 
             {/* Filter Kategori Sticky */}
-            <div className="sticky top-0 z-20 border-b border-border bg-background/95 shadow-sm backdrop-blur-md">
-                <div className="no-scrollbar mx-auto flex max-w-7xl items-center justify-center gap-2 overflow-x-auto px-4 py-3 md:px-6">
+            <div className="sticky top-0 z-20 border-b border-border bg-background shadow-sm">
+                <div className="no-scrollbar mx-auto flex max-w-7xl items-center justify-start gap-1.5 overflow-x-auto px-4 py-2.5 sm:justify-center sm:gap-2 sm:py-3 md:px-6">
                     {CATEGORY_TABS.map((tab) => (
                         <button
                             key={tab.key}
                             type="button"
                             onClick={() => setSelectedCategory(tab.key)}
-                            className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-bold transition-all sm:text-sm ${
+                            className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition-all sm:px-4 sm:py-1.5 sm:text-sm ${
                                 selectedCategory === tab.key
                                     ? 'bg-primary text-primary-foreground shadow-sm'
                                     : 'bg-muted text-foreground/80 hover:bg-primary-soft hover:text-primary'
@@ -238,27 +238,27 @@ export default function Fasilitas() {
                 </div>
             </div>
 
-            <main className="bg-muted/25 py-10 md:py-14 dark:bg-background">
-                <div className="mx-auto max-w-7xl space-y-14 px-4 md:px-6">
+            <main className="bg-muted/25 py-6 sm:py-8 md:py-12 dark:bg-background">
+                <div className="mx-auto max-w-7xl space-y-7 px-4 sm:space-y-10 md:px-6">
                     {/* Direktori Fasilitas Berdasarkan Kategori */}
-                    <div className="space-y-12">
+                    <div className="space-y-7 sm:space-y-10">
                         {directorySections.map((section) => (
                             <section key={section.key} id={section.key}>
                                 <Reveal>
-                                    <div className="mb-6 flex items-baseline justify-between border-b border-border pb-3">
-                                        <h2 className="border-l-4 border-primary pl-3 text-xl font-bold tracking-tight text-foreground md:text-2xl">
+                                    <div className="mb-4 flex items-baseline justify-between border-b border-border pb-2.5 sm:mb-6 sm:pb-3">
+                                        <h2 className="border-l-4 border-primary pl-2.5 text-lg leading-snug font-extrabold tracking-tight text-amber-600 sm:pl-3 sm:text-xl md:text-2xl dark:text-brand-yellow">
                                             {language === 'en'
                                                 ? section.labelEn
                                                 : section.labelId}
                                         </h2>
-                                        <span className="text-xs font-semibold text-muted-foreground">
+                                        <span className="text-[11px] font-semibold text-muted-foreground sm:text-xs">
                                             {section.items.length}{' '}
                                             {t('Fasilitas', 'Facilities')}
                                         </span>
                                     </div>
                                 </Reveal>
 
-                                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                                <div className="grid grid-cols-2 gap-2.5 sm:gap-6 lg:grid-cols-3">
                                     {section.items.map((item, idx) => {
                                         const name =
                                             language === 'en'
@@ -274,7 +274,7 @@ export default function Fasilitas() {
                                                 key={item.id}
                                                 delay={0.04 * idx}
                                             >
-                                                <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg">
+                                                <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-border/80 bg-card shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg sm:rounded-2xl">
                                                     <div className="aspect-[16/10] overflow-hidden bg-muted">
                                                         <img
                                                             src={item.image}
@@ -283,11 +283,11 @@ export default function Fasilitas() {
                                                             className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
                                                         />
                                                     </div>
-                                                    <div className="flex flex-1 flex-col p-5 sm:p-6">
-                                                        <h3 className="text-base font-bold text-foreground sm:text-lg">
+                                                    <div className="flex flex-1 flex-col p-3 sm:p-5 md:p-6">
+                                                        <h3 className="text-xs leading-snug font-bold text-foreground sm:text-base md:text-lg">
                                                             {name}
                                                         </h3>
-                                                        <p className="mt-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                                                        <p className="mt-1 line-clamp-2 text-[10.5px] leading-snug text-muted-foreground sm:mt-2 sm:line-clamp-none sm:text-sm sm:leading-relaxed">
                                                             {description}
                                                         </p>
                                                     </div>
@@ -301,21 +301,17 @@ export default function Fasilitas() {
                     </div>
 
                     {/* Section Khusus Foto Denah (Paling Bawah) */}
-                    <section className="border-t border-border pt-14">
+                    <section className="border-t border-border pt-7 sm:pt-10">
                         <Reveal>
-                            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+                            <div className="mb-4 flex flex-wrap items-end justify-between gap-3 sm:mb-5 sm:gap-4">
                                 <div>
-                                    <p className="flex items-center gap-1.5 text-xs font-bold tracking-[0.18em] text-primary uppercase">
-                                        <Map className="size-3.5" />
-                                        {t('Tata Letak Gedung', 'Floor Plan')}
-                                    </p>
-                                    <h2 className="mt-1 text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+                                    <h2 className="text-xl leading-snug font-extrabold tracking-tight text-amber-600 sm:text-2xl md:text-3xl dark:text-brand-yellow">
                                         {t(
                                             `Denah Lokasi Fasilitas ${facultyName}`,
                                             `${facultyName} Facility Floor Plan`,
                                         )}
                                     </h2>
-                                    <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
+                                    <p className="mt-1 text-[11px] leading-snug text-muted-foreground sm:text-sm">
                                         {t(
                                             'Panduan visual tata letak ruangan, laboratorium, dan area layanan di lingkungan gedung fakultas.',
                                             'Visual guide showing the layout of rooms, laboratories, and service areas across the faculty building.',

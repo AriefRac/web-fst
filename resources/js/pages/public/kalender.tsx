@@ -35,8 +35,8 @@ export default function KalenderAkademik({ calendar }: Props) {
                 document={calendar}
                 emptyTitleId="Dokumen Kalender Akademik Belum Tersedia"
                 emptyTitleEn="Academic Calendar Document Not Yet Available"
-                emptyDescriptionId="Belum ada tautan file Google Drive yang dipasang untuk halaman Kalender Akademik."
-                emptyDescriptionEn="No Google Drive file link has been configured for the Academic Calendar page yet."
+                emptyDescriptionId="Dokumen Kalender Akademik saat ini belum tersedia. Silakan periksa kembali secara berkala atau hubungi layanan akademik fakultas."
+                emptyDescriptionEn="The Academic Calendar document is not available yet. Please check back later or contact faculty academic services."
             />
         </>
     );

@@ -109,17 +109,17 @@ export default function Dosen() {
             />
 
             {/* Filter Prodi & Pencarian + Katalog Foto Dosen */}
-            <section className="py-12 md:py-16">
+            <section className="py-7 sm:py-10 md:py-12">
                 <div className="mx-auto max-w-7xl px-4 md:px-6">
                     {/* Bar filter prodi + kolom pencarian */}
-                    <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="mb-5 flex flex-col gap-3 sm:mb-8 sm:gap-4 lg:flex-row lg:items-center lg:justify-between">
                         <div
                             role="tablist"
                             aria-label={t(
                                 'Filter berdasarkan Program Studi',
                                 'Filter by Study Program',
                             )}
-                            className="flex flex-wrap gap-2"
+                            className="flex flex-wrap gap-1.5 sm:gap-2"
                         >
                             {studyProgramFilters.map((prodi) => {
                                 const count =
@@ -139,7 +139,7 @@ export default function Dosen() {
                                         aria-selected={isActive}
                                         onClick={() => setActiveProdi(prodi)}
                                         className={cn(
-                                            'inline-flex items-center gap-1.5 rounded-full border-2 px-4 py-1.5 text-xs font-semibold transition-colors md:text-sm',
+                                            'inline-flex items-center gap-1 rounded-full border-2 px-3 py-1 text-[11px] font-semibold transition-colors sm:gap-1.5 sm:px-4 sm:py-1.5 sm:text-xs md:text-sm',
                                             isActive
                                                 ? 'border-primary bg-primary text-primary-foreground'
                                                 : 'border-neutral-300/90 bg-card text-foreground hover:border-primary/40 hover:text-primary dark:border-neutral-700',

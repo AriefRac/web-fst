@@ -72,7 +72,7 @@ export default function SekilasFst() {
                         'Navigasi bagian Sekilas FST',
                         'About FST section navigation',
                     )}
-                    className="mt-7 flex flex-wrap gap-2.5"
+                    className="mt-4 flex flex-wrap gap-1.5 sm:mt-7 sm:gap-2.5"
                 >
                     {sectionAnchors.map((item) => (
                         <a
@@ -82,7 +82,7 @@ export default function SekilasFst() {
                                 e.preventDefault();
                                 scrollToSection(item.href);
                             }}
-                            className="inline-flex items-center rounded-full border-2 border-neutral-300/90 bg-card px-4 py-2 text-xs font-semibold text-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-primary hover:text-primary-foreground md:text-sm dark:border-neutral-700"
+                            className="inline-flex items-center rounded-full border-2 border-neutral-300/90 bg-card px-3 py-1 text-[11px] font-semibold text-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-primary hover:text-primary-foreground sm:px-4 sm:py-2 sm:text-xs md:text-sm dark:border-neutral-700"
                         >
                             {item.label}
                         </a>
@@ -91,17 +91,14 @@ export default function SekilasFst() {
             </PageHeader>
 
             {/* 1. Timeline ringkas (kiri, ~42% lebar) + Sejarah FST (kanan, ~58% lebar) */}
-            <section id="sejarah" className="scroll-mt-20 py-14 md:py-20">
+            <section id="sejarah" className="scroll-mt-20 py-7 sm:py-10 md:py-12">
                 <div className="mx-auto max-w-6xl px-4 md:px-6">
-                    <div className="grid gap-8 lg:grid-cols-12 lg:items-stretch lg:gap-10">
+                    <div className="grid gap-5 sm:gap-7 lg:grid-cols-12 lg:items-stretch lg:gap-8">
                         {/* Timeline Sejarah FST ringkas poin-poin di kiri (5/12 kolom) */}
                         <div className="lg:col-span-5">
-                            <div className="rounded-2xl border-2 border-neutral-300/90 bg-muted/30 p-5 md:p-6 dark:border-neutral-700 dark:bg-neutral-900/60">
-                                <div className="border-b-2 border-neutral-300/90 pb-4 dark:border-neutral-700">
-                                    <p className="text-xs font-bold tracking-[0.18em] text-primary uppercase">
-                                        {t('Jejak Langkah', 'Milestones')}
-                                    </p>
-                                    <h2 className="mt-1 text-xl font-bold tracking-tight text-foreground md:text-2xl">
+                            <div className="rounded-2xl border-2 border-neutral-300/90 bg-muted/30 p-4 md:p-6 dark:border-neutral-700 dark:bg-neutral-900/60">
+                                <div className="border-b-2 border-neutral-300/90 pb-3 sm:pb-4 dark:border-neutral-700">
+                                    <h2 className="text-lg font-bold tracking-tight text-amber-600 sm:text-xl md:text-2xl dark:text-brand-yellow">
                                         {t(
                                             'Timeline Sejarah FST',
                                             'FST Historical Timeline',
@@ -109,21 +106,21 @@ export default function SekilasFst() {
                                     </h2>
                                 </div>
 
-                                <ol className="relative mt-5 space-y-3.5 before:absolute before:top-2 before:bottom-3 before:left-[7px] before:w-0.5 before:bg-primary/40">
+                                <ol className="relative mt-4 space-y-2.5 before:absolute before:top-2 before:bottom-3 before:left-[7px] before:w-0.5 before:bg-primary/40 sm:mt-5 sm:space-y-3.5">
                                     {content.timeline.map((item) => (
                                         <li
                                             key={item.year}
-                                            className="relative flex items-start gap-3 pl-6"
+                                            className="relative flex items-start gap-2.5 pl-6 sm:gap-3"
                                         >
                                             <span
                                                 aria-hidden="true"
                                                 className="absolute top-1.5 left-0 size-4 rounded-full bg-primary ring-4 ring-background"
                                             />
                                             <div className="min-w-0">
-                                                <span className="inline-block rounded-full bg-brand-yellow px-2 py-0.5 text-[11px] leading-none font-bold text-brand-yellow-foreground tabular-nums">
+                                                <span className="inline-block rounded-full bg-brand-yellow px-2 py-0.5 text-[10px] leading-none font-bold text-brand-yellow-foreground tabular-nums sm:text-[11px]">
                                                     {item.year}
                                                 </span>
-                                                <p className="mt-1 text-sm leading-snug font-medium text-foreground/90">
+                                                <p className="mt-0.5 text-xs leading-snug font-medium text-foreground/90 sm:mt-1 sm:text-sm">
                                                     {item.title}
                                                 </p>
                                             </div>
@@ -135,19 +132,13 @@ export default function SekilasFst() {
 
                         {/* Narasi sejarah dalam scroll area di kanan (7/12 kolom): di PC tingginya mengikuti card Timeline */}
                         <div className="lg:relative lg:col-span-7">
-                            <div className="flex flex-col rounded-2xl border-2 border-neutral-300/90 bg-card p-5 md:p-6 lg:absolute lg:inset-0 dark:border-neutral-700">
-                                <div className="shrink-0 border-b-2 border-neutral-300/90 pb-4 dark:border-neutral-700">
-                                    <p className="text-xs font-bold tracking-[0.18em] text-primary uppercase">
-                                        {t(
-                                            'Latar Belakang & Sejarah',
-                                            'Background & History',
-                                        )}
-                                    </p>
-                                    <h2 className="mt-1 inline-flex max-w-full flex-col">
-                                        <span className="text-lg font-bold tracking-tight text-foreground sm:text-xl md:text-2xl">
+                            <div className="flex flex-col rounded-2xl border-2 border-neutral-300/90 bg-card p-4 md:p-6 lg:absolute lg:inset-0 dark:border-neutral-700">
+                                <div className="shrink-0 border-b-2 border-neutral-300/90 pb-3 sm:pb-4 dark:border-neutral-700">
+                                    <h2 className="inline-flex max-w-full flex-col">
+                                        <span className="text-base font-bold tracking-tight text-amber-600 sm:text-xl md:text-2xl dark:text-brand-yellow">
                                             {facultyName}
                                         </span>
-                                        <span className="mt-0.5 text-[12.5px] font-semibold tracking-tight text-muted-foreground [text-align-last:justify] sm:text-[14px] md:text-[17px]">
+                                        <span className="mt-0.5 text-[11px] font-semibold tracking-tight text-muted-foreground [text-align-last:justify] sm:text-[14px] md:text-[17px]">
                                             {site.university}
                                         </span>
                                     </h2>
@@ -159,7 +150,7 @@ export default function SekilasFst() {
                                         'Naskah Sejarah Fakultas Sains dan Teknologi',
                                         'History of the Faculty of Science and Technology',
                                     )}
-                                    className="mt-4 max-h-56 min-h-0 flex-1 [scrollbar-width:thin] space-y-3.5 overflow-y-auto pr-2 text-sm leading-relaxed text-foreground/85 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none sm:max-h-64 md:text-base lg:max-h-none"
+                                    className="mt-3 max-h-48 min-h-0 flex-1 [scrollbar-width:thin] space-y-2.5 overflow-y-auto pr-2 text-xs leading-relaxed text-foreground/85 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none sm:mt-4 sm:max-h-64 sm:space-y-3.5 sm:text-sm md:text-base lg:max-h-none"
                                 >
                                     {content.historyParagraphs.map(
                                         (paragraph, idx) => (
@@ -176,7 +167,7 @@ export default function SekilasFst() {
             {/* 2. Visi & Misi FST */}
             <section
                 id="visi-misi"
-                className="scroll-mt-20 bg-muted/40 py-16 md:py-24 dark:bg-neutral-900/60"
+                className="scroll-mt-20 bg-muted/40 py-8 sm:py-10 md:py-12 dark:bg-neutral-900/60"
             >
                 <div className="mx-auto max-w-6xl px-4 md:px-6">
                     <SectionHeading
@@ -185,36 +176,33 @@ export default function SekilasFst() {
                     />
 
                     {/* Kartu Visi (rata tengah, tanpa ikon) */}
-                    <div className="relative overflow-hidden rounded-2xl border-2 border-brand-yellow/60 bg-surface-purple px-6 py-8 text-center text-white shadow-md md:px-10 md:py-10">
+                    <div className="relative overflow-hidden rounded-2xl border-2 border-brand-yellow/60 bg-surface-purple px-4 py-5 text-center text-white shadow-md sm:px-6 sm:py-7 md:px-10 md:py-8">
                         <span
                             aria-hidden="true"
                             className="absolute inset-x-0 top-0 h-1 bg-brand-yellow"
                         />
 
-                        <span className="text-xs font-bold tracking-[0.18em] text-brand-yellow uppercase">
-                            {t('Visi Fakultas', 'Faculty Vision')}
-                        </span>
-                        <p className="mx-auto mt-3 max-w-4xl text-xl leading-snug font-bold text-balance md:text-2xl">
+                        <p className="mx-auto max-w-4xl text-base leading-snug font-bold text-balance sm:text-xl md:text-2xl">
                             &ldquo;{content.vision}&rdquo;
                         </p>
                     </div>
 
                     {/* Daftar Misi */}
-                    <div className="mt-10">
-                        <h3 className="mb-5 text-lg font-bold tracking-tight text-foreground md:text-xl">
+                    <div className="mt-6 sm:mt-8">
+                        <h3 className="mb-3 text-base font-bold tracking-tight text-foreground sm:mb-5 sm:text-lg md:text-xl">
                             {t('Misi Fakultas', 'Faculty Mission')}
                         </h3>
 
-                        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                        <div className="grid gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
                             {content.missions.map((mission, idx) => (
                                 <div
                                     key={idx}
-                                    className="flex h-full flex-col rounded-2xl border-2 border-neutral-300/90 bg-card p-6 dark:border-neutral-700"
+                                    className="flex h-full flex-col rounded-2xl border-2 border-neutral-300/90 bg-card p-4 sm:p-6 dark:border-neutral-700"
                                 >
-                                    <span className="inline-flex w-fit items-center justify-center rounded-lg bg-primary-soft px-2.5 py-1 text-xs font-extrabold text-primary tabular-nums">
+                                    <span className="inline-flex w-fit items-center justify-center rounded-lg bg-primary-soft px-2 py-0.5 text-[11px] font-extrabold text-primary tabular-nums sm:px-2.5 sm:py-1 sm:text-xs">
                                         {String(idx + 1).padStart(2, '0')}
                                     </span>
-                                    <p className="mt-4 text-sm leading-relaxed text-foreground/85 md:text-base">
+                                    <p className="mt-2.5 text-xs leading-snug text-foreground/85 sm:mt-4 sm:text-sm sm:leading-relaxed md:text-base">
                                         {mission}
                                     </p>
                                 </div>
@@ -225,9 +213,9 @@ export default function SekilasFst() {
             </section>
 
             {/* 3. Tujuan FST */}
-            <section id="tujuan" className="scroll-mt-20 py-16 md:py-24">
+            <section id="tujuan" className="scroll-mt-20 py-8 sm:py-10 md:py-12">
                 <div className="mx-auto max-w-6xl px-4 md:px-6">
-                    <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+                    <div className="grid gap-6 sm:gap-10 lg:grid-cols-12 lg:gap-12">
                         {/* Pengantar kiri (sticky di desktop) */}
                         <div className="lg:col-span-4">
                             <div className="lg:sticky lg:top-28">
@@ -235,7 +223,7 @@ export default function SekilasFst() {
                                     eyebrow={t('Arah Tujuan', 'Core Goals')}
                                     title={t('Tujuan FST', 'FST Objectives')}
                                 />
-                                <p className="-mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
+                                <p className="-mt-2 text-xs leading-snug text-muted-foreground sm:-mt-4 sm:text-sm sm:leading-relaxed md:text-base">
                                     {t(
                                         `Lima tujuan utama penyelenggaraan pendidikan, penelitian, pengabdian kepada masyarakat, kerja sama, dan tata kelola di ${facultyName}.`,
                                         `Five core objectives guiding education, research, community service, partnerships, and governance at the ${facultyName}.`,
@@ -279,7 +267,7 @@ export default function SekilasFst() {
             {/* 4. Sasaran Strategis FST */}
             <section
                 id="sasaran-strategis"
-                className="scroll-mt-20 bg-muted/40 py-16 md:py-24 dark:bg-neutral-900/60"
+                className="scroll-mt-20 bg-muted/40 py-8 sm:py-10 md:py-12 dark:bg-neutral-900/60"
             >
                 <div className="mx-auto max-w-6xl px-4 md:px-6">
                     <SectionHeading

@@ -11,8 +11,6 @@ use Inertia\Response;
 
 class AcademicGuideController extends Controller
 {
-    private const DEFAULT_GDRIVE_URL = 'https://drive.google.com/file/d/1mk-ThAU92hxXJdrcBSbiWbB0HfOmDvIU/view';
-
     public function show(): Response
     {
         $guide = null;
@@ -29,14 +27,6 @@ class AcademicGuideController extends Controller
                     'updatedAt' => $record->updated_at?->toIso8601String(),
                 ];
             }
-        } else {
-            $guide = [
-                'id' => 0,
-                'title' => 'Pedoman Akademik Fakultas Sains dan Teknologi',
-                'description' => 'Dokumen resmi pedoman penyelenggaraan pendidikan, kurikulum, evaluasi studi, dan tata tertib akademik Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin Banten.',
-                'gdriveUrl' => self::DEFAULT_GDRIVE_URL,
-                'updatedAt' => null,
-            ];
         }
 
         return Inertia::render('public/panduan-akademik', [

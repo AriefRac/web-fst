@@ -137,22 +137,16 @@ export default function Berita({ posts = allPosts }: BeritaProps) {
             <Head title={`${t('Berita', 'News')} - ${facultyName}`} />
 
             {/* Hero Section */}
-            <section className="relative overflow-hidden bg-gradient-to-br from-surface-purple via-primary to-primary/85 py-12 md:py-16 dark:from-surface-purple dark:via-[#2b0b47] dark:to-neutral-950">
+            <section className="relative overflow-hidden bg-gradient-to-br from-surface-purple via-primary to-primary/85 py-7 sm:py-10 md:py-16 dark:from-surface-purple dark:via-[#2b0b47] dark:to-neutral-950">
                 <div className="relative mx-auto max-w-4xl px-4 text-center md:px-6">
-                    <Reveal>
-                        <p className="mb-3 text-xs font-bold tracking-[0.2em] text-brand-yellow uppercase">
-                            {t(
-                                'Kabar Fakultas Sains & Teknologi',
-                                'Faculty of Science & Technology News',
-                            )}
-                        </p>
-                        <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl md:text-5xl">
+                    <Reveal disableOnMobile>
+                        <h1 className="text-2xl leading-tight font-extrabold tracking-tight text-white sm:text-4xl md:text-5xl">
                             {t(
                                 'Warta & Informasi Terkini',
                                 'Latest News & Updates',
                             )}
                         </h1>
-                        <p className="mx-auto mt-4 max-w-2xl text-base text-white/80 md:text-lg">
+                        <p className="mx-auto mt-2 max-w-2xl text-[11px] leading-snug text-white/85 sm:mt-4 sm:text-base sm:leading-relaxed md:text-lg">
                             {t(
                                 'Informasi terkini seputar kegiatan akademik, inovasi riset, prestasi mahasiswa, dan kerja sama strategis FST UIN Sultan Maulana Hasanuddin Banten.',
                                 'Up-to-date news on academic activities, research innovations, student achievements, and strategic partnerships at FST, UIN Sultan Maulana Hasanuddin Banten.',
@@ -161,9 +155,9 @@ export default function Berita({ posts = allPosts }: BeritaProps) {
                     </Reveal>
 
                     {/* Kolom Pencarian */}
-                    <Reveal delay={0.1}>
-                        <div className="relative mx-auto mt-8 max-w-lg">
-                            <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-white/50" />
+                    <Reveal disableOnMobile delay={0.1}>
+                        <div className="relative mx-auto mt-4 max-w-lg sm:mt-8">
+                            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-white/50 sm:left-4 sm:size-5" />
                             <input
                                 type="text"
                                 value={search}
@@ -172,7 +166,7 @@ export default function Berita({ posts = allPosts }: BeritaProps) {
                                     'Cari berita berdasarkan judul, topik, atau kata kunci...',
                                     'Search news by title, topic, or keyword...',
                                 )}
-                                className="h-12 w-full rounded-full border border-white/20 bg-white/10 pr-12 pl-11 text-sm text-white backdrop-blur-sm transition-all outline-none placeholder:text-white/50 focus:border-brand-yellow focus:bg-white/15 focus:ring-2 focus:ring-brand-yellow/30"
+                                className="h-10 w-full rounded-full border border-white/20 bg-white/10 pr-10 pl-10 text-xs text-white backdrop-blur-sm transition-all outline-none placeholder:text-white/50 focus:border-brand-yellow focus:bg-white/15 focus:ring-2 focus:ring-brand-yellow/30 sm:h-12 sm:pr-12 sm:pl-11 sm:text-sm"
                             />
                             {search && (
                                 <button
@@ -189,7 +183,7 @@ export default function Berita({ posts = allPosts }: BeritaProps) {
             </section>
 
             {/* Filter Kategori (Sticky) */}
-            <div className="sticky top-0 z-20 border-b border-border bg-background/95 shadow-sm backdrop-blur-md">
+            <div className="sticky top-0 z-20 border-b border-border bg-background shadow-sm">
                 <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 md:px-6">
                     <div className="no-scrollbar flex flex-1 items-center gap-2 overflow-x-auto">
                         {allCategories.map((cat) => (
@@ -286,7 +280,7 @@ export default function Berita({ posts = allPosts }: BeritaProps) {
                 {/* Kondisi 1: Berita Tidak Ditemukan */}
                 {filtered.length === 0 ? (
                     <div className="mx-auto max-w-md px-4 py-24 text-center">
-                        <Reveal>
+                        <Reveal disableOnMobile>
                             <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-muted text-muted-foreground/60">
                                 <Search className="size-8" />
                             </div>
@@ -315,11 +309,11 @@ export default function Berita({ posts = allPosts }: BeritaProps) {
                     <>
                         {/* KONDISI DEFAULT (Tidak Sedang Mencari): TAMPILKAN 1. BERITA UTAMA & 2. BERITA TERBARU */}
                         {!isSearching && mainPost && (
-                            <section className="mx-auto max-w-7xl px-4 pt-10 pb-6 md:px-6 md:pt-12 md:pb-8">
+                            <section className="mx-auto max-w-7xl px-4 pt-7 pb-5 md:px-6 md:pt-10 md:pb-6">
                                 <div className="grid gap-8 lg:grid-cols-12 lg:gap-8">
                                     {/* 1. BERITA UTAMA (Sebelah Kiri - Ukuran Besar) */}
                                     <div className="lg:col-span-7 xl:col-span-8">
-                                        <Reveal>
+                                        <Reveal disableOnMobile>
                                             <div className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border/80 bg-card shadow-sm transition-all duration-300 hover:shadow-xl hover:shadow-primary/10">
                                                 {/* Gambar Berita Utama Berukuran Besar */}
                                                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted sm:aspect-[16/9]">
@@ -422,7 +416,7 @@ export default function Berita({ posts = allPosts }: BeritaProps) {
 
                                     {/* 2. BERITA TERBARU (Sebelah Kanan - Ukuran Lebih Kecil & Vertikal) */}
                                     <div className="flex flex-col lg:col-span-5 xl:col-span-4">
-                                        <Reveal delay={0.1}>
+                                        <Reveal disableOnMobile delay={0.1}>
                                             <div className="flex h-full flex-col rounded-3xl border border-border/80 bg-card p-6 shadow-sm">
                                                 {/* Header Berita Terbaru */}
                                                 <div className="mb-4 flex items-center justify-between border-b border-border/70 pb-4">
@@ -510,23 +504,12 @@ export default function Berita({ posts = allPosts }: BeritaProps) {
                         {/* 3. BERITA LAINNYA & 4. BERITA ARSIP */}
                         <section
                             id="berita-lainnya"
-                            className="mx-auto max-w-7xl px-4 pt-10 pb-16 md:px-6 md:pt-14 md:pb-24"
+                            className="mx-auto max-w-7xl px-4 pt-7 pb-10 md:px-6 md:pt-10 md:pb-12"
                         >
                             {/* Heading Section Berita Lainnya */}
-                            <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-border/70 pb-4">
+                            <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-border/70 pb-3 sm:mb-8 sm:pb-4">
                                 <div>
-                                    <p className="text-xs font-bold tracking-[0.18em] text-primary uppercase">
-                                        {isSearching
-                                            ? t(
-                                                  'Hasil Temuan',
-                                                  'Search Results',
-                                              )
-                                            : t(
-                                                  'Arsip & Informasi',
-                                                  'Archive & Updates',
-                                              )}
-                                    </p>
-                                    <h2 className="mt-1 text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+                                    <h2 className="text-2xl font-bold tracking-tight text-amber-600 md:text-3xl dark:text-brand-yellow">
                                         {isSearching
                                             ? t(
                                                   'Daftar Berita Sesuai Pencarian',
@@ -584,7 +567,7 @@ export default function Berita({ posts = allPosts }: BeritaProps) {
                             ) : (
                                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                                     {paginatedPosts.map((post, i) => (
-                                        <Reveal key={post.id} delay={0.05 * i}>
+                                        <Reveal disableOnMobile key={post.id} delay={0.05 * i}>
                                             <Link
                                                 href={`/berita/${post.slug}`}
                                                 className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10"

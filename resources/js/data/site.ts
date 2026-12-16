@@ -29,7 +29,7 @@ export const site = {
     studentCount: 0,
 
     dean: {
-        name: 'Prof. Dr. H. Hidayatul, M.Pd.',
+        name: 'Prof. Dr. H. Hidayatullah, M.Pd.',
         photo: '/images/dekan.webp',
         photo2x: '/images/dekan@2x.webp',
     },
