@@ -28,7 +28,7 @@ class AdministrativeServiceController extends Controller
         $spmiProfile = null;
         $qualityStandards = null;
 
-        if (Schema::hasTable('service_portals')) {
+        if (Schema::hasTable('portal_layanan')) {
             $portals = ServicePortal::query()
                 ->where('is_active', true)
                 ->orderBy('sort_order')
@@ -45,7 +45,7 @@ class AdministrativeServiceController extends Controller
                 ->all();
         }
 
-        if (Schema::hasTable('service_flows')) {
+        if (Schema::hasTable('alur_layanan')) {
             $flows = ServiceFlow::query()
                 ->where('is_active', true)
                 ->orderBy('sort_order')
@@ -63,7 +63,7 @@ class AdministrativeServiceController extends Controller
                 ->all();
         }
 
-        if (Schema::hasTable('administrative_services')) {
+        if (Schema::hasTable('layanan_administrasi')) {
             $services = AdministrativeService::query()
                 ->where('is_active', true)
                 ->orderBy('sort_order')
@@ -84,7 +84,7 @@ class AdministrativeServiceController extends Controller
                 ->all();
         }
 
-        if (Schema::hasTable('quality_assurance_profiles')) {
+        if (Schema::hasTable('profil_penjaminan_mutu')) {
             $profile = QualityAssuranceProfile::query()->first();
 
             if ($profile !== null) {
@@ -106,7 +106,7 @@ class AdministrativeServiceController extends Controller
             }
         }
 
-        if (Schema::hasTable('quality_standards')) {
+        if (Schema::hasTable('standar_mutu')) {
             $qualityStandards = QualityStandard::query()
                 ->where('is_active', true)
                 ->orderBy('sort_order')
@@ -253,7 +253,7 @@ class AdministrativeServiceController extends Controller
     public function storeService(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'slug' => ['nullable', 'string', 'max:120', 'unique:administrative_services,slug'],
+            'slug' => ['nullable', 'string', 'max:120', 'unique:layanan_administrasi,slug'],
             'title' => ['required', 'string', 'max:255'],
             'title_en' => ['nullable', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:3000'],
@@ -289,7 +289,7 @@ class AdministrativeServiceController extends Controller
     public function updateService(Request $request, AdministrativeService $administrativeService): RedirectResponse
     {
         $validated = $request->validate([
-            'slug' => ['sometimes', 'required', 'string', 'max:120', 'unique:administrative_services,slug,'.$administrativeService->id],
+            'slug' => ['sometimes', 'required', 'string', 'max:120', 'unique:layanan_administrasi,slug,'.$administrativeService->id],
             'title' => ['sometimes', 'required', 'string', 'max:255'],
             'title_en' => ['nullable', 'string', 'max:255'],
             'description' => ['sometimes', 'required', 'string', 'max:3000'],

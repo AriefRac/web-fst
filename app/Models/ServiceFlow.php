@@ -16,6 +16,8 @@ use Illuminate\Database\Eloquent\Model;
 ])]
 class ServiceFlow extends Model
 {
+    protected $table = 'alur_layanan';
+
     /**
      * @return array<string, string>
      */

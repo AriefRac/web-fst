@@ -15,7 +15,7 @@ class AccreditationController extends Controller
     {
         $accreditations = null;
 
-        if (Schema::hasTable('program_accreditations')) {
+        if (Schema::hasTable('akreditasi_prodi')) {
             $accreditations = ProgramAccreditation::query()
                 ->orderBy('sort_order')
                 ->orderBy('id')

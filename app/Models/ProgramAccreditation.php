@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Model;
 ])]
 class ProgramAccreditation extends Model
 {
+    protected $table = 'akreditasi_prodi';
+
     /**
      * @return array<string, string>
      */

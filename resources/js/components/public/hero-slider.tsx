@@ -4,7 +4,7 @@ import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Meteors } from '@/components/ui/meteors';
-import { useLanguage } from '@/hooks/use-language';
+import { useLanguage, type Language } from '@/hooks/use-language';
 import { getFacultyName } from '@/i18n/core';
 import { localizeBanner } from '@/i18n/dummy-content';
 import { cn } from '@/lib/utils';
@@ -15,6 +15,47 @@ type HeroSliderProps = {
     /** Jeda antar slide dalam milidetik (PRD: ±6 detik). */
     interval?: number;
 };
+
+type HeroCalendarParts = {
+    day: string;
+    month: string;
+    year: string;
+    weekday: string;
+};
+
+function parseHeroCalendarDate(
+    iso: string,
+    language: Language,
+): HeroCalendarParts | null {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) {
+        return null;
+    }
+
+    const locale = language === 'en' ? 'en-US' : 'id-ID';
+    const tz = 'Asia/Jakarta';
+
+    return {
+        day: new Intl.DateTimeFormat(locale, {
+            day: '2-digit',
+            timeZone: tz,
+        }).format(date),
+        month: new Intl.DateTimeFormat(locale, {
+            month: 'long',
+            timeZone: tz,
+        })
+            .format(date)
+            .toUpperCase(),
+        year: new Intl.DateTimeFormat(locale, {
+            year: 'numeric',
+            timeZone: tz,
+        }).format(date),
+        weekday: new Intl.DateTimeFormat(locale, {
+            weekday: 'long',
+            timeZone: tz,
+        }).format(date),
+    };
+}
 
 export function HeroSlider({ banners, interval = 6000 }: HeroSliderProps) {
     const { language, t } = useLanguage();
@@ -29,7 +70,7 @@ export function HeroSlider({ banners, interval = 6000 }: HeroSliderProps) {
     // Preload gambar slide berikutnya setelah mount agar transisi fade out mulus tanpa jeda
     useEffect(() => {
         for (const [index, banner] of banners.entries()) {
-            if (index === 0) {
+            if (index === 0 || !banner.imageDesktop) {
                 continue;
             }
             const img = new Image();
@@ -82,6 +123,9 @@ export function HeroSlider({ banners, interval = 6000 }: HeroSliderProps) {
     }
 
     const active = localizeBanner(banners[activeIndex], language);
+    const calendarParts = active.calendarDate
+        ? parseHeroCalendarDate(active.calendarDate, language)
+        : null;
 
     return (
         <section
@@ -145,58 +189,109 @@ export function HeroSlider({ banners, interval = 6000 }: HeroSliderProps) {
                             `${activeIndex + 1} of ${slideCount}`,
                         )}
                     >
-                        <picture>
-                            {active.imageMobile && (
-                                <source
-                                    media="(max-width: 767px)"
-                                    srcSet={active.imageMobile}
+                        {calendarParts ? (
+                            <>
+                                {/* Latar gradasi ungu khas FST untuk slide agenda kalender */}
+                                <div className="absolute inset-0 bg-gradient-to-br from-surface-purple via-primary to-[#1e0836]" />
+                                <div className="absolute -top-24 -right-24 size-96 rounded-full bg-brand-yellow/15 blur-3xl" />
+                                <div className="absolute -bottom-24 left-1/3 size-80 rounded-full bg-purple-400/15 blur-3xl" />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
+
+                                {/* Visual Kalender Tanggal & Bulan: kanan bawah di HP, sisi kanan di Tablet & Desktop */}
+                                <div
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute right-4 bottom-[96px] z-10 sm:right-6 sm:bottom-[104px] md:top-1/2 md:right-12 md:bottom-auto md:-translate-y-1/2 lg:right-20 xl:right-28"
+                                >
+                                    <div className="relative w-[108px] select-none sm:w-[132px] md:w-52 lg:w-64">
+                                        {/* Cincin gantungan kalender */}
+                                        <div className="absolute -top-2 right-5 left-5 z-20 flex justify-between md:-top-3 md:right-8 md:left-8">
+                                            <span className="h-4 w-2 rounded-full bg-white/90 shadow-sm ring-2 ring-surface-purple/60 md:h-6 md:w-3" />
+                                            <span className="h-4 w-2 rounded-full bg-white/90 shadow-sm ring-2 ring-surface-purple/60 md:h-6 md:w-3" />
+                                        </div>
+
+                                        {/* Lembar kalender */}
+                                        <div className="overflow-hidden rounded-2xl border border-white/25 bg-white shadow-2xl shadow-black/40 md:rounded-3xl">
+                                            {/* Header bulan berwarna emas */}
+                                            <div className="bg-brand-yellow px-2 pt-3 pb-1.5 text-center md:px-4 md:pt-5 md:pb-3">
+                                                <p className="truncate text-[10px] font-extrabold tracking-widest text-brand-yellow-foreground sm:text-xs md:text-base lg:text-lg">
+                                                    {calendarParts.month}
+                                                </p>
+                                            </div>
+
+                                            {/* Angka tanggal utama */}
+                                            <div className="flex flex-col items-center justify-center bg-white px-2 py-2.5 text-center sm:py-3.5 md:px-5 md:py-6 lg:py-8">
+                                                <span className="text-4xl leading-none font-black tracking-tight text-surface-purple sm:text-5xl md:text-7xl lg:text-8xl">
+                                                    {calendarParts.day}
+                                                </span>
+                                                <span className="mt-1 text-[9px] font-bold tracking-wider text-surface-purple/70 uppercase sm:text-[10px] md:mt-2.5 md:text-xs lg:text-sm">
+                                                    {calendarParts.weekday} ·{' '}
+                                                    {calendarParts.year}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </>
+                        ) : (
+                            <>
+                                <picture>
+                                    {active.imageMobile && (
+                                        <source
+                                            media="(max-width: 767px)"
+                                            srcSet={active.imageMobile}
+                                        />
+                                    )}
+                                    <m.img
+                                        src={active.imageDesktop}
+                                        alt=""
+                                        className={cn(
+                                            'absolute inset-0 size-full will-change-transform',
+                                            active.imageFit === 'contain'
+                                                ? 'object-contain object-right-bottom pb-14 md:pb-16'
+                                                : 'object-cover',
+                                        )}
+                                        initial={{ scale: 1 }}
+                                        animate={{
+                                            scale:
+                                                !reduceMotion &&
+                                                active.imageFit !== 'contain'
+                                                    ? 1.08
+                                                    : 1,
+                                        }}
+                                        transition={{
+                                            duration: interval / 1000 + 1,
+                                            ease: 'linear',
+                                        }}
+                                        // Slide pertama = elemen LCP: muat secepatnya
+                                        loading={
+                                            activeIndex === 0 ? 'eager' : 'lazy'
+                                        }
+                                        fetchPriority={
+                                            activeIndex === 0 ? 'high' : 'low'
+                                        }
+                                        decoding={
+                                            activeIndex === 0 ? 'sync' : 'async'
+                                        }
+                                    />
+                                </picture>
+                                <div
+                                    className={cn(
+                                        'absolute inset-0 bg-gradient-to-b md:bg-gradient-to-r',
+                                        active.imageFit === 'contain'
+                                            ? 'from-surface-purple/95 via-surface-purple/55 via-45% to-transparent'
+                                            : 'from-surface-purple/90 via-surface-purple/55 to-black/10',
+                                    )}
                                 />
-                            )}
-                            <m.img
-                                src={active.imageDesktop}
-                                alt=""
-                                className={cn(
-                                    'absolute inset-0 size-full will-change-transform',
-                                    active.imageFit === 'contain'
-                                        ? 'object-contain object-right-bottom pb-14 md:pb-16'
-                                        : 'object-cover',
-                                )}
-                                initial={{ scale: 1 }}
-                                animate={{
-                                    scale:
-                                        !reduceMotion &&
-                                        active.imageFit !== 'contain'
-                                            ? 1.08
-                                            : 1,
-                                }}
-                                transition={{
-                                    duration: interval / 1000 + 1,
-                                    ease: 'linear',
-                                }}
-                                // Slide pertama = elemen LCP: muat secepatnya
-                                loading={activeIndex === 0 ? 'eager' : 'lazy'}
-                                fetchPriority={
-                                    activeIndex === 0 ? 'high' : 'low'
-                                }
-                                decoding={activeIndex === 0 ? 'sync' : 'async'}
-                            />
-                        </picture>
-                        <div
-                            className={cn(
-                                'absolute inset-0 bg-gradient-to-b md:bg-gradient-to-r',
-                                active.imageFit === 'contain'
-                                    ? 'from-surface-purple/95 via-surface-purple/55 via-45% to-transparent'
-                                    : 'from-surface-purple/90 via-surface-purple/55 to-black/10',
-                            )}
-                        />
-                        <div
-                            className={cn(
-                                'absolute inset-0 bg-gradient-to-t to-transparent',
-                                active.imageFit === 'contain'
-                                    ? 'from-black/25'
-                                    : 'from-black/50',
-                            )}
-                        />
+                                <div
+                                    className={cn(
+                                        'absolute inset-0 bg-gradient-to-t to-transparent',
+                                        active.imageFit === 'contain'
+                                            ? 'from-black/25'
+                                            : 'from-black/50',
+                                    )}
+                                />
+                            </>
+                        )}
                     </m.div>
                 </AnimatePresence>
             </div>
@@ -207,7 +302,12 @@ export function HeroSlider({ banners, interval = 6000 }: HeroSliderProps) {
                     <AnimatePresence mode="wait">
                         <m.div
                             key={active.id}
-                            className="pointer-events-auto max-w-3xl text-white"
+                            className={cn(
+                                'pointer-events-auto text-white',
+                                calendarParts
+                                    ? 'max-w-3xl md:max-w-xl lg:max-w-2xl'
+                                    : 'max-w-3xl',
+                            )}
                             initial="hidden"
                             animate="visible"
                             exit="exit"

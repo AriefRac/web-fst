@@ -35,11 +35,25 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+
+        if ($user !== null) {
+            $user->loadMissing('studyProgram:id,slug,name');
+        }
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user ? [
+                    ...$user->toArray(),
+                    'role_label' => $user->role->label(),
+                    'study_program' => $user->studyProgram ? [
+                        'id' => $user->studyProgram->id,
+                        'slug' => $user->studyProgram->slug,
+                        'name' => $user->studyProgram->name,
+                    ] : null,
+                ] : null,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

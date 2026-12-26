@@ -1,7 +1,18 @@
+export type UserRole = 'super_admin' | 'admin_humas' | 'admin_prodi';
+
 export type User = {
     id: number;
     name: string;
     email: string;
+    role: UserRole;
+    role_label?: string;
+    program_studi_id?: number | null;
+    study_program?: {
+        id: number;
+        slug: string;
+        name: string;
+    } | null;
+    is_active: boolean;
     avatar?: string;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;

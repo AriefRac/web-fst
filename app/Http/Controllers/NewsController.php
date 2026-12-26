@@ -1,0 +1,481 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\NewsStatus;
+use App\Models\Post;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class NewsController extends Controller
+{
+    public function index(): Response
+    {
+        $posts = null;
+        $headlineId = null;
+
+        if (Schema::hasTable('berita')) {
+            $published = Post::query()
+                ->published()
+                ->orderByDesc('published_at')
+                ->orderByDesc('id')
+                ->get();
+
+            $activePinned = Post::query()
+                ->activeHeadline()
+                ->latest('reviewed_at')
+                ->latest('id')
+                ->first();
+
+            $headlineId = $activePinned !== null
+                ? $activePinned->id
+                : $published->first()?->id;
+
+            $posts = $published
+                ->map(fn (Post $post): array => $post->toDetailArray())
+                ->all();
+        }
+
+        return Inertia::render('public/berita', [
+            'posts' => $posts,
+            'headlineId' => $headlineId,
+        ]);
+    }
+
+    public function show(string $slug): Response
+    {
+        $post = null;
+        $relatedPosts = null;
+
+        if (Schema::hasTable('berita')) {
+            $record = Post::query()
+                ->published()
+                ->where('slug', $slug)
+                ->firstOrFail();
+
+            $post = $record->toDetailArray();
+
+            $relatedPosts = Post::query()
+                ->published()
+                ->whereKeyNot($record->id)
+                ->orderByRaw('CASE WHEN category = ? THEN 0 ELSE 1 END', [$record->category])
+                ->orderByDesc('published_at')
+                ->limit(3)
+                ->get()
+                ->map(fn (Post $item): array => $item->toDetailArray())
+                ->all();
+        }
+
+        return Inertia::render('public/berita-detail', [
+            'slug' => $slug,
+            'post' => $post,
+            'relatedPosts' => $relatedPosts,
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        Gate::authorize('create', Post::class);
+
+        /** @var User $user */
+        $user = $request->user();
+        $canManageNews = $user->canManageNews();
+
+        $allowedStatuses = $canManageNews
+            ? [NewsStatus::Draft->value, NewsStatus::Terbit->value]
+            : [NewsStatus::Draft->value, NewsStatus::MenungguTinjauan->value];
+
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'title_en' => ['nullable', 'string', 'max:255'],
+            'excerpt' => ['nullable', 'string', 'max:1000'],
+            'excerpt_en' => ['nullable', 'string', 'max:1000'],
+            'content' => ['required', 'string'],
+            'content_en' => ['nullable', 'string'],
+            'thumbnail_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'thumbnail' => [
+                'nullable',
+                'string',
+                'max:512',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (! self::isValidAssetPath((string) $value)) {
+                        $fail('Thumbnail harus berupa URL http/https atau path gambar internal yang valid.');
+                    }
+                },
+            ],
+            'category' => ['required', 'string', 'max:100'],
+            'tags' => ['nullable', 'array'],
+            'tags.*' => ['required', 'string', 'max:60'],
+            'tags_en' => ['nullable', 'array'],
+            'tags_en.*' => ['required', 'string', 'max:60'],
+            'author_name' => ['nullable', 'string', 'max:255'],
+            'status' => ['sometimes', 'string', Rule::in($allowedStatuses)],
+            'program_studi_id' => $user->isSuperAdmin()
+                ? ['nullable', 'integer', 'exists:program_studi,id']
+                : ['nullable'],
+            'is_headline' => ['sometimes', 'boolean'],
+            'headline_duration_days' => [
+                Rule::requiredIf($canManageNews && $request->boolean('is_headline') && $request->input('status') === NewsStatus::Terbit->value),
+                'nullable',
+                'integer',
+                Rule::in(Post::PIN_DURATIONS),
+            ],
+        ]);
+
+        $sanitizedContent = Post::sanitizeHtml($validated['content']);
+        $sanitizedContentEn = isset($validated['content_en']) ? Post::sanitizeHtml((string) $validated['content_en']) : null;
+
+        $thumbnail = $this->resolveThumbnailInput($request, $validated['thumbnail'] ?? null)
+            ?? 'https://picsum.photos/seed/'.Str::slug($validated['title']).'/1280/720';
+
+        $status = NewsStatus::from($validated['status'] ?? ($canManageNews ? NewsStatus::Terbit->value : NewsStatus::Draft->value));
+        $excerpt = trim((string) ($validated['excerpt'] ?? ''));
+        if ($excerpt === '') {
+            $excerpt = Str::limit(trim(strip_tags($sanitizedContent)), 180);
+        }
+
+        $programStudiId = $user->isAdminProdi()
+            ? $user->program_studi_id
+            : ($user->isSuperAdmin() && ! empty($validated['program_studi_id']) ? (int) $validated['program_studi_id'] : null);
+
+        $post = Post::create([
+            'author_id' => $user->id,
+            'program_studi_id' => $programStudiId,
+            'title' => $validated['title'],
+            'title_en' => $validated['title_en'] ?? null,
+            'slug' => $this->generateUniqueSlug($validated['title']),
+            'excerpt' => $excerpt,
+            'excerpt_en' => $validated['excerpt_en'] ?? null,
+            'content' => $sanitizedContent,
+            'content_en' => $sanitizedContentEn,
+            'thumbnail' => $thumbnail,
+            'category' => $validated['category'],
+            'tags' => $validated['tags'] ?? [],
+            'tags_en' => $validated['tags_en'] ?? null,
+            'author_name' => trim((string) ($validated['author_name'] ?? '')) ?: $user->name,
+            'reading_time' => Post::estimateReadingTime($sanitizedContent),
+            'status' => $status,
+            'published_at' => $status === NewsStatus::Terbit ? now() : null,
+            'reviewed_by' => $canManageNews && $status === NewsStatus::Terbit ? $user->id : null,
+            'reviewed_at' => $canManageNews && $status === NewsStatus::Terbit ? now() : null,
+            'is_headline' => false,
+            'headline_duration_days' => null,
+            'headline_until' => null,
+        ]);
+
+        if ($canManageNews && $status === NewsStatus::Terbit && $request->boolean('is_headline')) {
+            $this->applyHeadlinePin($post, true, (int) $validated['headline_duration_days']);
+        }
+
+        return back()->with('success', 'Berita berhasil disimpan.');
+    }
+
+    public function update(Request $request, Post $post): RedirectResponse
+    {
+        Gate::authorize('update', $post);
+
+        /** @var User $user */
+        $user = $request->user();
+        $canManageNews = $user->canManageNews();
+
+        $allowedStatuses = $canManageNews
+            ? [NewsStatus::Draft->value, NewsStatus::Terbit->value, NewsStatus::PerluRevisi->value]
+            : [NewsStatus::Draft->value, NewsStatus::MenungguTinjauan->value];
+
+        $willBePublished = $canManageNews && (
+            $request->input('status') === NewsStatus::Terbit->value
+            || (! $request->has('status') && $post->status === NewsStatus::Terbit)
+        );
+
+        $validated = $request->validate([
+            'title' => ['sometimes', 'required', 'string', 'max:255'],
+            'title_en' => ['nullable', 'string', 'max:255'],
+            'excerpt' => ['nullable', 'string', 'max:1000'],
+            'excerpt_en' => ['nullable', 'string', 'max:1000'],
+            'content' => ['sometimes', 'required', 'string'],
+            'content_en' => ['nullable', 'string'],
+            'thumbnail_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'thumbnail' => [
+                'nullable',
+                'string',
+                'max:512',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (! self::isValidAssetPath((string) $value)) {
+                        $fail('Thumbnail harus berupa URL http/https atau path gambar internal yang valid.');
+                    }
+                },
+            ],
+            'category' => ['sometimes', 'required', 'string', 'max:100'],
+            'tags' => ['nullable', 'array'],
+            'tags.*' => ['required', 'string', 'max:60'],
+            'tags_en' => ['nullable', 'array'],
+            'tags_en.*' => ['required', 'string', 'max:60'],
+            'author_name' => ['nullable', 'string', 'max:255'],
+            'status' => ['sometimes', 'string', Rule::in($allowedStatuses)],
+            'is_headline' => ['sometimes', 'boolean'],
+            'headline_duration_days' => [
+                Rule::requiredIf($willBePublished && $request->boolean('is_headline')),
+                'nullable',
+                'integer',
+                Rule::in(Post::PIN_DURATIONS),
+            ],
+        ]);
+
+        $payload = [];
+
+        foreach (['title', 'title_en', 'excerpt', 'excerpt_en', 'category', 'tags', 'tags_en', 'author_name'] as $field) {
+            if (array_key_exists($field, $validated)) {
+                $payload[$field] = $validated[$field];
+            }
+        }
+
+        if (isset($validated['content'])) {
+            $sanitized = Post::sanitizeHtml($validated['content']);
+            $payload['content'] = $sanitized;
+            $payload['reading_time'] = Post::estimateReadingTime($sanitized);
+        }
+
+        if (array_key_exists('content_en', $validated)) {
+            $payload['content_en'] = $validated['content_en'] !== null
+                ? Post::sanitizeHtml((string) $validated['content_en'])
+                : null;
+        }
+
+        $newThumbnail = $this->resolveThumbnailInput($request, $validated['thumbnail'] ?? null, $post->thumbnail);
+        if ($newThumbnail !== null) {
+            $payload['thumbnail'] = $newThumbnail;
+        }
+
+        if (isset($validated['status'])) {
+            $nextStatus = NewsStatus::from($validated['status']);
+            $payload['status'] = $nextStatus;
+
+            if ($nextStatus === NewsStatus::Terbit) {
+                $payload['published_at'] = $post->published_at ?? now();
+                $payload['reviewed_by'] = $user->id;
+                $payload['reviewed_at'] = now();
+                $payload['review_notes'] = null;
+            }
+        }
+
+        $post->update($payload);
+
+        if ($canManageNews && $request->has('is_headline')) {
+            if ($post->status === NewsStatus::Terbit && $request->boolean('is_headline')) {
+                $this->applyHeadlinePin($post, true, (int) $validated['headline_duration_days']);
+            } else {
+                $this->applyHeadlinePin($post, false, null);
+            }
+        }
+
+        return back()->with('success', 'Berita berhasil diperbarui.');
+    }
+
+    public function submitForReview(Post $post): RedirectResponse
+    {
+        Gate::authorize('update', $post);
+
+        $post->update([
+            'status' => NewsStatus::MenungguTinjauan,
+        ]);
+
+        return back()->with('success', 'Berita berhasil diajukan ke Admin Humas untuk ditinjau.');
+    }
+
+    /**
+     * Tindak lanjut Admin Humas / Super Admin terhadap ajuan berita dari Prodi.
+     */
+    public function review(Request $request, Post $post): RedirectResponse
+    {
+        Gate::authorize('review', $post);
+
+        /** @var User $user */
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'decision' => ['required', 'string', Rule::in(['terbitkan', 'revisi', 'tolak'])],
+            'review_notes' => [
+                Rule::requiredIf(in_array($request->input('decision'), ['revisi', 'tolak'], true)),
+                'nullable',
+                'string',
+                'max:2000',
+            ],
+            'is_headline' => ['sometimes', 'boolean'],
+            'headline_duration_days' => [
+                Rule::requiredIf($request->input('decision') === 'terbitkan' && $request->boolean('is_headline')),
+                'nullable',
+                'integer',
+                Rule::in(Post::PIN_DURATIONS),
+            ],
+        ], [
+            'review_notes.required' => 'Catatan wajib diisi saat meminta revisi atau menolak berita.',
+            'headline_duration_days.required' => 'Durasi pin (3, 7, 14, atau 30 hari) wajib dipilih saat menjadikan Berita Utama.',
+        ]);
+
+        $decision = $validated['decision'];
+
+        if ($decision === 'terbitkan') {
+            $post->update([
+                'status' => NewsStatus::Terbit,
+                'published_at' => $post->published_at ?? now(),
+                'reviewed_by' => $user->id,
+                'reviewed_at' => now(),
+                'review_notes' => $validated['review_notes'] ?? null,
+            ]);
+
+            if ($request->boolean('is_headline')) {
+                $this->applyHeadlinePin($post, true, (int) $validated['headline_duration_days']);
+            }
+        } elseif ($decision === 'revisi') {
+            $post->update([
+                'status' => NewsStatus::PerluRevisi,
+                'reviewed_by' => $user->id,
+                'reviewed_at' => now(),
+                'review_notes' => $validated['review_notes'],
+            ]);
+            $this->applyHeadlinePin($post, false, null);
+        } else {
+            $post->update([
+                'status' => NewsStatus::Ditolak,
+                'reviewed_by' => $user->id,
+                'reviewed_at' => now(),
+                'review_notes' => $validated['review_notes'],
+            ]);
+            $this->applyHeadlinePin($post, false, null);
+        }
+
+        return back()->with('success', 'Status tinjauan berita berhasil diperbarui.');
+    }
+
+    /**
+     * Atur atau lepas pin Berita Utama dengan durasi 3 / 7 / 14 / 30 hari.
+     */
+    public function pin(Request $request, Post $post): RedirectResponse
+    {
+        Gate::authorize('pin', $post);
+
+        if ($post->status !== NewsStatus::Terbit) {
+            return back()->withErrors([
+                'status' => 'Hanya berita berstatus Terbit yang dapat dijadikan Berita Utama.',
+            ]);
+        }
+
+        $validated = $request->validate([
+            'is_headline' => ['required', 'boolean'],
+            'headline_duration_days' => [
+                Rule::requiredIf($request->boolean('is_headline')),
+                'nullable',
+                'integer',
+                Rule::in(Post::PIN_DURATIONS),
+            ],
+        ], [
+            'headline_duration_days.in' => 'Durasi pin Berita Utama harus 3, 7, 14, atau 30 hari.',
+        ]);
+
+        if ($request->boolean('is_headline')) {
+            $this->applyHeadlinePin($post, true, (int) $validated['headline_duration_days']);
+
+            return back()->with('success', "Berita berhasil disematkan sebagai Berita Utama selama {$validated['headline_duration_days']} hari.");
+        }
+
+        $this->applyHeadlinePin($post, false, null);
+
+        return back()->with('success', 'Pin Berita Utama berhasil dilepas.');
+    }
+
+    public function destroy(Post $post): RedirectResponse
+    {
+        Gate::authorize('delete', $post);
+
+        if (Str::startsWith($post->thumbnail, '/storage/')) {
+            $relative = Str::after($post->thumbnail, '/storage/');
+            Storage::disk('public')->delete($relative);
+        }
+
+        $post->delete();
+
+        return back()->with('success', 'Berita berhasil dihapus.');
+    }
+
+    private function applyHeadlinePin(Post $post, bool $isHeadline, ?int $durationDays): void
+    {
+        if (! $isHeadline || $durationDays === null) {
+            $post->update([
+                'is_headline' => false,
+                'headline_duration_days' => null,
+                'headline_until' => null,
+            ]);
+
+            return;
+        }
+
+        Post::query()
+            ->whereKeyNot($post->id)
+            ->where('is_headline', true)
+            ->update([
+                'is_headline' => false,
+                'headline_duration_days' => null,
+                'headline_until' => null,
+            ]);
+
+        $post->update([
+            'is_headline' => true,
+            'headline_duration_days' => $durationDays,
+            'headline_until' => now()->addDays($durationDays),
+        ]);
+    }
+
+    private function generateUniqueSlug(string $title): string
+    {
+        $base = Str::slug($title) ?: 'berita';
+        $slug = $base;
+        $counter = 2;
+
+        while (Post::query()->where('slug', $slug)->exists()) {
+            $slug = "{$base}-{$counter}";
+            $counter++;
+        }
+
+        return $slug;
+    }
+
+    private function resolveThumbnailInput(Request $request, ?string $rawThumbnail, ?string $existing = null): ?string
+    {
+        if ($request->hasFile('thumbnail_file')) {
+            if ($existing && Str::startsWith($existing, '/storage/')) {
+                Storage::disk('public')->delete(Str::after($existing, '/storage/'));
+            }
+
+            $stored = $request->file('thumbnail_file')->store('berita-thumbnails', 'public');
+            if (is_string($stored)) {
+                return Storage::disk('public')->url($stored);
+            }
+        }
+
+        $trimmed = trim((string) ($rawThumbnail ?? ''));
+
+        return $trimmed !== '' ? $trimmed : null;
+    }
+
+    private static function isValidAssetPath(string $path): bool
+    {
+        $trimmed = trim($path);
+        if ($trimmed === '') {
+            return true;
+        }
+
+        if (Str::startsWith($trimmed, '/') && ! Str::startsWith($trimmed, '//')) {
+            return true;
+        }
+
+        return (bool) preg_match('~^https?://~i', $trimmed);
+    }
+}

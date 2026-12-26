@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('academic_guides', function (Blueprint $table) {
+        Schema::create('panduan_akademik', function (Blueprint $table) {
             $table->id();
             $table->string('title', 255);
             $table->text('description')->nullable();
@@ -19,6 +19,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('academic_guides');
+        Schema::dropIfExists('panduan_akademik');
     }
 };

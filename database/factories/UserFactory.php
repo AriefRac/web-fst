@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Enums\UserRole;
+use App\Models\StudyProgram;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -29,11 +31,45 @@ class UserFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
+            'role' => UserRole::SuperAdmin,
+            'program_studi_id' => null,
+            'is_active' => true,
             'remember_token' => Str::random(10),
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
         ];
+    }
+
+    public function superAdmin(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => UserRole::SuperAdmin,
+            'program_studi_id' => null,
+        ]);
+    }
+
+    public function adminHumas(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => UserRole::AdminHumas,
+            'program_studi_id' => null,
+        ]);
+    }
+
+    public function adminProdi(StudyProgram|int|null $studyProgram = null): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => UserRole::AdminProdi,
+            'program_studi_id' => $studyProgram instanceof StudyProgram ? $studyProgram->id : $studyProgram,
+        ]);
+    }
+
+    public function inactive(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_active' => false,
+        ]);
     }
 
     /**

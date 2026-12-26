@@ -21,6 +21,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 ])]
 class StudyProgram extends Model
 {
+    protected $table = 'program_studi';
+
     /**
      * @return array<string, string>
      */

@@ -97,7 +97,7 @@ class IntegrityZoneTest extends TestCase
             ])
             ->assertRedirect();
 
-        $this->assertDatabaseHas('integrity_zone_pillars', [
+        $this->assertDatabaseHas('pilar_zona_integritas', [
             'id' => $pillar->id,
             'title' => 'Inovasi Layanan Digital Terpadu',
         ]);
@@ -106,6 +106,6 @@ class IntegrityZoneTest extends TestCase
             ->delete("/zona-integritas/pilar/{$pillar->id}")
             ->assertRedirect();
 
-        $this->assertDatabaseMissing('integrity_zone_pillars', ['id' => $pillar->id]);
+        $this->assertDatabaseMissing('pilar_zona_integritas', ['id' => $pillar->id]);
     }
 }

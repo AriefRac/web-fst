@@ -10,8 +10,8 @@ import { Badge } from '@/components/ui/badge';
 import {
     announcements,
     banners as dummyBanners,
-    headlinePost,
-    latestPosts,
+    headlinePost as dummyHeadlinePost,
+    latestPosts as dummyLatestPosts,
     upcomingEvents,
 } from '@/data/dummy';
 import { partners } from '@/data/partners';
@@ -24,7 +24,11 @@ import {
     useLocalizedPostSummaries,
 } from '@/i18n/use-localized-content';
 import { dateBadge, formatDate, formatTime } from '@/lib/format';
-import type { Banner, EventExecutionStatus } from '@/types/content';
+import type {
+    Banner,
+    EventExecutionStatus,
+    PostSummary,
+} from '@/types/content';
 
 function CategoryBadge({ children }: { children: string }) {
     return (
@@ -36,18 +40,27 @@ function CategoryBadge({ children }: { children: string }) {
 
 type HomeProps = {
     banners?: Banner[] | null;
+    headlinePost?: PostSummary | null;
+    latestPosts?: PostSummary[] | null;
 };
 
-export default function Home({ banners }: HomeProps) {
+export default function Home({
+    banners,
+    headlinePost,
+    latestPosts,
+}: HomeProps) {
     const heroBanners = banners ?? dummyBanners;
+    const resolvedHeadline =
+        headlinePost === undefined ? dummyHeadlinePost : headlinePost;
+    const resolvedLatest = latestPosts ?? dummyLatestPosts;
     const { language, t } = useLanguage();
     const localizedHeadlineList = useLocalizedPostSummaries(
-        [headlinePost],
+        resolvedHeadline ? [resolvedHeadline] : [],
         language,
     );
-    const localizedHeadline = localizedHeadlineList[0] ?? headlinePost;
+    const localizedHeadline = localizedHeadlineList[0] ?? null;
     const localizedLatestPosts = useLocalizedPostSummaries(
-        latestPosts,
+        resolvedLatest,
         language,
     );
     const localizedAnnouncements = useLocalizedAnnouncementSummaries(
@@ -83,90 +96,92 @@ export default function Home({ banners }: HomeProps) {
                             />
                         </Reveal>
 
-                        <div className="grid grid-cols-1 gap-1.5 lg:h-[440px] lg:grid-cols-2 xl:h-[470px]">
-                            <Reveal disableOnMobile className="lg:h-full">
-                                <Link
-                                    href={`/berita/${localizedHeadline.slug}`}
-                                    className="group relative block aspect-[4/3] w-full overflow-hidden bg-neutral-900 sm:aspect-[16/10] lg:aspect-auto lg:h-full"
-                                >
-                                    <img
-                                        src={localizedHeadline.thumbnail}
-                                        alt=""
-                                        className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105"
-                                        loading="lazy"
-                                        decoding="async"
-                                    />
-                                    <div
-                                        aria-hidden="true"
-                                        className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/10 transition-opacity duration-300 group-hover:from-black/95"
-                                    />
-                                    <div className="relative z-10 flex size-full flex-col justify-end p-4 sm:p-6">
-                                        <span className="inline-flex w-fit items-center bg-primary px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-primary-foreground uppercase sm:text-[11px] lg:bg-black/75 lg:text-white">
-                                            {translateCategory(
-                                                localizedHeadline.category,
-                                                language,
-                                            )}
-                                        </span>
-                                        <h3 className="mt-2 line-clamp-3 text-lg leading-snug font-extrabold tracking-tight text-balance text-white sm:text-2xl lg:text-[26px]">
-                                            {localizedHeadline.title}
-                                        </h3>
-                                        <p className="mt-1.5 text-xs font-medium text-white/85 sm:mt-2 sm:text-sm">
-                                            {formatDate(
-                                                localizedHeadline.publishedAt,
-                                                language,
-                                            )}
-                                        </p>
-                                    </div>
-                                </Link>
-                            </Reveal>
+                        {localizedHeadline && (
+                            <div className="grid grid-cols-1 gap-1.5 lg:h-[440px] lg:grid-cols-2 xl:h-[470px]">
+                                <Reveal disableOnMobile className="lg:h-full">
+                                    <Link
+                                        href={`/berita/${localizedHeadline.slug}`}
+                                        className="group relative block aspect-[4/3] w-full overflow-hidden bg-neutral-900 sm:aspect-[16/10] lg:aspect-auto lg:h-full"
+                                    >
+                                        <img
+                                            src={localizedHeadline.thumbnail}
+                                            alt=""
+                                            className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105"
+                                            loading="lazy"
+                                            decoding="async"
+                                        />
+                                        <div
+                                            aria-hidden="true"
+                                            className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/10 transition-opacity duration-300 group-hover:from-black/95"
+                                        />
+                                        <div className="relative z-10 flex size-full flex-col justify-end p-4 sm:p-6">
+                                            <span className="inline-flex w-fit items-center bg-primary px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-primary-foreground uppercase sm:text-[11px] lg:bg-black/75 lg:text-white">
+                                                {translateCategory(
+                                                    localizedHeadline.category,
+                                                    language,
+                                                )}
+                                            </span>
+                                            <h3 className="mt-2 line-clamp-3 text-lg leading-snug font-extrabold tracking-tight text-balance text-white sm:text-2xl lg:text-[26px]">
+                                                {localizedHeadline.title}
+                                            </h3>
+                                            <p className="mt-1.5 text-xs font-medium text-white/85 sm:mt-2 sm:text-sm">
+                                                {formatDate(
+                                                    localizedHeadline.publishedAt,
+                                                    language,
+                                                )}
+                                            </p>
+                                        </div>
+                                    </Link>
+                                </Reveal>
 
-                            <Reveal
-                                disableOnMobile
-                                delay={0.1}
-                                className="min-w-0 lg:h-full"
-                            >
-                                <div
-                                    aria-label={t(
-                                        'Berita Pendamping',
-                                        'More News',
-                                    )}
-                                    className="flex snap-x snap-mandatory gap-1.5 overflow-x-auto scroll-smooth [scrollbar-width:none] lg:grid lg:h-full lg:grid-cols-2 lg:grid-rows-2 lg:overflow-visible [&::-webkit-scrollbar]:hidden"
+                                <Reveal
+                                    disableOnMobile
+                                    delay={0.1}
+                                    className="min-w-0 lg:h-full"
                                 >
-                                    {localizedLatestPosts
-                                        .slice(0, 4)
-                                        .map((post) => (
-                                            <Link
-                                                key={post.id}
-                                                href={`/berita/${post.slug}`}
-                                                className="group relative block aspect-[4/3] w-[74%] shrink-0 snap-start overflow-hidden bg-neutral-900 sm:w-[48%] lg:aspect-auto lg:h-full lg:w-full"
-                                            >
-                                                <img
-                                                    src={post.thumbnail}
-                                                    alt=""
-                                                    className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                                    loading="lazy"
-                                                    decoding="async"
-                                                />
-                                                <div
-                                                    aria-hidden="true"
-                                                    className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent transition-opacity duration-300 group-hover:from-black/95"
-                                                />
-                                                <div className="relative z-10 flex size-full flex-col justify-end p-3.5 sm:p-4">
-                                                    <span className="inline-flex w-fit items-center bg-black/75 px-2 py-0.5 text-[9px] font-bold tracking-wider text-white uppercase sm:text-[10px]">
-                                                        {translateCategory(
-                                                            post.category,
-                                                            language,
-                                                        )}
-                                                    </span>
-                                                    <h4 className="mt-1.5 line-clamp-3 text-sm leading-snug font-bold text-white sm:text-base lg:text-sm xl:text-base">
-                                                        {post.title}
-                                                    </h4>
-                                                </div>
-                                            </Link>
-                                        ))}
-                                </div>
-                            </Reveal>
-                        </div>
+                                    <div
+                                        aria-label={t(
+                                            'Berita Pendamping',
+                                            'More News',
+                                        )}
+                                        className="flex snap-x snap-mandatory gap-1.5 overflow-x-auto scroll-smooth [scrollbar-width:none] lg:grid lg:h-full lg:grid-cols-2 lg:grid-rows-2 lg:overflow-visible [&::-webkit-scrollbar]:hidden"
+                                    >
+                                        {localizedLatestPosts
+                                            .slice(0, 4)
+                                            .map((post) => (
+                                                <Link
+                                                    key={post.id}
+                                                    href={`/berita/${post.slug}`}
+                                                    className="group relative block aspect-[4/3] w-[74%] shrink-0 snap-start overflow-hidden bg-neutral-900 sm:w-[48%] lg:aspect-auto lg:h-full lg:w-full"
+                                                >
+                                                    <img
+                                                        src={post.thumbnail}
+                                                        alt=""
+                                                        className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                                        loading="lazy"
+                                                        decoding="async"
+                                                    />
+                                                    <div
+                                                        aria-hidden="true"
+                                                        className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent transition-opacity duration-300 group-hover:from-black/95"
+                                                    />
+                                                    <div className="relative z-10 flex size-full flex-col justify-end p-3.5 sm:p-4">
+                                                        <span className="inline-flex w-fit items-center bg-black/75 px-2 py-0.5 text-[9px] font-bold tracking-wider text-white uppercase sm:text-[10px]">
+                                                            {translateCategory(
+                                                                post.category,
+                                                                language,
+                                                            )}
+                                                        </span>
+                                                        <h4 className="mt-1.5 line-clamp-3 text-sm leading-snug font-bold text-white sm:text-base lg:text-sm xl:text-base">
+                                                            {post.title}
+                                                        </h4>
+                                                    </div>
+                                                </Link>
+                                            ))}
+                                    </div>
+                                </Reveal>
+                            </div>
+                        )}
                     </div>
                 </section>
 

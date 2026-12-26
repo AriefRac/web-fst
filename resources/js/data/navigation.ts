@@ -45,7 +45,10 @@ export const publicNav: NavItem[] = [
             {
                 group: 'Sivitas',
                 links: [
-                    { label: 'Dosen', href: '/dosen' },
+                    {
+                        label: 'Sumber Daya Manusia',
+                        href: '/sumber-daya-manusia',
+                    },
                     { label: 'Alumni', href: '/alumni' },
                 ],
             },

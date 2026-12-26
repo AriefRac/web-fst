@@ -10,4 +10,7 @@ use Illuminate\Database\Eloquent\Model;
     'description',
     'gdrive_url',
 ])]
-class AcademicCalendar extends Model {}
+class AcademicCalendar extends Model
+{
+    protected $table = 'kalender_akademik';
+}

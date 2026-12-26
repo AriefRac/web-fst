@@ -9,7 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('banners', function (Blueprint $table) {
+        Schema::create('banner_beranda', function (Blueprint $table) {
             $table->id();
             $table->string('title', 255);
             $table->string('title_en', 255)->nullable();
@@ -28,7 +28,7 @@ return new class extends Migration
 
         $now = now();
 
-        DB::table('banners')->insert([
+        DB::table('banner_beranda')->insert([
             [
                 'title' => 'Sains Unggul, Teknologi Inovatif, Berkarakter Islami',
                 'title_en' => 'Excellent Science, Innovative Technology, Islamic Character',
@@ -82,6 +82,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('banners');
+        Schema::dropIfExists('banner_beranda');
     }
 };

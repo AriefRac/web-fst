@@ -47,7 +47,7 @@ class AcademicGuideTest extends TestCase
             ->assertRedirect();
 
         $this->assertSame(1, AcademicGuide::count());
-        $this->assertDatabaseHas('academic_guides', [
+        $this->assertDatabaseHas('panduan_akademik', [
             'title' => 'Pedoman Akademik 2027',
             'gdrive_url' => 'https://drive.google.com/file/d/NewFileId12345/view',
         ]);

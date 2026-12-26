@@ -20,6 +20,8 @@ use Illuminate\Database\Eloquent\Model;
 ])]
 class AdministrativeService extends Model
 {
+    protected $table = 'layanan_administrasi';
+
     /**
      * @return array<string, string>
      */

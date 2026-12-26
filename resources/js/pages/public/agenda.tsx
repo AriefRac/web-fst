@@ -26,10 +26,11 @@ import { useLocalizedEvents } from '@/i18n/use-localized-content';
 import { dateBadge, formatDate, formatTime } from '@/lib/format';
 
 type AgendaProps = {
-    events?: EventItem[];
+    events?: EventItem[] | null;
 };
 
-export default function Agenda({ events = allEvents }: AgendaProps) {
+export default function Agenda({ events }: AgendaProps) {
+    const resolvedEvents = events ?? allEvents;
     const { language, t } = useLanguage();
     const facultyName = getFacultyName(language);
     const [search, setSearch] = useState('');
@@ -38,19 +39,19 @@ export default function Agenda({ events = allEvents }: AgendaProps) {
     );
     const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
 
-    const localizedList = useLocalizedEvents(events, language);
+    const localizedList = useLocalizedEvents(resolvedEvents, language);
 
     const localizedEvents = useMemo(
         () =>
-            events.map((raw, idx) => ({
+            resolvedEvents.map((raw, idx) => ({
                 raw,
                 localized: localizedList[idx] ?? raw,
             })),
-        [events, localizedList],
+        [resolvedEvents, localizedList],
     );
 
     const filteredEvents = useMemo(() => {
-        const now = new Date('2026-11-27T00:00:00+07:00');
+        const now = new Date();
         const q = search.trim().toLowerCase();
 
         return localizedEvents.filter(({ raw, localized }) => {

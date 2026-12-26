@@ -16,6 +16,8 @@ use Illuminate\Database\Eloquent\Model;
 ])]
 class ServicePortal extends Model
 {
+    protected $table = 'portal_layanan';
+
     /**
      * @return array<string, string>
      */

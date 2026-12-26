@@ -46,7 +46,7 @@ class AcademicCalendarTest extends TestCase
             ->assertRedirect();
 
         $this->assertSame(1, AcademicCalendar::count());
-        $this->assertDatabaseHas('academic_calendars', [
+        $this->assertDatabaseHas('kalender_akademik', [
             'title' => 'Kalender Akademik 2027',
             'gdrive_url' => 'https://drive.google.com/file/d/NewCalId12345/view',
         ]);

@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('translation_entries', function (Blueprint $table) {
+        Schema::create('entri_terjemahan', function (Blueprint $table) {
             $table->id();
             $table->char('source_hash', 64);
             $table->string('source_lang', 8)->default('id');
@@ -30,6 +30,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('translation_entries');
+        Schema::dropIfExists('entri_terjemahan');
     }
 };

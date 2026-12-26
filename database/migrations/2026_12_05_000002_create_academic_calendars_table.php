@@ -9,7 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('academic_calendars', function (Blueprint $table) {
+        Schema::create('kalender_akademik', function (Blueprint $table) {
             $table->id();
             $table->string('title', 255);
             $table->text('description')->nullable();
@@ -17,7 +17,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        DB::table('academic_calendars')->insert([
+        DB::table('kalender_akademik')->insert([
             'title' => 'Kalender Akademik Fakultas Sains dan Teknologi',
             'description' => 'Jadwal resmi kegiatan akademik, perkuliahan, ujian, dan libur akademik Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin Banten.',
             'gdrive_url' => 'https://drive.google.com/file/d/1AD9T6rFLkq2XgqSAqdVn0vCC9z5EmYW_/view',
@@ -28,6 +28,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('academic_calendars');
+        Schema::dropIfExists('kalender_akademik');
     }
 };

@@ -10,4 +10,7 @@ use Illuminate\Database\Eloquent\Model;
     'description',
     'gdrive_url',
 ])]
-class AcademicGuide extends Model {}
+class AcademicGuide extends Model
+{
+    protected $table = 'panduan_akademik';
+}

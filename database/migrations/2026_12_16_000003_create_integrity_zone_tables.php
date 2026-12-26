@@ -9,7 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('integrity_zone_charters', function (Blueprint $table) {
+        Schema::create('maklumat_zona_integritas', function (Blueprint $table) {
             $table->id();
             $table->string('title', 255);
             $table->string('title_en', 255)->nullable();
@@ -21,7 +21,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('integrity_zone_pillars', function (Blueprint $table) {
+        Schema::create('pilar_zona_integritas', function (Blueprint $table) {
             $table->id();
             $table->string('number', 10);
             $table->string('title', 255);
@@ -35,7 +35,7 @@ return new class extends Migration
 
         $now = now();
 
-        DB::table('integrity_zone_charters')->insert([
+        DB::table('maklumat_zona_integritas')->insert([
             'title' => 'Maklumat Pelayanan Fakultas Sains dan Teknologi',
             'title_en' => 'Public Service Charter – Faculty of Science and Technology',
             'content' => 'Dengan ini, kami pimpinan dan seluruh civitas akademika Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin Banten menyatakan sanggup menyelenggarakan pelayanan publik sesuai standar pelayanan yang telah ditetapkan, dan apabila tidak menepati janji ini, kami siap menerima sanksi sesuai ketentuan peraturan perundang-undangan.',
@@ -47,7 +47,7 @@ return new class extends Migration
             'updated_at' => $now,
         ]);
 
-        DB::table('integrity_zone_pillars')->insert([
+        DB::table('pilar_zona_integritas')->insert([
             [
                 'number' => '01',
                 'title' => 'Manajemen Perubahan',
@@ -119,7 +119,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('integrity_zone_pillars');
-        Schema::dropIfExists('integrity_zone_charters');
+        Schema::dropIfExists('pilar_zona_integritas');
+        Schema::dropIfExists('maklumat_zona_integritas');
     }
 };

@@ -23,6 +23,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class Publication extends Model
 {
+    protected $table = 'publikasi';
+
     /**
      * @return array<string, string>
      */

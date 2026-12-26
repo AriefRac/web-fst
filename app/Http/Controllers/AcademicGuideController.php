@@ -15,7 +15,7 @@ class AcademicGuideController extends Controller
     {
         $guide = null;
 
-        if (Schema::hasTable('academic_guides')) {
+        if (Schema::hasTable('panduan_akademik')) {
             $record = AcademicGuide::query()->first();
 
             if ($record !== null) {

@@ -161,7 +161,8 @@ return [
     */
 
     'features' => [
-        Features::registration(),
+        // Registrasi publik dinonaktifkan: akun admin hanya dibuat oleh Super Admin.
+        // Features::registration(),
         Features::resetPasswords(),
         // Features::emailVerification(),
         Features::twoFactorAuthentication([

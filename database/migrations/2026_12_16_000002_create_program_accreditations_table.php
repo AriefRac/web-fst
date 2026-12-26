@@ -9,7 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('program_accreditations', function (Blueprint $table) {
+        Schema::create('akreditasi_prodi', function (Blueprint $table) {
             $table->id();
             $table->string('study_program', 100)->unique();
             $table->string('degree', 20)->default('S1');
@@ -24,7 +24,7 @@ return new class extends Migration
 
         $now = now();
 
-        DB::table('program_accreditations')->insert([
+        DB::table('akreditasi_prodi')->insert([
             [
                 'study_program' => 'Matematika',
                 'degree' => 'S1',
@@ -90,6 +90,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('program_accreditations');
+        Schema::dropIfExists('akreditasi_prodi');
     }
 };

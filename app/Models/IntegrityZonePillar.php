@@ -16,6 +16,8 @@ use Illuminate\Database\Eloquent\Model;
 ])]
 class IntegrityZonePillar extends Model
 {
+    protected $table = 'pilar_zona_integritas';
+
     /**
      * @return array<string, string>
      */

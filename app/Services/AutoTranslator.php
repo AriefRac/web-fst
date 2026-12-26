@@ -607,7 +607,7 @@ class AutoTranslator
         }
 
         try {
-            $this->cacheTableAvailable = Schema::hasTable('translation_entries');
+            $this->cacheTableAvailable = Schema::hasTable('entri_terjemahan');
         } catch (Throwable) {
             $this->cacheTableAvailable = false;
         }

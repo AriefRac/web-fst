@@ -19,7 +19,7 @@ class IntegrityZoneController extends Controller
         $charter = null;
         $pillars = null;
 
-        if (Schema::hasTable('integrity_zone_charters')) {
+        if (Schema::hasTable('maklumat_zona_integritas')) {
             $record = IntegrityZoneCharter::query()->first();
 
             if ($record !== null) {
@@ -35,7 +35,7 @@ class IntegrityZoneController extends Controller
             }
         }
 
-        if (Schema::hasTable('integrity_zone_pillars')) {
+        if (Schema::hasTable('pilar_zona_integritas')) {
             $pillars = IntegrityZonePillar::query()
                 ->where('is_active', true)
                 ->orderBy('sort_order')

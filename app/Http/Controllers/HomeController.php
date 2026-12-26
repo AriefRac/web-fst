@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Banner;
+use App\Models\Event;
+use App\Models\Post;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -14,8 +16,10 @@ class HomeController extends Controller
     public function index(): Response
     {
         $banners = null;
+        $headlinePost = null;
+        $latestPosts = null;
 
-        if (Schema::hasTable('banners')) {
+        if (Schema::hasTable('banner_beranda')) {
             $banners = Banner::query()
                 ->where('is_active', true)
                 ->orderBy('sort_order')
@@ -35,10 +39,50 @@ class HomeController extends Controller
                     'ctaUrl' => $banner->cta_url,
                 ])
                 ->all();
+
+            // Slide ke-3 otomatis mengambil agenda terdekat yang akan datang.
+            // Jika belum ada agenda mendatang, slide ke-3 otomatis nonaktif.
+            if (Schema::hasTable('agenda')) {
+                $nextEvent = Event::query()->upcoming()->first();
+                if ($nextEvent !== null) {
+                    $banners[] = $nextEvent->toHeroBannerArray();
+                }
+            }
+        }
+
+        if (Schema::hasTable('berita')) {
+            $headline = Post::query()
+                ->activeHeadline()
+                ->latest('reviewed_at')
+                ->latest('id')
+                ->first()
+                ?? Post::query()
+                    ->published()
+                    ->orderByDesc('published_at')
+                    ->orderByDesc('id')
+                    ->first();
+
+            if ($headline !== null) {
+                $headlinePost = $headline->toSummaryArray();
+
+                $latestPosts = Post::query()
+                    ->published()
+                    ->whereKeyNot($headline->id)
+                    ->orderByDesc('published_at')
+                    ->orderByDesc('id')
+                    ->limit(4)
+                    ->get()
+                    ->map(fn (Post $post): array => $post->toSummaryArray())
+                    ->all();
+            } else {
+                $latestPosts = [];
+            }
         }
 
         return Inertia::render('public/home', [
             'banners' => $banners,
+            'headlinePost' => $headlinePost,
+            'latestPosts' => $latestPosts,
         ]);
     }
 

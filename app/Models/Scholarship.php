@@ -43,6 +43,8 @@ class Scholarship extends Model
     use HasAutoTranslations;
     use Prunable;
 
+    protected $table = 'beasiswa';
+
     public const TIMEZONE = 'Asia/Jakarta';
 
     public const RETENTION_MONTHS_AFTER_END = 3;

@@ -22,6 +22,7 @@ const navLabelEn: Record<string, string> = {
     'Struktur Organisasi': 'Organizational Structure',
     Akreditasi: 'Accreditation',
     Sivitas: 'Academic Community',
+    'Sumber Daya Manusia': 'Human Resources',
     Dosen: 'Lecturers',
     Alumni: 'Alumni',
     'Tata Kelola': 'Governance',

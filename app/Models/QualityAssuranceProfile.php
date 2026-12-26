@@ -20,4 +20,7 @@ use Illuminate\Database\Eloquent\Model;
     'achievement_period',
     'achievement_period_en',
 ])]
-class QualityAssuranceProfile extends Model {}
+class QualityAssuranceProfile extends Model
+{
+    protected $table = 'profil_penjaminan_mutu';
+}

@@ -14,4 +14,7 @@ use Illuminate\Database\Eloquent\Model;
     'signatory_en',
     'document_path',
 ])]
-class IntegrityZoneCharter extends Model {}
+class IntegrityZoneCharter extends Model
+{
+    protected $table = 'maklumat_zona_integritas';
+}

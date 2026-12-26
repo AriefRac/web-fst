@@ -21,6 +21,8 @@ use Illuminate\Database\Eloquent\Model;
 ])]
 class Banner extends Model
 {
+    protected $table = 'banner_beranda';
+
     /**
      * @return array<string, string>
      */

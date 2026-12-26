@@ -382,8 +382,9 @@ class ContentSeeder extends Seeder
                     'thumbnail' => (string) ($row['thumbnail'] ?? ''),
                     'category' => (string) ($row['category'] ?? 'Berita'),
                     'tags' => $row['tags'] ?? [],
-                    'author' => (string) ($row['author'] ?? 'Humas Fakultas'),
+                    'author_name' => (string) ($row['author'] ?? 'Humas Fakultas'),
                     'reading_time' => (int) ($row['readingTime'] ?? 3),
+                    'status' => 'terbit',
                     'published_at' => Carbon::parse((string) ($row['publishedAt'] ?? now())),
                 ],
             );
@@ -436,7 +437,7 @@ class ContentSeeder extends Seeder
                     'organizer' => (string) ($row['organizer'] ?? 'Fakultas Sains dan Teknologi'),
                     'description' => (string) ($row['description'] ?? ''),
                     'registration_url' => $row['registrationUrl'] ?? null,
-                    'is_featured' => (bool) ($row['isFeatured'] ?? false),
+                    'is_active' => true,
                 ],
             );
         }

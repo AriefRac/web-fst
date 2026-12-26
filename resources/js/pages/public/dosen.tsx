@@ -38,9 +38,8 @@ const studyProgramFilters = [
     'Tenaga Pengajar',
 ] as const;
 
-export default function Dosen() {
+export function DosenDirectorySection() {
     const { language, t } = useLanguage();
-    const facultyName = getFacultyName(language);
     const [activeProdi, setActiveProdi] = useState<string>('Semua');
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedLecturerId, setSelectedLecturerId] = useState<number | null>(
@@ -92,22 +91,6 @@ export default function Dosen() {
 
     return (
         <>
-            <Head title={t('Dosen', 'Lecturers')} />
-
-            {/* Tajuk halaman */}
-            <PageHeader
-                eyebrow={t('Sivitas Akademika', 'Academic Community')}
-                title={t(
-                    `Direktori Dosen ${site.facultyShort}`,
-                    `${site.facultyShort} Lecturer Directory`,
-                )}
-                description={t(
-                    `Tenaga pendidik dan peneliti di ${facultyName} ${site.university}.`,
-                    `Educators and researchers at the ${facultyName}, ${site.university}.`,
-                )}
-                decoration="building"
-            />
-
             {/* Filter Prodi & Pencarian + Katalog Foto Dosen */}
             <section className="py-7 sm:py-10 md:py-12">
                 <div className="mx-auto max-w-7xl px-4 md:px-6">
@@ -267,7 +250,7 @@ export default function Dosen() {
                                             </span>
                                         </button>
 
-                                        {/* Info ringkas: Prodi, Nama & Gelar, Spesialisasi & Keahlian */}
+                                        {/* Info ringkas: Prodi, Jabatan Fungsional, Nama & Gelar */}
                                         <div className="flex flex-1 flex-col p-3 sm:p-4">
                                             <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
                                                 <span
@@ -302,27 +285,6 @@ export default function Dosen() {
                                                     {lecturer.name}
                                                 </button>
                                             </h2>
-
-                                            <div className="mt-2.5 border-t border-border/70 pt-2.5 sm:mt-3 sm:pt-3">
-                                                <p className="mb-1.5 text-[10px] font-bold tracking-wide text-muted-foreground uppercase sm:text-[11px]">
-                                                    {t(
-                                                        'Spesialisasi & Keahlian',
-                                                        'Specialization & Expertise',
-                                                    )}
-                                                </p>
-                                                <div className="flex flex-wrap gap-1 sm:gap-1.5">
-                                                    {lecturer.expertise.map(
-                                                        (skill) => (
-                                                            <span
-                                                                key={skill}
-                                                                className="inline-flex items-center rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-foreground/85 sm:px-2 sm:text-xs"
-                                                            >
-                                                                {skill}
-                                                            </span>
-                                                        ),
-                                                    )}
-                                                </div>
-                                            </div>
                                         </div>
                                     </article>
                                 );
@@ -507,6 +469,32 @@ export default function Dosen() {
                     )}
                 </DialogContent>
             </Dialog>
+        </>
+    );
+}
+
+export default function Dosen() {
+    const { language, t } = useLanguage();
+    const facultyName = getFacultyName(language);
+
+    return (
+        <>
+            <Head title={t('Dosen', 'Lecturers')} />
+
+            <PageHeader
+                eyebrow={t('Sivitas Akademika', 'Academic Community')}
+                title={t(
+                    `Direktori Dosen ${site.facultyShort}`,
+                    `${site.facultyShort} Lecturer Directory`,
+                )}
+                description={t(
+                    `Tenaga pendidik dan peneliti di ${facultyName} ${site.university}.`,
+                    `Educators and researchers at the ${facultyName}, ${site.university}.`,
+                )}
+                decoration="building"
+            />
+
+            <DosenDirectorySection />
         </>
     );
 }

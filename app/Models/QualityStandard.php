@@ -16,6 +16,8 @@ use Illuminate\Database\Eloquent\Model;
 ])]
 class QualityStandard extends Model
 {
+    protected $table = 'standar_mutu';
+
     /**
      * @return array<string, string>
      */

@@ -21,10 +21,12 @@ import { formatDate } from '@/lib/format';
 const POSTS_PER_PAGE = 6;
 
 type BeritaProps = {
-    posts?: PostDetail[];
+    posts?: PostDetail[] | null;
+    headlineId?: number | null;
 };
 
-export default function Berita({ posts = allPosts }: BeritaProps) {
+export default function Berita({ posts, headlineId }: BeritaProps) {
+    const sourcePosts = posts ?? allPosts;
     const { language, t } = useLanguage();
     const facultyName = getFacultyName(language);
     const [search, setSearch] = useState('');
@@ -32,17 +34,17 @@ export default function Berita({ posts = allPosts }: BeritaProps) {
     const [page, setPage] = useState(1);
 
     const dynamicCategories = useMemo(
-        () => [...new Set(posts.map((p) => p.category))],
-        [posts],
+        () => [...new Set(sourcePosts.map((p) => p.category))],
+        [sourcePosts],
     );
     const activeCategoriesList =
-        posts === allPosts ? categories : dynamicCategories;
+        sourcePosts === allPosts ? categories : dynamicCategories;
 
-    const localizedAll = useLocalizedPosts(posts, language);
+    const localizedAll = useLocalizedPosts(sourcePosts, language);
 
     // Urutkan berita dari tanggal terbaru ke terlama
     const sortedPosts = useMemo(() => {
-        return posts
+        return sourcePosts
             .map((raw, idx) => ({
                 raw,
                 localized: localizedAll[idx] ?? raw,
@@ -52,7 +54,7 @@ export default function Berita({ posts = allPosts }: BeritaProps) {
                     new Date(b.raw.publishedAt).getTime() -
                     new Date(a.raw.publishedAt).getTime(),
             );
-    }, [localizedAll, posts]);
+    }, [localizedAll, sourcePosts]);
 
     // Filter berdasarkan kategori dan pencarian
     const filtered = useMemo(() => {
@@ -76,21 +78,34 @@ export default function Berita({ posts = allPosts }: BeritaProps) {
     const isSearching = search.trim().length > 0;
 
     // Pembagian konten berita:
-    // 1. Berita Utama: item pertama
+    // 1. Berita Utama: berita ter-pin aktif (jika ada & lolos filter) atau item terbaru
     // 2. Berita Terbaru: 4 item berikutnya di samping kanan
     // 3. Berita Lainnya: item-item setelahnya dalam grid 3 kolom
+    const pinnedHeadlineEntry =
+        !isSearching && headlineId != null
+            ? filtered.find(({ raw }) => raw.id === headlineId)
+            : undefined;
+    const orderedForDisplay = pinnedHeadlineEntry
+        ? [
+              pinnedHeadlineEntry,
+              ...filtered.filter(({ raw }) => raw.id !== headlineId),
+          ]
+        : filtered;
+
     const mainPost =
-        !isSearching && filtered.length > 0 ? filtered[0].localized : null;
+        !isSearching && orderedForDisplay.length > 0
+            ? orderedForDisplay[0].localized
+            : null;
     const latestSidePosts =
-        !isSearching && filtered.length > 1
-            ? filtered.slice(1, 5).map((item) => item.localized)
+        !isSearching && orderedForDisplay.length > 1
+            ? orderedForDisplay.slice(1, 5).map((item) => item.localized)
             : [];
     const otherPosts =
-        !isSearching && filtered.length > 5
-            ? filtered.slice(5).map((item) => item.localized)
+        !isSearching && orderedForDisplay.length > 5
+            ? orderedForDisplay.slice(5).map((item) => item.localized)
             : !isSearching
               ? []
-              : filtered.map((item) => item.localized);
+              : orderedForDisplay.map((item) => item.localized);
 
     // Hitung pagination untuk Berita Lainnya (atau untuk hasil pencarian)
     const listToPaginate = isSearching

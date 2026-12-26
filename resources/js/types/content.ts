@@ -15,6 +15,8 @@ export type Banner = {
     ctaLabel?: string | null;
     ctaLabelEn?: string | null;
     ctaUrl?: string | null;
+    /** Tanggal ISO 8601 agenda terdekat untuk menampilkan visual kalender pada Slide 3. */
+    calendarDate?: string | null;
 };
 
 export type PostSummary = {

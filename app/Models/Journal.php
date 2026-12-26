@@ -25,6 +25,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class Journal extends Model
 {
+    protected $table = 'jurnal';
+
     /**
      * @return array<string, string>
      */

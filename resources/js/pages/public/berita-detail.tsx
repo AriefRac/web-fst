@@ -9,8 +9,8 @@ import { formatDate } from '@/lib/format';
 
 type Props = {
     slug: string;
-    post?: PostDetail;
-    relatedPosts?: PostDetail[];
+    post?: PostDetail | null;
+    relatedPosts?: PostDetail[] | null;
 };
 
 export default function BeritaDetail({

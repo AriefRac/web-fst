@@ -93,7 +93,7 @@ class AdministrativeServiceTest extends TestCase
             ])
             ->assertRedirect();
 
-        $this->assertDatabaseHas('service_portals', [
+        $this->assertDatabaseHas('portal_layanan', [
             'id' => $portal->id,
             'name' => 'E-Learning FST Terpadu',
         ]);
@@ -102,7 +102,7 @@ class AdministrativeServiceTest extends TestCase
             ->delete("/layanan-administrasi/portal/{$portal->id}")
             ->assertRedirect();
 
-        $this->assertDatabaseMissing('service_portals', ['id' => $portal->id]);
+        $this->assertDatabaseMissing('portal_layanan', ['id' => $portal->id]);
 
         // Flow CRUD
         $this->actingAs($admin)
@@ -120,7 +120,7 @@ class AdministrativeServiceTest extends TestCase
             ->delete("/layanan-administrasi/alur/{$flow->id}")
             ->assertRedirect();
 
-        $this->assertDatabaseMissing('service_flows', ['id' => $flow->id]);
+        $this->assertDatabaseMissing('alur_layanan', ['id' => $flow->id]);
 
         // Service CRUD
         $this->actingAs($admin)
@@ -143,7 +143,7 @@ class AdministrativeServiceTest extends TestCase
             ])
             ->assertRedirect();
 
-        $this->assertDatabaseHas('administrative_services', [
+        $this->assertDatabaseHas('layanan_administrasi', [
             'id' => $service->id,
             'title' => 'Surat Keterangan Lulus (SKL)',
         ]);
@@ -152,7 +152,7 @@ class AdministrativeServiceTest extends TestCase
             ->delete("/layanan-administrasi/layanan/{$service->id}")
             ->assertRedirect();
 
-        $this->assertDatabaseMissing('administrative_services', ['id' => $service->id]);
+        $this->assertDatabaseMissing('layanan_administrasi', ['id' => $service->id]);
     }
 
     public function test_authenticated_admin_can_manage_spmi_and_download_quality_standards(): void
@@ -229,6 +229,6 @@ class AdministrativeServiceTest extends TestCase
             ->delete("/layanan-administrasi/standar-mutu/{$uploadedStandard->id}")
             ->assertRedirect();
 
-        $this->assertDatabaseMissing('quality_standards', ['id' => $uploadedStandard->id]);
+        $this->assertDatabaseMissing('standar_mutu', ['id' => $uploadedStandard->id]);
     }
 }

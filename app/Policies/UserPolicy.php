@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Policies;
+
+use App\Models\User;
+
+class UserPolicy
+{
+    public function viewAny(User $user): bool
+    {
+        return $user->is_active && $user->isSuperAdmin();
+    }
+
+    public function create(User $user): bool
+    {
+        return $user->is_active && $user->isSuperAdmin();
+    }
+
+    public function update(User $user, User $target): bool
+    {
+        return $user->is_active && $user->isSuperAdmin();
+    }
+
+    public function delete(User $user, User $target): bool
+    {
+        return $user->is_active && $user->isSuperAdmin() && $user->id !== $target->id;
+    }
+}
+

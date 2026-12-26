@@ -9,7 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('service_portals', function (Blueprint $table) {
+        Schema::create('portal_layanan', function (Blueprint $table) {
             $table->id();
             $table->string('name', 255);
             $table->string('name_en', 255)->nullable();
@@ -21,7 +21,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('service_flows', function (Blueprint $table) {
+        Schema::create('alur_layanan', function (Blueprint $table) {
             $table->id();
             $table->unsignedSmallInteger('step');
             $table->string('title', 255);
@@ -33,7 +33,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('administrative_services', function (Blueprint $table) {
+        Schema::create('layanan_administrasi', function (Blueprint $table) {
             $table->id();
             $table->string('slug', 120)->unique();
             $table->string('title', 255);
@@ -49,7 +49,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('quality_assurance_profiles', function (Blueprint $table) {
+        Schema::create('profil_penjaminan_mutu', function (Blueprint $table) {
             $table->id();
             $table->string('title', 255);
             $table->string('title_en', 255)->nullable();
@@ -67,7 +67,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('quality_standards', function (Blueprint $table) {
+        Schema::create('standar_mutu', function (Blueprint $table) {
             $table->id();
             $table->string('title', 255);
             $table->string('title_en', 255)->nullable();
@@ -81,7 +81,7 @@ return new class extends Migration
 
         $now = now();
 
-        DB::table('service_portals')->insert([
+        DB::table('portal_layanan')->insert([
             [
                 'name' => 'Neo-SIAKAD UIN Banten',
                 'name_en' => 'Neo-SIAKAD UIN Banten',
@@ -117,7 +117,7 @@ return new class extends Migration
             ],
         ]);
 
-        DB::table('service_flows')->insert([
+        DB::table('alur_layanan')->insert([
             [
                 'step' => 1,
                 'title' => 'Pengajuan & Unggah Berkas',
@@ -164,7 +164,7 @@ return new class extends Migration
             ],
         ]);
 
-        DB::table('administrative_services')->insert([
+        DB::table('layanan_administrasi')->insert([
             [
                 'slug' => 'surat-aktif-kuliah',
                 'title' => 'Surat Keterangan Aktif Kuliah',
@@ -305,7 +305,7 @@ return new class extends Migration
             ],
         ]);
 
-        DB::table('quality_assurance_profiles')->insert([
+        DB::table('profil_penjaminan_mutu')->insert([
             'title' => 'Sistem Penjaminan Mutu Internal (SPMI)',
             'title_en' => 'Internal Quality Assurance System (SPMI)',
             'description' => 'Gugus Penjaminan Mutu FST memastikan siklus penetapan, pelaksanaan, evaluasi, pengendalian, dan peningkatan (PPEPP) standar pendidikan tinggi berjalan secara konsisten di seluruh program studi.',
@@ -323,7 +323,7 @@ return new class extends Migration
             'updated_at' => $now,
         ]);
 
-        DB::table('quality_standards')->insert([
+        DB::table('standar_mutu')->insert([
             [
                 'title' => 'Standar Mutu Pendidikan & Kurikulum',
                 'title_en' => 'Education & Curriculum Quality Standard',
@@ -373,10 +373,10 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('quality_standards');
-        Schema::dropIfExists('quality_assurance_profiles');
-        Schema::dropIfExists('administrative_services');
-        Schema::dropIfExists('service_flows');
-        Schema::dropIfExists('service_portals');
+        Schema::dropIfExists('standar_mutu');
+        Schema::dropIfExists('profil_penjaminan_mutu');
+        Schema::dropIfExists('layanan_administrasi');
+        Schema::dropIfExists('alur_layanan');
+        Schema::dropIfExists('portal_layanan');
     }
 };

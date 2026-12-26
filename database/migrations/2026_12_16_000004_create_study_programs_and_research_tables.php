@@ -9,7 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('study_programs', function (Blueprint $table) {
+        Schema::create('program_studi', function (Blueprint $table) {
             $table->id();
             $table->string('slug', 100)->unique();
             $table->string('name', 150);
@@ -24,10 +24,10 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('journals', function (Blueprint $table) {
+        Schema::create('jurnal', function (Blueprint $table) {
             $table->id();
             $table->foreignId('study_program_id')
-                ->constrained('study_programs')
+                ->constrained('program_studi')
                 ->cascadeOnDelete();
             $table->string('name', 255);
             $table->string('short_name', 100)->nullable();
@@ -46,10 +46,10 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('publications', function (Blueprint $table) {
+        Schema::create('publikasi', function (Blueprint $table) {
             $table->id();
             $table->foreignId('study_program_id')
-                ->constrained('study_programs')
+                ->constrained('program_studi')
                 ->cascadeOnDelete();
             $table->string('title', 500);
             $table->json('authors');
@@ -68,7 +68,7 @@ return new class extends Migration
 
         $now = now();
 
-        DB::table('study_programs')->insert([
+        DB::table('program_studi')->insert([
             [
                 'slug' => 'matematika',
                 'name' => 'Matematika',
@@ -144,8 +144,8 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('publications');
-        Schema::dropIfExists('journals');
-        Schema::dropIfExists('study_programs');
+        Schema::dropIfExists('publikasi');
+        Schema::dropIfExists('jurnal');
+        Schema::dropIfExists('program_studi');
     }
 };

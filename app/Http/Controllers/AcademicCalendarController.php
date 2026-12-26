@@ -17,7 +17,7 @@ class AcademicCalendarController extends Controller
     {
         $calendar = null;
 
-        if (Schema::hasTable('academic_calendars')) {
+        if (Schema::hasTable('kalender_akademik')) {
             $record = AcademicCalendar::query()->first();
 
             if ($record !== null) {

@@ -24,4 +24,7 @@ use Illuminate\Database\Eloquent\Model;
     'source_text',
     'translated_text',
 ])]
-class TranslationEntry extends Model {}
+class TranslationEntry extends Model
+{
+    protected $table = 'entri_terjemahan';
+}

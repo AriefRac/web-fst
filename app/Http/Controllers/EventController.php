@@ -1,0 +1,121 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Event;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class EventController extends Controller
+{
+    public function index(): Response
+    {
+        $events = null;
+
+        if (Schema::hasTable('agenda')) {
+            $events = Event::query()
+                ->where('is_active', true)
+                ->orderByDesc('starts_at')
+                ->orderByDesc('id')
+                ->get()
+                ->map(fn (Event $event): array => $event->toFrontendArray())
+                ->all();
+        }
+
+        return Inertia::render('public/agenda', [
+            'events' => $events,
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $this->validateEvent($request);
+        $validated['slug'] = $this->generateUniqueSlug($validated['title']);
+
+        Event::query()->create($validated);
+
+        return back()->with('success', 'Agenda kegiatan berhasil ditambahkan.');
+    }
+
+    public function update(Request $request, Event $event): RedirectResponse
+    {
+        $validated = $this->validateEvent($request);
+        $event->update($validated);
+
+        return back()->with('success', 'Agenda kegiatan berhasil diperbarui.');
+    }
+
+    public function destroy(Event $event): RedirectResponse
+    {
+        $event->delete();
+
+        return back()->with('success', 'Agenda kegiatan berhasil dihapus.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validateEvent(Request $request): array
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'title_en' => ['nullable', 'string', 'max:255'],
+            'category' => ['nullable', 'string', 'max:100'],
+            'starts_at' => ['required', 'date'],
+            'ends_at' => ['required', 'date', 'after_or_equal:starts_at'],
+            'location_type' => ['required', Rule::in(['offline', 'online', 'hybrid'])],
+            'venue' => ['nullable', 'string', 'max:255'],
+            'venue_en' => ['nullable', 'string', 'max:255'],
+            'execution_status' => ['sometimes', Rule::in(['scheduled', 'postponed', 'cancelled'])],
+            'speaker' => ['nullable', 'string', 'max:255'],
+            'organizer' => ['nullable', 'string', 'max:255'],
+            'organizer_en' => ['nullable', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:5000'],
+            'description_en' => ['nullable', 'string', 'max:5000'],
+            'registration_url' => ['nullable', 'url:http,https', 'max:512'],
+            'is_active' => ['sometimes', 'boolean'],
+        ]);
+
+        return [
+            'title' => $validated['title'],
+            'title_en' => $validated['title_en'] ?? null,
+            'category' => $validated['category'] ?? 'Agenda',
+            'starts_at' => $validated['starts_at'],
+            'ends_at' => $validated['ends_at'],
+            'location_type' => $validated['location_type'],
+            'venue' => $validated['venue'] ?? null,
+            'venue_en' => $validated['venue_en'] ?? null,
+            'execution_status' => $validated['execution_status'] ?? 'scheduled',
+            'speaker' => $validated['speaker'] ?? null,
+            'organizer' => $validated['organizer'] ?? 'Fakultas Sains dan Teknologi',
+            'organizer_en' => $validated['organizer_en'] ?? null,
+            'description' => $validated['description'] ?? '',
+            'description_en' => $validated['description_en'] ?? null,
+            'registration_url' => $validated['registration_url'] ?? null,
+            'is_active' => $validated['is_active'] ?? true,
+        ];
+    }
+
+    private function generateUniqueSlug(string $title): string
+    {
+        $base = Str::slug($title);
+        if ($base === '') {
+            $base = 'agenda';
+        }
+
+        $slug = $base;
+        $counter = 2;
+
+        while (Event::query()->where('slug', $slug)->exists()) {
+            $slug = "{$base}-{$counter}";
+            $counter++;
+        }
+
+        return $slug;
+    }
+}

@@ -1,9 +1,55 @@
-import { Check, Globe, Moon, Sun } from 'lucide-react';
+import { Check, Moon, Sun } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useAppearance } from '@/hooks/use-appearance';
-import { useLanguage } from '@/hooks/use-language';
+import { type Language, useLanguage } from '@/hooks/use-language';
 import { cn } from '@/lib/utils';
+
+function LanguageFlagIcon({
+    language,
+    className,
+}: {
+    language: Language;
+    className?: string;
+}) {
+    if (language === 'id') {
+        return (
+            <svg
+                viewBox="0 0 24 16"
+                aria-hidden="true"
+                className={cn(
+                    'shrink-0 overflow-hidden rounded-[2px]',
+                    className,
+                )}
+            >
+                <rect width="24" height="8" y="0" fill="#CE1126" />
+                <rect width="24" height="8" y="8" fill="#FFFFFF" />
+            </svg>
+        );
+    }
+
+    return (
+        <svg
+            viewBox="0 0 24 16"
+            aria-hidden="true"
+            className={cn('shrink-0 overflow-hidden rounded-[2px]', className)}
+        >
+            <rect width="24" height="16" fill="#012169" />
+            <path
+                d="M0 0L24 16M24 0L0 16"
+                stroke="#FFFFFF"
+                strokeWidth="3.2"
+            />
+            <path
+                d="M0 0L24 16M24 0L0 16"
+                stroke="#C8102E"
+                strokeWidth="1.6"
+            />
+            <path d="M12 0V16M0 8H24" stroke="#FFFFFF" strokeWidth="5.2" />
+            <path d="M12 0V16M0 8H24" stroke="#C8102E" strokeWidth="3" />
+        </svg>
+    );
+}
 
 /**
  * Tombol pengalih Dark/Light mode di pojok kanan atas navbar untuk tampilan PC.
@@ -69,7 +115,10 @@ export function LanguageToggleButton({ className }: { className?: string }) {
                 className,
             )}
         >
-            <Globe className="size-3.5 text-brand-yellow" />
+            <LanguageFlagIcon
+                language={language}
+                className="h-3.5 w-5 shrink-0"
+            />
             <span>{language.toUpperCase()}</span>
         </Button>
     );
@@ -213,9 +262,9 @@ export function MobileThemePopup() {
                 }}
                 aria-label={languageAriaLabel}
                 title={languageAriaLabel}
-                className="size-8 rounded-lg border-border bg-card/95 text-[11px] font-extrabold tracking-tight text-foreground shadow-md shadow-black/15 backdrop-blur-md hover:border-primary/40 hover:bg-primary-soft hover:text-primary"
+                className="size-8 rounded-lg border-white/15 bg-[oklch(0.22_0.1_300)] text-white shadow-md shadow-black/20 hover:border-brand-yellow/70 hover:bg-[oklch(0.28_0.12_300)] [&_svg]:!h-3.5 [&_svg]:!w-5"
             >
-                {language.toUpperCase()}
+                <LanguageFlagIcon language={language} />
             </Button>
         </div>
     );

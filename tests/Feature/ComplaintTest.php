@@ -69,7 +69,7 @@ class ComplaintTest extends TestCase
             'is_anonymous' => false,
         ])->assertRedirect();
 
-        $this->assertDatabaseHas('complaints', [
+        $this->assertDatabaseHas('pengaduan', [
             'name' => 'Siti Nurhaliza',
             'email' => 'siti.nur@uinbanten.ac.id',
             'is_anonymous' => false,
@@ -86,7 +86,7 @@ class ComplaintTest extends TestCase
             'is_anonymous' => true,
         ])->assertRedirect();
 
-        $this->assertDatabaseHas('complaints', [
+        $this->assertDatabaseHas('pengaduan', [
             'name' => null,
             'email' => '0812-3456-7890',
             'report_type' => 'WBS / Gratifikasi',
@@ -120,7 +120,7 @@ class ComplaintTest extends TestCase
             ])
             ->assertRedirect();
 
-        $this->assertDatabaseHas('complaints', [
+        $this->assertDatabaseHas('pengaduan', [
             'id' => $complaint->id,
             'status' => 'selesai',
             'admin_notes' => 'Sudah ditindaklanjuti Subbag Akademik.',
