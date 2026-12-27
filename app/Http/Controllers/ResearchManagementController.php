@@ -4,13 +4,143 @@ namespace App\Http\Controllers;
 
 use App\Models\Journal;
 use App\Models\Publication;
+use App\Models\StudyProgram;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Schema;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class ResearchManagementController extends Controller
 {
+    public function publicIndex(string $prodiKey = 'informatika'): Response
+    {
+        $dbResearch = null;
+
+        if (Schema::hasTable('program_studi') && Schema::hasTable('jurnal') && Schema::hasTable('publikasi')) {
+            $programs = StudyProgram::query()
+                ->with([
+                    'journals' => fn ($q) => $q->where('is_active', true)->orderBy('id'),
+                    'publications' => fn ($q) => $q->where('is_active', true)->orderByDesc('year')->orderByDesc('id'),
+                ])
+                ->orderBy('sort_order')
+                ->get();
+
+            $mapped = [];
+            foreach ($programs as $program) {
+                if ($program->journals->isEmpty() && $program->publications->isEmpty()) {
+                    continue;
+                }
+
+                $mapped[$program->slug] = [
+                    'journals' => $program->journals->map(fn (Journal $journal): array => [
+                        'id' => $journal->id,
+                        'name' => $journal->name,
+                        'shortName' => $journal->short_name ?? $journal->name,
+                        'description' => $journal->description ?? '',
+                        'issnOnline' => $journal->issn_online ?? '-',
+                        'issnPrint' => $journal->issn_print,
+                        'sintaRank' => $journal->sinta_rank ?? 'Terakreditasi',
+                        'frequency' => $journal->frequency ?? '2x setahun',
+                        'publisher' => $journal->publisher ?? 'Fakultas Sains dan Teknologi UIN SMH Banten',
+                        'ojsUrl' => $journal->ojs_url ?? '#',
+                        'submissionUrl' => $journal->submission_url ?? $journal->ojs_url ?? '#',
+                        'cover' => $journal->cover ?: '/images/journal-default.webp',
+                        'indexing' => $journal->indexing ?? [],
+                        'chiefEditor' => $journal->chief_editor ?? '-',
+                    ])->all(),
+                    'publications' => $program->publications->map(fn (Publication $pub): array => [
+                        'id' => $pub->id,
+                        'title' => $pub->title,
+                        'authors' => $pub->authors ?? [],
+                        'journalName' => $pub->journal_name,
+                        'year' => $pub->year,
+                        'volume' => $pub->volume ?? '-',
+                        'issue' => $pub->issue ?? '-',
+                        'indexing' => $pub->indexing ?? 'Nasional',
+                        'doi' => $pub->doi ?? '-',
+                        'doiUrl' => $pub->doi_url ?? '#',
+                        'abstract' => $pub->abstract ?? '',
+                        'pdfUrl' => $pub->pdf_url,
+                    ])->all(),
+                ];
+            }
+
+            if ($mapped !== []) {
+                $dbResearch = $mapped;
+            }
+        }
+
+        return Inertia::render('public/penelitian', [
+            'prodiKey' => $prodiKey,
+            'dbResearch' => $dbResearch,
+        ]);
+    }
+
+    public function adminIndex(Request $request): Response
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $isSuperAdmin = $user->isSuperAdmin();
+
+        $programQuery = StudyProgram::query()->orderBy('sort_order')->orderBy('id');
+        $journalQuery = Journal::query()->with('studyProgram:id,name,slug')->latest('id');
+        $pubQuery = Publication::query()->with('studyProgram:id,name,slug')->orderByDesc('year')->latest('id');
+
+        if (! $isSuperAdmin) {
+            $prodiId = $user->program_studi_id ?? 0;
+            $programQuery->where('id', $prodiId);
+            $journalQuery->where('study_program_id', $prodiId);
+            $pubQuery->where('study_program_id', $prodiId);
+        }
+
+        return Inertia::render('cms/research', [
+            'isSuperAdmin' => $isSuperAdmin,
+            'studyPrograms' => $programQuery->get(['id', 'name', 'slug'])->map(fn (StudyProgram $p): array => [
+                'id' => $p->id,
+                'name' => $p->name,
+                'slug' => $p->slug,
+            ])->all(),
+            'journals' => $journalQuery->get()->map(fn (Journal $j): array => [
+                'id' => $j->id,
+                'studyProgramId' => $j->study_program_id,
+                'studyProgramName' => $j->studyProgram->name ?? '—',
+                'name' => $j->name,
+                'shortName' => $j->short_name ?? '',
+                'description' => $j->description ?? '',
+                'issnOnline' => $j->issn_online ?? '',
+                'issnPrint' => $j->issn_print ?? '',
+                'sintaRank' => $j->sinta_rank ?? '',
+                'frequency' => $j->frequency ?? '',
+                'publisher' => $j->publisher ?? '',
+                'ojsUrl' => $j->ojs_url ?? '',
+                'submissionUrl' => $j->submission_url ?? '',
+                'indexing' => $j->indexing ?? [],
+                'chiefEditor' => $j->chief_editor ?? '',
+                'isActive' => $j->is_active,
+            ])->all(),
+            'publications' => $pubQuery->get()->map(fn (Publication $p): array => [
+                'id' => $p->id,
+                'studyProgramId' => $p->study_program_id,
+                'studyProgramName' => $p->studyProgram->name ?? '—',
+                'title' => $p->title,
+                'authors' => $p->authors ?? [],
+                'journalName' => $p->journal_name,
+                'year' => $p->year,
+                'volume' => $p->volume ?? '',
+                'issue' => $p->issue ?? '',
+                'indexing' => $p->indexing ?? '',
+                'doi' => $p->doi ?? '',
+                'doiUrl' => $p->doi_url ?? '',
+                'abstract' => $p->abstract ?? '',
+                'pdfUrl' => $p->pdf_url ?? '',
+                'isActive' => $p->is_active,
+            ])->all(),
+        ]);
+    }
+
     public function storeJournal(Request $request): RedirectResponse
     {
         Gate::authorize('create', Journal::class);
@@ -175,4 +305,3 @@ class ResearchManagementController extends Controller
         return back()->with('success', 'Artikel publikasi berhasil dihapus.');
     }
 }
-

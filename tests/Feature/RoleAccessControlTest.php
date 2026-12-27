@@ -31,7 +31,7 @@ class RoleAccessControlTest extends TestCase
         $inactive = User::factory()->superAdmin()->inactive()->create();
 
         $this->post('/login', [
-            'email' => $inactive->email,
+            'username' => $inactive->username,
             'password' => 'password',
         ]);
 
@@ -53,10 +53,42 @@ class RoleAccessControlTest extends TestCase
 
         foreach ([$superAdmin, $humas, $prodi] as $user) {
             $this->actingAs($user)->get('/dashboard')->assertOk();
+            $this->actingAs($user)->get('/cms/berita')->assertOk();
         }
+
+        // Halaman CMS Manajemen Akun, Banner, Akreditasi, Panduan/Kalender, Layanan, ZI & Kritik/Saran khusus Super Admin
+        $this->actingAs($superAdmin)->get('/cms/pengguna')->assertOk();
+        $this->actingAs($superAdmin)->get('/cms/banner')->assertOk();
+        $this->actingAs($superAdmin)->get('/cms/akreditasi')->assertOk();
+        $this->actingAs($superAdmin)->get('/cms/panduan-kalender')->assertOk();
+        $this->actingAs($superAdmin)->get('/cms/layanan-administrasi')->assertOk();
+        $this->actingAs($superAdmin)->get('/cms/zona-integritas')->assertOk();
+        $this->actingAs($superAdmin)->get('/cms/kritik-saran')->assertOk();
+        $this->actingAs($superAdmin)->get('/cms/agenda')->assertOk();
+        $this->actingAs($humas)->get('/cms/agenda')->assertOk();
+        $this->actingAs($superAdmin)->get('/cms/beasiswa')->assertOk();
+        $this->actingAs($humas)->get('/cms/beasiswa')->assertOk();
+
+        // Program Studi & Penelitian untuk Super Admin + Admin Prodi
+        $this->actingAs($superAdmin)->get('/cms/program-studi')->assertOk();
+        $this->actingAs($prodi)->get('/cms/program-studi')->assertOk();
+        $this->actingAs($superAdmin)->get('/cms/penelitian')->assertOk();
+        $this->actingAs($prodi)->get('/cms/penelitian')->assertOk();
+
+        $this->actingAs($humas)->get('/cms/program-studi')->assertForbidden();
+        $this->actingAs($humas)->get('/cms/penelitian')->assertForbidden();
+        $this->actingAs($prodi)->get('/cms/agenda')->assertForbidden();
+        $this->actingAs($prodi)->get('/cms/beasiswa')->assertForbidden();
 
         // Admin Humas & Admin Prodi ditolak di endpoint khusus Super Admin
         foreach ([$humas, $prodi] as $restrictedUser) {
+            $this->actingAs($restrictedUser)->get('/cms/pengguna')->assertForbidden();
+            $this->actingAs($restrictedUser)->get('/cms/banner')->assertForbidden();
+            $this->actingAs($restrictedUser)->get('/cms/akreditasi')->assertForbidden();
+            $this->actingAs($restrictedUser)->get('/cms/panduan-kalender')->assertForbidden();
+            $this->actingAs($restrictedUser)->get('/cms/layanan-administrasi')->assertForbidden();
+            $this->actingAs($restrictedUser)->get('/cms/zona-integritas')->assertForbidden();
+            $this->actingAs($restrictedUser)->get('/cms/kritik-saran')->assertForbidden();
             $this->actingAs($restrictedUser)
                 ->put("/banners/{$banner->id}", ['title' => 'Ubah Banner'])
                 ->assertForbidden();
@@ -64,7 +96,7 @@ class RoleAccessControlTest extends TestCase
             $this->actingAs($restrictedUser)
                 ->post('/admin/pengguna', [
                     'name' => 'Akun Baru',
-                    'email' => 'akunbaru@fst.uinbanten.ac.id',
+                    'username' => 'akunbaru',
                     'password' => 'Password123!',
                     'role' => UserRole::AdminHumas->value,
                 ])
@@ -175,17 +207,17 @@ class RoleAccessControlTest extends TestCase
         $this->actingAs($superAdmin)
             ->post('/admin/pengguna', [
                 'name' => 'Admin Kimia',
-                'email' => 'prodi.kimia@fst.uinbanten.ac.id',
+                'username' => 'prodi.kimia',
                 'password' => 'Password123!',
                 'role' => UserRole::AdminProdi->value,
             ])
             ->assertSessionHasErrors('program_studi_id');
 
-        // Berhasil membuat akun Admin Prodi Kimia
+        // Berhasil membuat akun Admin Prodi Kimia hanya dengan username (tanpa email)
         $this->actingAs($superAdmin)
             ->post('/admin/pengguna', [
                 'name' => 'Admin Kimia',
-                'email' => 'prodi.kimia@fst.uinbanten.ac.id',
+                'username' => 'prodi.kimia',
                 'password' => 'Password123!',
                 'role' => UserRole::AdminProdi->value,
                 'program_studi_id' => $kimia->id,
@@ -193,7 +225,8 @@ class RoleAccessControlTest extends TestCase
             ->assertRedirect();
 
         $this->assertDatabaseHas('users', [
-            'email' => 'prodi.kimia@fst.uinbanten.ac.id',
+            'username' => 'prodi.kimia',
+            'email' => null,
             'role' => UserRole::AdminProdi->value,
             'program_studi_id' => $kimia->id,
         ]);
@@ -217,4 +250,3 @@ class RoleAccessControlTest extends TestCase
             ->assertForbidden();
     }
 }
-

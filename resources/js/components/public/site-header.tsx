@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Menu } from 'lucide-react';
+import { ArrowUp, Menu } from 'lucide-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { NavDropdown } from '@/components/public/nav-dropdown';
 import { SiteLogo } from '@/components/public/site-logo';
@@ -25,6 +25,7 @@ export function SiteHeader() {
     const [scrolled, setScrolled] = useState(false);
     const [menuMounted, setMenuMounted] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
+    const isHome = url.split('?')[0] === '/';
 
     useEffect(() => {
         // Listener pasif: tidak menghambat scroll. React mengabaikan setState
@@ -100,21 +101,31 @@ export function SiteHeader() {
                     </div>
                 </div>
 
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    className="text-white hover:bg-white/10 hover:text-brand-yellow lg:hidden"
-                    aria-label={t('Buka menu', 'Open menu')}
-                    aria-expanded={menuOpen}
-                    // Mulai unduh menu saat jari/mouse menyentuh tombol, sebelum klik selesai
-                    onPointerDown={loadMobileMenu}
-                    onClick={() => {
-                        setMenuMounted(true);
-                        setMenuOpen(true);
-                    }}
-                >
-                    <Menu className="size-6" />
-                </Button>
+                <div className="relative lg:hidden">
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="text-white hover:bg-white/10 hover:text-brand-yellow"
+                        aria-label={t('Buka menu', 'Open menu')}
+                        aria-expanded={menuOpen}
+                        // Mulai unduh menu saat jari/mouse menyentuh tombol, sebelum klik selesai
+                        onPointerDown={loadMobileMenu}
+                        onClick={() => {
+                            setMenuMounted(true);
+                            setMenuOpen(true);
+                        }}
+                    >
+                        <Menu className="size-6" />
+                    </Button>
+                    {isHome && !menuOpen && (
+                        <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute top-full left-1/2 mt-1 -translate-x-1/2 motion-reduce:hidden"
+                        >
+                            <ArrowUp className="size-5 animate-burger-hint stroke-[2.75] text-brand-yellow drop-shadow-[0_2px_4px_rgba(0,0,0,0.65)] will-change-transform" />
+                        </span>
+                    )}
+                </div>
                 {menuMounted && (
                     <Suspense fallback={null}>
                         <MobileMenu

@@ -8,11 +8,18 @@ import { site } from '@/data/site';
 import { useLanguage } from '@/hooks/use-language';
 import { getFacultyName } from '@/i18n/core';
 import { localizeStudyProgram } from '@/i18n/dummy-content';
+import type { StudyProgramSummary } from '@/types/content';
 
-export default function ProgramStudi() {
+export default function ProgramStudi({
+    programs,
+}: {
+    programs?: StudyProgramSummary[] | null;
+}) {
+    const resolvedPrograms =
+        programs && programs.length > 0 ? programs : studyPrograms;
     const { language, t } = useLanguage();
     const facultyName = getFacultyName(language);
-    const localizedPrograms = studyPrograms.map((program) =>
+    const localizedPrograms = resolvedPrograms.map((program) =>
         localizeStudyProgram(program, language),
     );
 
@@ -44,8 +51,8 @@ export default function ProgramStudi() {
                             </h2>
                             <p className="mt-1.5 text-[11px] leading-snug font-medium text-foreground/80 sm:mt-3 sm:text-sm sm:leading-relaxed md:text-base md:font-normal md:text-foreground/75">
                                 {t(
-                                    `${facultyName} menyelenggarakan ${studyPrograms.length} program sarjana yang mencakup matematika, kimia, biologi, fisika, dan informatika.`,
-                                    `The ${facultyName} offers ${studyPrograms.length} undergraduate programs encompassing mathematics, chemistry, biology, physics, and informatics.`,
+                                    `${facultyName} menyelenggarakan ${resolvedPrograms.length} program sarjana yang mencakup matematika, kimia, biologi, fisika, dan informatika.`,
+                                    `The ${facultyName} offers ${resolvedPrograms.length} undergraduate programs encompassing mathematics, chemistry, biology, physics, and informatics.`,
                                 )}
                             </p>
                         </div>

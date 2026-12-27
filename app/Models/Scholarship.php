@@ -143,6 +143,29 @@ class Scholarship extends Model
         return 'Dibuka';
     }
 
+    public function resolvedPosterUrl(): string
+    {
+        $poster = $this->poster_path;
+        if ($poster === '') {
+            return '';
+        }
+
+        $path = parse_url($poster, PHP_URL_PATH);
+        if (is_string($path) && str_starts_with($path, '/storage/')) {
+            return $path;
+        }
+
+        if (
+            ! str_starts_with($poster, 'http://') &&
+            ! str_starts_with($poster, 'https://') &&
+            ! str_starts_with($poster, '/')
+        ) {
+            return '/storage/'.ltrim($poster, '/');
+        }
+
+        return $poster;
+    }
+
     /**
      * Format data untuk dikirim ke komponen Inertia `public/beasiswa`.
      *
@@ -150,16 +173,6 @@ class Scholarship extends Model
      */
     public function toFrontendArray(): array
     {
-        $poster = $this->poster_path;
-        if (
-            $poster !== '' &&
-            ! str_starts_with($poster, 'http://') &&
-            ! str_starts_with($poster, 'https://') &&
-            ! str_starts_with($poster, '/')
-        ) {
-            $poster = Storage::disk('public')->url($poster);
-        }
-
         return [
             'id' => $this->id,
             'title' => $this->title,
@@ -168,7 +181,7 @@ class Scholarship extends Model
             'providerEn' => $this->translated('provider', 'en'),
             'shortDescription' => $this->short_description,
             'shortDescriptionEn' => $this->translated('short_description', 'en'),
-            'poster' => $poster,
+            'poster' => $this->resolvedPosterUrl(),
             'registrationStart' => $this->registration_start->toDateString(),
             'registrationEnd' => $this->registration_end->toDateString(),
             'registrationUrl' => $this->registration_url,

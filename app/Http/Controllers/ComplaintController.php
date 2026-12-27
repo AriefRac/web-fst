@@ -30,6 +30,31 @@ class ComplaintController extends Controller
         return Inertia::render('public/kritik-saran');
     }
 
+    public function adminIndex(): Response
+    {
+        $complaints = Complaint::query()
+            ->latest('created_at')
+            ->latest('id')
+            ->get()
+            ->map(fn (Complaint $item): array => [
+                'id' => $item->id,
+                'name' => $item->is_anonymous ? 'Anonim' : ($item->name ?? '—'),
+                'email' => $item->email,
+                'reportType' => $item->report_type,
+                'departmentCategory' => $item->department_category,
+                'message' => $item->message,
+                'isAnonymous' => $item->is_anonymous,
+                'status' => $item->status,
+                'adminNotes' => $item->admin_notes ?? '',
+                'createdAt' => $item->created_at?->timezone('Asia/Jakarta')->toIso8601String(),
+            ])
+            ->all();
+
+        return Inertia::render('cms/complaints', [
+            'complaints' => $complaints,
+        ]);
+    }
+
     /**
      * Simpan laporan, kritik, atau saran dari pengunjung ke tabel complaints.
      */

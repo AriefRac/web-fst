@@ -136,6 +136,89 @@ class AdministrativeServiceController extends Controller
         ]);
     }
 
+    public function adminIndex(): Response
+    {
+        $portals = ServicePortal::query()
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (ServicePortal $p): array => [
+                'id' => $p->id,
+                'name' => $p->name,
+                'description' => $p->description,
+                'url' => $p->url,
+                'sortOrder' => $p->sort_order,
+                'isActive' => $p->is_active,
+            ])
+            ->all();
+
+        $flows = ServiceFlow::query()
+            ->orderBy('sort_order')
+            ->orderBy('step')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (ServiceFlow $f): array => [
+                'id' => $f->id,
+                'step' => $f->step,
+                'title' => $f->title,
+                'description' => $f->description,
+                'sortOrder' => $f->sort_order,
+                'isActive' => $f->is_active,
+            ])
+            ->all();
+
+        $services = AdministrativeService::query()
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (AdministrativeService $s): array => [
+                'id' => $s->id,
+                'slug' => $s->slug,
+                'title' => $s->title,
+                'description' => $s->description,
+                'requirements' => $s->requirements ?? [],
+                'targetUrl' => $s->target_url ?? '',
+                'isExternal' => $s->is_external,
+                'sortOrder' => $s->sort_order,
+                'isActive' => $s->is_active,
+            ])
+            ->all();
+
+        $profile = QualityAssuranceProfile::query()->first();
+        $spmiProfile = $profile ? [
+            'title' => $profile->title,
+            'description' => $profile->description,
+            'cycleLabel' => $profile->cycle_label,
+            'auditLabel' => $profile->audit_label,
+            'achievementValue' => $profile->achievement_value,
+            'achievementLabel' => $profile->achievement_label,
+            'achievementPeriod' => $profile->achievement_period,
+        ] : null;
+
+        $qualityStandards = QualityStandard::query()
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (QualityStandard $st): array => [
+                'id' => $st->id,
+                'title' => $st->title,
+                'description' => $st->description,
+                'documentPath' => $st->document_path ?? '',
+                'documentUrl' => $this->resolveDocumentUrl($st->document_path),
+                'sortOrder' => $st->sort_order,
+                'isActive' => $st->is_active,
+            ])
+            ->all();
+
+        return Inertia::render('cms/administrative-services', [
+            'portals' => $portals,
+            'flows' => $flows,
+            'services' => $services,
+            'spmiProfile' => $spmiProfile,
+            'qualityStandards' => $qualityStandards,
+        ]);
+    }
+
     /**
      * Mengunduh atau mengalihkan ke dokumen Standar & Laporan Mutu SPMI.
      */
@@ -449,7 +532,7 @@ class AdministrativeServiceController extends Controller
             return $trimmed;
         }
 
-        return Storage::disk('public')->url($trimmed);
+        return '/storage/'.ltrim($trimmed, '/');
     }
 
     private function resolveExternalDownloadUrl(string $url): string

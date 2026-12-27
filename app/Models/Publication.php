@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property list<string>|null $authors
+ * @property-read StudyProgram|null $studyProgram
+ */
 #[Fillable([
     'study_program_id',
     'title',
@@ -37,6 +41,9 @@ class Publication extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<StudyProgram, $this>
+     */
     public function studyProgram(): BelongsTo
     {
         return $this->belongsTo(StudyProgram::class);

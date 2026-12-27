@@ -40,6 +40,35 @@ class ScholarshipController extends Controller
         ]);
     }
 
+    public function adminIndex(): Response
+    {
+        Gate::authorize('create', Scholarship::class);
+
+        $scholarships = Scholarship::query()
+            ->orderByDesc('registration_end')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (Scholarship $item): array => [
+                'id' => $item->id,
+                'title' => $item->title,
+                'provider' => $item->provider ?? '',
+                'shortDescription' => $item->short_description,
+                'posterPath' => $item->poster_path,
+                'posterUrl' => $item->toFrontendArray()['poster'],
+                'registrationStart' => $item->registration_start->toDateString(),
+                'registrationEnd' => $item->registration_end->toDateString(),
+                'registrationUrl' => $item->registration_url,
+                'statusOverride' => $item->status_override ?? '',
+                'resolvedStatus' => $item->resolvedStatus(),
+            ])
+            ->all();
+
+        return Inertia::render('cms/scholarships', [
+            'scholarships' => $scholarships,
+            'statusOptions' => self::STATUS_OVERRIDES,
+        ]);
+    }
+
     public function store(Request $request): RedirectResponse
     {
         Gate::authorize('create', Scholarship::class);
@@ -64,6 +93,9 @@ class ScholarshipController extends Controller
             'registration_end' => ['required', 'date', 'after_or_equal:registration_start'],
             'registration_url' => ['required', 'url:http,https', 'max:512'],
             'status_override' => ['nullable', 'string', Rule::in(self::STATUS_OVERRIDES)],
+        ], [
+            'poster_file.uploaded' => 'Gagal mengunggah pamflet. Pastikan ukuran file maksimal 5 MB.',
+            'poster_file.max' => 'Ukuran pamflet maksimal 5 MB.',
         ]);
 
         $posterPath = $this->resolvePosterPath($request, $validated['poster_path'] ?? null);
@@ -105,6 +137,9 @@ class ScholarshipController extends Controller
             'registration_end' => ['sometimes', 'required', 'date', 'after_or_equal:registration_start'],
             'registration_url' => ['sometimes', 'required', 'url:http,https', 'max:512'],
             'status_override' => ['nullable', 'string', Rule::in(self::STATUS_OVERRIDES)],
+        ], [
+            'poster_file.uploaded' => 'Gagal mengunggah pamflet. Pastikan ukuran file maksimal 5 MB.',
+            'poster_file.max' => 'Ukuran pamflet maksimal 5 MB.',
         ]);
 
         $payload = [];

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\NewsStatus;
 use App\Models\Post;
+use App\Models\StudyProgram;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -47,6 +48,77 @@ class NewsController extends Controller
         return Inertia::render('public/berita', [
             'posts' => $posts,
             'headlineId' => $headlineId,
+        ]);
+    }
+
+    public function adminIndex(Request $request): Response
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $canManageNews = $user->canManageNews();
+
+        $query = Post::query()
+            ->with('studyProgram:id,name')
+            ->latest('updated_at')
+            ->latest('id');
+
+        if (! $canManageNews) {
+            $query->where(function ($builder) use ($user): void {
+                $builder->where('author_id', $user->id);
+                if ($user->program_studi_id !== null) {
+                    $builder->orWhere('program_studi_id', $user->program_studi_id);
+                }
+            });
+        }
+
+        $posts = $query->get()
+            ->map(fn (Post $post): array => [
+                'id' => $post->id,
+                'title' => $post->title,
+                'slug' => $post->slug,
+                'excerpt' => $post->excerpt,
+                'content' => $post->content,
+                'thumbnail' => $post->resolvedThumbnailUrl(),
+                'category' => $post->category,
+                'authorName' => $post->author_name,
+                'programStudiId' => $post->program_studi_id,
+                'studyProgramName' => $post->studyProgram?->name,
+                'status' => $post->status->value,
+                'statusLabel' => $post->status->label(),
+                'reviewNotes' => $post->review_notes,
+                'isHeadline' => $post->is_headline && ($post->headline_until === null || $post->headline_until->isFuture()),
+                'headlineDurationDays' => $post->headline_duration_days,
+                'headlineUntil' => $post->headline_until?->timezone('Asia/Jakarta')->toIso8601String(),
+                'publishedAt' => $post->published_at?->timezone('Asia/Jakarta')->toIso8601String(),
+                'updatedAt' => $post->updated_at?->timezone('Asia/Jakarta')->toIso8601String(),
+            ])
+            ->all();
+
+        $studyPrograms = $user->isSuperAdmin()
+            ? StudyProgram::query()
+                ->orderBy('sort_order')
+                ->get(['id', 'name'])
+                ->map(fn (StudyProgram $program): array => [
+                    'id' => $program->id,
+                    'name' => $program->name,
+                ])
+                ->all()
+            : [];
+
+        return Inertia::render('cms/news', [
+            'posts' => $posts,
+            'studyPrograms' => $studyPrograms,
+            'pinDurations' => Post::PIN_DURATIONS,
+            'canManageNews' => $canManageNews,
+            'categories' => [
+                'Prestasi',
+                'Kegiatan',
+                'Akademik',
+                'Riset & Inovasi',
+                'Kerja Sama',
+                'Pengabdian',
+                'Kemahasiswaan',
+            ],
         ]);
     }
 
@@ -128,6 +200,9 @@ class NewsController extends Controller
                 'integer',
                 Rule::in(Post::PIN_DURATIONS),
             ],
+        ], [
+            'thumbnail_file.uploaded' => 'Gagal mengunggah gambar sampul. Pastikan ukuran file maksimal 5 MB.',
+            'thumbnail_file.max' => 'Ukuran gambar sampul maksimal 5 MB.',
         ]);
 
         $sanitizedContent = Post::sanitizeHtml($validated['content']);
@@ -227,6 +302,9 @@ class NewsController extends Controller
                 'integer',
                 Rule::in(Post::PIN_DURATIONS),
             ],
+        ], [
+            'thumbnail_file.uploaded' => 'Gagal mengunggah gambar sampul. Pastikan ukuran file maksimal 5 MB.',
+            'thumbnail_file.max' => 'Ukuran gambar sampul maksimal 5 MB.',
         ]);
 
         $payload = [];
@@ -456,7 +534,7 @@ class NewsController extends Controller
 
             $stored = $request->file('thumbnail_file')->store('berita-thumbnails', 'public');
             if (is_string($stored)) {
-                return Storage::disk('public')->url($stored);
+                return '/storage/'.ltrim($stored, '/');
             }
         }
 

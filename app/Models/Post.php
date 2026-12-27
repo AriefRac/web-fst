@@ -164,6 +164,20 @@ class Post extends Model
     }
 
     /**
+     * Pastikan URL file upload lokal selalu berupa path relatif `/storage/...`
+     * agar gambar tetap tampil baik di `localhost`, `127.0.0.1`, maupun domain produksi.
+     */
+    public function resolvedThumbnailUrl(): string
+    {
+        $path = parse_url($this->thumbnail, PHP_URL_PATH);
+        if (is_string($path) && str_starts_with($path, '/storage/')) {
+            return $path;
+        }
+
+        return $this->thumbnail;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function toSummaryArray(): array
@@ -175,7 +189,7 @@ class Post extends Model
             'slug' => $this->slug,
             'excerpt' => $this->excerpt,
             'excerptEn' => $this->excerpt_en,
-            'thumbnail' => $this->thumbnail,
+            'thumbnail' => $this->resolvedThumbnailUrl(),
             'category' => $this->category,
             'publishedAt' => ($this->published_at ?? $this->created_at ?? now())->toIso8601String(),
         ];

@@ -1,9 +1,10 @@
 import { Link } from '@inertiajs/react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
 import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Meteors } from '@/components/ui/meteors';
+import { site } from '@/data/site';
 import { useLanguage, type Language } from '@/hooks/use-language';
 import { getFacultyName } from '@/i18n/core';
 import { localizeBanner } from '@/i18n/dummy-content';
@@ -338,56 +339,82 @@ export function HeroSlider({ banners, interval = 6000 }: HeroSliderProps) {
                             {active.subtitle && (
                                 <m.p
                                     variants={fadeUp}
-                                    className="mt-1.5 max-w-2xl text-[11px] leading-snug text-white/85 sm:mt-3 sm:text-sm sm:leading-relaxed md:mt-4 md:text-base"
+                                    className="mt-1.5 line-clamp-3 max-w-2xl text-[11px] leading-snug whitespace-pre-line text-white/85 sm:mt-3 sm:line-clamp-4 sm:text-sm sm:leading-relaxed md:mt-4 md:text-base"
                                 >
                                     {active.subtitle}
                                 </m.p>
                             )}
-                            {active.ctaUrl && active.ctaLabel && (
+                            {((active.ctaUrl && active.ctaLabel) ||
+                                activeIndex === 0) && (
                                 <m.div
                                     variants={fadeUp}
-                                    className="mt-4 sm:mt-6 md:mt-8"
+                                    className="mt-4 flex flex-wrap items-center gap-2.5 sm:mt-6 sm:gap-3 md:mt-8"
                                 >
-                                    <Button
-                                        asChild
-                                        size="lg"
-                                        className="h-9 rounded-full bg-brand-yellow px-5 text-xs font-bold text-brand-yellow-foreground shadow-lg shadow-black/20 hover:bg-brand-yellow/90 sm:h-11 sm:px-6 sm:text-sm md:h-12 md:px-7"
-                                    >
-                                        {/^https?:\/\//.test(active.ctaUrl) ? (
-                                            // Tautan ke situs lain (mis. PMB) tidak boleh lewat Inertia
+                                    {active.ctaUrl && active.ctaLabel && (
+                                        <Button
+                                            asChild
+                                            size="lg"
+                                            className="h-9 rounded-full bg-brand-yellow px-5 text-xs font-bold text-brand-yellow-foreground shadow-lg shadow-black/20 hover:bg-brand-yellow/90 sm:h-11 sm:px-6 sm:text-sm md:h-12 md:px-7"
+                                        >
+                                            {/^https?:\/\//.test(
+                                                active.ctaUrl,
+                                            ) ? (
+                                                // Tautan ke situs lain (mis. PMB) tidak boleh lewat Inertia
+                                                <a
+                                                    href={active.ctaUrl}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                >
+                                                    {active.ctaLabel}
+                                                </a>
+                                            ) : active.ctaUrl.startsWith('#') ? (
+                                                <a
+                                                    href={active.ctaUrl}
+                                                    onClick={(e) => {
+                                                        const hash =
+                                                            active.ctaUrl;
+                                                        const target = hash
+                                                            ? document.querySelector(
+                                                                  hash,
+                                                              )
+                                                            : null;
+                                                        if (target) {
+                                                            e.preventDefault();
+                                                            target.scrollIntoView(
+                                                                {
+                                                                    behavior:
+                                                                        'smooth',
+                                                                },
+                                                            );
+                                                        }
+                                                    }}
+                                                >
+                                                    {active.ctaLabel}
+                                                </a>
+                                            ) : (
+                                                <Link href={active.ctaUrl}>
+                                                    {active.ctaLabel}
+                                                </Link>
+                                            )}
+                                        </Button>
+                                    )}
+                                    {activeIndex === 0 && (
+                                        <Button
+                                            asChild
+                                            size="lg"
+                                            variant="outline"
+                                            className="h-9 rounded-full border-white/40 bg-white/10 px-5 text-xs font-bold text-white shadow-lg shadow-black/15 backdrop-blur-sm hover:border-white/70 hover:bg-white/20 hover:text-white sm:h-11 sm:px-6 sm:text-sm md:h-12 md:px-7"
+                                        >
                                             <a
-                                                href={active.ctaUrl}
+                                                href={site.links.pmb}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                             >
-                                                {active.ctaLabel}
+                                                {t('Daftar PMB', 'Admissions')}
+                                                <ExternalLink className="ml-1.5 size-3.5 sm:size-4" />
                                             </a>
-                                        ) : active.ctaUrl.startsWith('#') ? (
-                                            <a
-                                                href={active.ctaUrl}
-                                                onClick={(e) => {
-                                                    const hash = active.ctaUrl;
-                                                    const target = hash
-                                                        ? document.querySelector(
-                                                              hash,
-                                                          )
-                                                        : null;
-                                                    if (target) {
-                                                        e.preventDefault();
-                                                        target.scrollIntoView({
-                                                            behavior: 'smooth',
-                                                        });
-                                                    }
-                                                }}
-                                            >
-                                                {active.ctaLabel}
-                                            </a>
-                                        ) : (
-                                            <Link href={active.ctaUrl}>
-                                                {active.ctaLabel}
-                                            </Link>
-                                        )}
-                                    </Button>
+                                        </Button>
+                                    )}
                                 </m.div>
                             )}
                         </m.div>

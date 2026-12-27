@@ -13,6 +13,7 @@
     --animate-nav-underline: nav-underline 0.35s ease-out;
     --animate-border-beam: border-beam 3.5s linear infinite;
     --animate-meteor-effect: meteor 5s linear infinite;
+    --animate-burger-hint: burger-hint 12s ease-in-out 1s infinite both;
 
     @keyframes meteor {
         0% {
@@ -46,6 +47,34 @@
         }
         to {
             transform: scaleX(1);
+        }
+    }
+
+    @keyframes burger-hint {
+        0% {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        2% {
+            opacity: 1;
+            transform: translateY(8px);
+        }
+        6% {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        10% {
+            opacity: 1;
+            transform: translateY(5px);
+        }
+        14% {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        17%,
+        100% {
+            opacity: 0;
+            transform: translateY(-2px);
         }
     }
 
@@ -155,14 +184,14 @@
     --chart-4: oklch(0.828 0.189 84.429);
     --chart-5: oklch(0.769 0.188 70.08);
     --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
+    --sidebar: oklch(0.92 0.045 300);
+    --sidebar-foreground: oklch(0.22 0.09 300);
     --sidebar-primary: oklch(0.42 0.17 300);
     --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
+    --sidebar-accent: oklch(0.86 0.065 300);
+    --sidebar-accent-foreground: oklch(0.2 0.1 300);
+    --sidebar-border: oklch(0.81 0.06 300);
+    --sidebar-ring: oklch(0.42 0.17 300);
 }
 
 .dark {
@@ -195,14 +224,14 @@
     --chart-3: oklch(0.769 0.188 70.08);
     --chart-4: oklch(0.627 0.265 303.9);
     --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
+    --sidebar: oklch(0.22 0.1 300);
     --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-primary: oklch(0.8 0.155 82);
+    --sidebar-primary-foreground: oklch(0.2 0.06 300);
+    --sidebar-accent: oklch(0.33 0.12 300);
     --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
+    --sidebar-border: oklch(1 0 0 / 14%);
+    --sidebar-ring: oklch(0.8 0.155 82);
 }
 
 @layer base {
@@ -212,5 +241,220 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+}
+
+@layer components {
+    /*
+     * Permukaan ungu keputihan FST untuk tabel, kartu, form, dan dialog CMS.
+     * Latar kartu/tabel lembut (lavender), sedangkan field input tetap putih bersih.
+     */
+    .cms-surface {
+        background-color: oklch(0.935 0.04 300);
+        color: oklch(0.18 0.04 300);
+        border: 2px solid oklch(0.75 0.085 300);
+        --foreground: oklch(0.18 0.04 300);
+        --card: oklch(0.935 0.04 300);
+        --card-foreground: oklch(0.18 0.04 300);
+        --popover: #ffffff;
+        --popover-foreground: oklch(0.18 0.04 300);
+        --muted: oklch(0.885 0.04 300);
+        --muted-foreground: oklch(0.4 0.05 300);
+        --border: oklch(0.81 0.06 300);
+        --input: oklch(0.74 0.075 300);
+        --accent: oklch(0.875 0.06 300);
+        --accent-foreground: oklch(0.2 0.08 300);
+        --secondary: #ffffff;
+        --secondary-foreground: oklch(0.24 0.08 300);
+        --primary: oklch(0.36 0.16 300);
+        --primary-foreground: oklch(0.985 0 0);
+        --primary-soft: oklch(0.865 0.075 300);
+        --destructive: oklch(0.52 0.22 25);
+        --destructive-foreground: oklch(0.985 0 0);
+        --ring: oklch(0.42 0.17 300);
+    }
+
+    .dark .cms-surface {
+        background-color: oklch(0.25 0.06 300);
+        color: oklch(0.96 0.01 300);
+        border-color: oklch(0.44 0.1 300);
+        --foreground: oklch(0.96 0.01 300);
+        --card: oklch(0.25 0.06 300);
+        --card-foreground: oklch(0.96 0.01 300);
+        --popover: oklch(0.22 0.06 300);
+        --popover-foreground: oklch(0.96 0.01 300);
+        --muted: oklch(1 0 0 / 12%);
+        --muted-foreground: oklch(0.82 0.03 300);
+        --border: oklch(1 0 0 / 16%);
+        --input: oklch(1 0 0 / 28%);
+        --accent: oklch(1 0 0 / 14%);
+        --accent-foreground: oklch(0.985 0 0);
+        --secondary: oklch(1 0 0 / 14%);
+        --secondary-foreground: oklch(0.985 0 0);
+        --primary: oklch(0.72 0.14 300);
+        --primary-foreground: oklch(0.18 0.05 300);
+        --primary-soft: oklch(1 0 0 / 15%);
+        --destructive: oklch(0.62 0.22 25);
+        --destructive-foreground: oklch(0.985 0 0);
+        --ring: oklch(0.72 0.14 300);
+    }
+
+    /* Field pengisian tetap putih agar kontras tinggi di atas form ungu keputihan */
+    .cms-surface
+        :is(
+            input:not([type='checkbox']):not([type='radio']),
+            textarea,
+            select,
+            [data-slot='input'],
+            [data-slot='select-trigger']
+        ) {
+        background-color: #ffffff;
+        color: #171717;
+        border-color: oklch(0.74 0.075 300);
+        color-scheme: light;
+        --foreground: #171717;
+        --muted-foreground: #6b7280;
+    }
+
+    .cms-surface
+        :is(
+            input:not([type='checkbox']):not([type='radio']),
+            textarea,
+            select
+        )::placeholder {
+        color: #6b7280;
+    }
+
+    .cms-surface select option {
+        background-color: #ffffff;
+        color: #171717;
+    }
+
+    .cms-surface input[type='file']::file-selector-button {
+        background-color: oklch(0.92 0.045 300);
+        color: oklch(0.3 0.13 300);
+        font-weight: 600;
+        border-radius: 0.25rem;
+        padding: 0.125rem 0.5rem;
+        margin-right: 0.5rem;
+        border: 0;
+        cursor: pointer;
+    }
+
+    /* Kotak checkbox putih & ungu saat dicentang */
+    .cms-surface [data-slot='checkbox'] {
+        background-color: #ffffff;
+        border-color: oklch(0.62 0.1 300);
+        color: oklch(0.3 0.13 300);
+    }
+
+    .cms-surface [data-slot='checkbox'][data-state='checked'] {
+        background-color: oklch(0.4 0.165 300);
+        border-color: oklch(0.4 0.165 300);
+        color: #ffffff;
+    }
+
+    /* Area putih (editor berita & isi laporan) */
+    .cms-surface .cms-white-field {
+        background-color: #ffffff;
+        color: #171717;
+        border-color: oklch(0.74 0.075 300);
+        --foreground: #171717;
+        --muted-foreground: #525252;
+        --border: oklch(0.86 0.03 300);
+        --muted: oklch(0.95 0.025 300);
+        --primary: oklch(0.42 0.17 300);
+        --primary-soft: oklch(0.94 0.035 300);
+    }
+
+    /* Tombol outline & secondary di atas latar ungu keputihan */
+    .cms-surface [data-slot='button'][class*='bg-background'],
+    .cms-surface [data-slot='button'][class*='bg-secondary'] {
+        background-color: #ffffff;
+        border: 1px solid oklch(0.74 0.075 300);
+        color: oklch(0.24 0.09 300);
+    }
+
+    .cms-surface [data-slot='button'][class*='bg-background']:hover,
+    .cms-surface [data-slot='button'][class*='bg-secondary']:hover {
+        background-color: oklch(0.97 0.02 300);
+        color: oklch(0.2 0.1 300);
+    }
+
+    .dark .cms-surface [data-slot='button'][class*='bg-background'],
+    .dark .cms-surface [data-slot='button'][class*='bg-secondary'] {
+        background-color: oklch(1 0 0 / 12%);
+        border: 1px solid oklch(1 0 0 / 28%);
+        color: oklch(0.985 0 0);
+    }
+
+    /* Teks merah / error agar tetap kontras di atas ungu keputihan */
+    .cms-surface .text-destructive {
+        color: oklch(0.48 0.21 25);
+    }
+
+    .cms-surface .text-destructive:hover {
+        color: oklch(0.38 0.22 25);
+    }
+
+    .dark .cms-surface .text-destructive,
+    .dark .cms-surface p.text-red-600 {
+        color: oklch(0.84 0.13 20);
+    }
+
+    /* Tabel & header panel kembali menggunakan ungu solid FST */
+    .cms-surface table thead,
+    .cms-surface .cms-surface-header {
+        background-color: var(--surface-purple);
+        color: #ffffff;
+        border-bottom: 2px solid
+            color-mix(in oklch, var(--brand-yellow) 80%, transparent);
+        --foreground: #ffffff;
+        --muted-foreground: oklch(0.9 0.02 300);
+        --primary: var(--brand-yellow);
+    }
+
+    .dark .cms-surface table thead,
+    .dark .cms-surface .cms-surface-header {
+        background-color: oklch(0.22 0.1 300);
+        color: #ffffff;
+        border-bottom: 2px solid
+            color-mix(in oklch, var(--brand-yellow) 80%, transparent);
+        --foreground: #ffffff;
+        --muted-foreground: oklch(0.9 0.02 300);
+        --primary: var(--brand-yellow);
+    }
+
+    .cms-surface table tbody tr:nth-child(even) {
+        background-color: oklch(0.91 0.048 300);
+    }
+
+    .cms-surface table tbody tr:hover {
+        background-color: oklch(0.88 0.06 300);
+    }
+
+    .dark .cms-surface table tbody tr:nth-child(even) {
+        background-color: oklch(1 0 0 / 4%);
+    }
+
+    .dark .cms-surface table tbody tr:hover {
+        background-color: oklch(1 0 0 / 10%);
+    }
+
+    /* Komposisi judul & keterangan pada dialog */
+    .cms-surface [data-slot='dialog-title'] {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: var(--foreground);
+    }
+
+    .cms-surface [data-slot='dialog-description'] {
+        font-size: 0.8125rem;
+        line-height: 1.5;
+        color: var(--muted-foreground);
+    }
+
+    .cms-surface [data-slot='dialog-close'] {
+        color: var(--muted-foreground);
     }
 }

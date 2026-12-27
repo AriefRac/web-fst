@@ -86,6 +86,32 @@ class HomeController extends Controller
         ]);
     }
 
+    public function adminBanners(): Response
+    {
+        $banners = Banner::query()
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (Banner $banner): array => [
+                'id' => $banner->id,
+                'sortOrder' => $banner->sort_order,
+                'title' => $banner->title,
+                'titleEn' => $banner->title_en ?? '',
+                'subtitle' => $banner->subtitle ?? '',
+                'subtitleEn' => $banner->subtitle_en ?? '',
+                'imageDesktop' => $banner->image_desktop,
+                'ctaLabel' => $banner->cta_label ?? '',
+                'ctaLabelEn' => $banner->cta_label_en ?? '',
+                'ctaUrl' => $banner->cta_url ?? '',
+                'isActive' => $banner->is_active,
+            ])
+            ->all();
+
+        return Inertia::render('cms/banners', [
+            'banners' => $banners,
+        ]);
+    }
+
     /**
      * Perbarui judul, keterangan, atau tombol banner hero beranda dari CMS admin.
      */

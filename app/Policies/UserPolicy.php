@@ -26,4 +26,3 @@ class UserPolicy
         return $user->is_active && $user->isSuperAdmin() && $user->id !== $target->id;
     }
 }
-

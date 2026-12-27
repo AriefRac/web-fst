@@ -34,16 +34,25 @@ class StudyProgram extends Model
         ];
     }
 
+    /**
+     * @return HasOne<Journal, $this>
+     */
     public function journal(): HasOne
     {
         return $this->hasOne(Journal::class);
     }
 
+    /**
+     * @return HasMany<Journal, $this>
+     */
     public function journals(): HasMany
     {
         return $this->hasMany(Journal::class);
     }
 
+    /**
+     * @return HasMany<Publication, $this>
+     */
     public function publications(): HasMany
     {
         return $this->hasMany(Publication::class);

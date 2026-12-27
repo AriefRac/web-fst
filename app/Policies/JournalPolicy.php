@@ -27,4 +27,3 @@ class JournalPolicy
         return $user->canManageStudyProgram((int) $journal->study_program_id);
     }
 }
-

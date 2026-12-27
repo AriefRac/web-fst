@@ -4,22 +4,75 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Models\StudyProgram;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class UserManagementController extends Controller
 {
+    public function index(): Response
+    {
+        Gate::authorize('viewAny', User::class);
+
+        $users = User::query()
+            ->with('studyProgram:id,name,slug')
+            ->orderByRaw("CASE role WHEN 'super_admin' THEN 1 WHEN 'admin_humas' THEN 2 ELSE 3 END")
+            ->orderBy('name')
+            ->get()
+            ->map(fn (User $user): array => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'username' => $user->username,
+                'email' => $user->email,
+                'role' => $user->role->value,
+                'roleLabel' => $user->role->label(),
+                'programStudiId' => $user->program_studi_id,
+                'studyProgramName' => $user->studyProgram?->name,
+                'isActive' => $user->is_active,
+                'createdAt' => $user->created_at?->timezone('Asia/Jakarta')->toIso8601String(),
+            ])
+            ->all();
+
+        $studyPrograms = StudyProgram::query()
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug'])
+            ->map(fn (StudyProgram $program): array => [
+                'id' => $program->id,
+                'name' => $program->name,
+                'slug' => $program->slug,
+            ])
+            ->all();
+
+        $roles = array_map(
+            static fn (UserRole $role): array => [
+                'value' => $role->value,
+                'label' => $role->label(),
+            ],
+            UserRole::cases(),
+        );
+
+        return Inertia::render('cms/users', [
+            'users' => $users,
+            'studyPrograms' => $studyPrograms,
+            'roles' => $roles,
+        ]);
+    }
+
     public function store(Request $request): RedirectResponse
     {
         Gate::authorize('create', User::class);
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
+            'username' => ['required', 'string', 'lowercase', 'regex:/^[a-z0-9._-]+$/', 'min:3', 'max:50', 'unique:users,username'],
+            'email' => ['nullable', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', Password::defaults()],
             'role' => ['required', 'string', Rule::in(UserRole::values())],
             'program_studi_id' => [
@@ -30,6 +83,7 @@ class UserManagementController extends Controller
             ],
             'is_active' => ['sometimes', 'boolean'],
         ], [
+            'username.regex' => 'Username hanya boleh berisi huruf kecil, angka, titik, garis bawah, atau tanda hubung.',
             'program_studi_id.required' => 'Program studi wajib dipilih untuk peran Admin Prodi.',
         ]);
 
@@ -37,7 +91,8 @@ class UserManagementController extends Controller
 
         User::create([
             'name' => $validated['name'],
-            'email' => $validated['email'],
+            'username' => $validated['username'],
+            'email' => $validated['email'] ?? null,
             'password' => $validated['password'],
             'role' => $role,
             'program_studi_id' => $role === UserRole::AdminProdi ? (int) $validated['program_studi_id'] : null,
@@ -56,7 +111,8 @@ class UserManagementController extends Controller
 
         $validated = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:255'],
-            'email' => ['sometimes', 'required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'username' => ['sometimes', 'required', 'string', 'lowercase', 'regex:/^[a-z0-9._-]+$/', 'min:3', 'max:50', Rule::unique('users', 'username')->ignore($user->id)],
+            'email' => ['nullable', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'password' => ['nullable', 'string', Password::defaults()],
             'role' => ['sometimes', 'required', 'string', Rule::in(UserRole::values())],
             'program_studi_id' => [
@@ -67,6 +123,7 @@ class UserManagementController extends Controller
             ],
             'is_active' => ['sometimes', 'boolean'],
         ], [
+            'username.regex' => 'Username hanya boleh berisi huruf kecil, angka, titik, garis bawah, atau tanda hubung.',
             'program_studi_id.required' => 'Program studi wajib dipilih untuk peran Admin Prodi.',
         ]);
 
@@ -102,7 +159,11 @@ class UserManagementController extends Controller
             $payload['name'] = $validated['name'];
         }
 
-        if (isset($validated['email'])) {
+        if (isset($validated['username'])) {
+            $payload['username'] = $validated['username'];
+        }
+
+        if (array_key_exists('email', $validated)) {
             $payload['email'] = $validated['email'];
         }
 
@@ -138,4 +199,3 @@ class UserManagementController extends Controller
         return back()->with('success', 'Akun admin berhasil dihapus.');
     }
 }
-

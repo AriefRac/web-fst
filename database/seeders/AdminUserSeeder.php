@@ -13,9 +13,10 @@ class AdminUserSeeder extends Seeder
     public function run(): void
     {
         User::updateOrCreate(
-            ['email' => 'superadmin@fst.uinbanten.ac.id'],
+            ['username' => 'superadmin'],
             [
                 'name' => 'Super Admin FST',
+                'email' => 'superadmin@fst.uinbanten.ac.id',
                 'password' => Hash::make('password'),
                 'role' => UserRole::SuperAdmin,
                 'program_studi_id' => null,
@@ -25,9 +26,10 @@ class AdminUserSeeder extends Seeder
         );
 
         User::updateOrCreate(
-            ['email' => 'humas@fst.uinbanten.ac.id'],
+            ['username' => 'humas'],
             [
                 'name' => 'Admin Humas FST',
+                'email' => 'humas@fst.uinbanten.ac.id',
                 'password' => Hash::make('password'),
                 'role' => UserRole::AdminHumas,
                 'program_studi_id' => null,
@@ -38,9 +40,10 @@ class AdminUserSeeder extends Seeder
 
         foreach (StudyProgram::query()->orderBy('sort_order')->get() as $program) {
             User::updateOrCreate(
-                ['email' => "prodi.{$program->slug}@fst.uinbanten.ac.id"],
+                ['username' => "prodi.{$program->slug}"],
                 [
                     'name' => "Admin Prodi {$program->name}",
+                    'email' => "prodi.{$program->slug}@fst.uinbanten.ac.id",
                     'password' => Hash::make('password'),
                     'role' => UserRole::AdminProdi,
                     'program_studi_id' => $program->id,
@@ -51,4 +54,3 @@ class AdminUserSeeder extends Seeder
         }
     }
 }
-

@@ -48,6 +48,7 @@ class HomeHeroTest extends TestCase
                 'ends_at' => $nearestStart->copy()->addHours(3)->toIso8601String(),
                 'location_type' => 'hybrid',
                 'venue' => 'Aula Lantai 3 FST',
+                'description' => 'Membahas penerapan AI dalam riset sains dan teknologi modern.',
             ])
             ->assertRedirect();
 
@@ -57,6 +58,7 @@ class HomeHeroTest extends TestCase
                 ->component('public/home')
                 ->has('banners', 3)
                 ->where('banners.2.title', 'Kuliah Umum Kecerdasan Buatan')
+                ->where('banners.2.subtitle', fn ($val) => is_string($val) && str_contains($val, 'Membahas penerapan AI dalam riset sains dan teknologi modern.'))
                 ->where('banners.2.ctaUrl', '/agenda')
                 ->where('banners.2.imageDesktop', '')
                 ->where('banners.2.calendarDate', fn ($val) => is_string($val) && $val !== ''));
@@ -92,6 +94,20 @@ class HomeHeroTest extends TestCase
         ]);
 
         Event::query()->create([
+            'title' => 'Agenda Sudah Mulai Sebelumnya',
+            'slug' => 'agenda-sudah-mulai',
+            'category' => 'Akademik',
+            'starts_at' => now()->subDays(6),
+            'ends_at' => now()->addDays(20),
+            'location_type' => 'offline',
+            'venue' => 'Kampus FST',
+            'execution_status' => 'scheduled',
+            'organizer' => 'FST',
+            'description' => 'Sedang berjalan',
+            'is_active' => true,
+        ]);
+
+        Event::query()->create([
             'title' => 'Agenda Dibatalkan',
             'slug' => 'agenda-dibatalkan',
             'category' => 'Seminar',
@@ -112,11 +128,21 @@ class HomeHeroTest extends TestCase
                 ->has('banners', 2));
     }
 
-    public function test_non_super_admin_cannot_manage_agenda(): void
+    public function test_admin_humas_can_manage_agenda_while_admin_prodi_cannot(): void
     {
         $humas = User::factory()->create(['role' => UserRole::AdminHumas]);
+        $prodi = User::factory()->create(['role' => UserRole::AdminProdi]);
 
         $this->actingAs($humas)
+            ->post('/agenda', [
+                'title' => 'Agenda Humas',
+                'starts_at' => now()->addDays(2)->toIso8601String(),
+                'ends_at' => now()->addDays(2)->addHours(2)->toIso8601String(),
+                'location_type' => 'offline',
+            ])
+            ->assertRedirect();
+
+        $this->actingAs($prodi)
             ->post('/agenda', [
                 'title' => 'Agenda Tidak Sah',
                 'starts_at' => now()->addDays(2)->toIso8601String(),

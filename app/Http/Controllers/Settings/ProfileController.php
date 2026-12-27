@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Settings;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\Models\User;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,9 +21,12 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): Response
     {
+        $user = $request->user();
+
         return Inertia::render('settings/profile', [
-            'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
+            'mustVerifyEmail' => $user instanceof MustVerifyEmail,
             'status' => $request->session()->get('status'),
+            'canDeleteAccount' => ! ($user instanceof User && $this->isLastActiveSuperAdmin($user)),
         ]);
     }
 
@@ -38,7 +43,7 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Profile updated.')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Profil berhasil diperbarui.')]);
 
         return to_route('profile.edit');
     }
@@ -50,6 +55,12 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
+        if ($user instanceof User && $this->isLastActiveSuperAdmin($user)) {
+            return back()->withErrors([
+                'password' => 'Tidak dapat menghapus satu-satunya akun Super Admin yang aktif.',
+            ]);
+        }
+
         Auth::logout();
 
         $user->delete();
@@ -58,5 +69,18 @@ class ProfileController extends Controller
         $request->session()->regenerateToken();
 
         return redirect('/');
+    }
+
+    private function isLastActiveSuperAdmin(User $user): bool
+    {
+        if (! $user->isSuperAdmin() || ! $user->is_active) {
+            return false;
+        }
+
+        return User::query()
+            ->where('role', UserRole::SuperAdmin)
+            ->where('is_active', true)
+            ->whereKeyNot($user->id)
+            ->count() === 0;
     }
 }

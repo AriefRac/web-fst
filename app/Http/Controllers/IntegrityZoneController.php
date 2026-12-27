@@ -58,6 +58,37 @@ class IntegrityZoneController extends Controller
         ]);
     }
 
+    public function adminIndex(): Response
+    {
+        $record = IntegrityZoneCharter::query()->first();
+        $charter = $record ? [
+            'title' => $record->title,
+            'content' => $record->content,
+            'signatory' => $record->signatory,
+            'documentUrl' => $this->resolveDocumentUrl($record->document_path),
+            'documentPath' => $record->document_path ?? '',
+        ] : null;
+
+        $pillars = IntegrityZonePillar::query()
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (IntegrityZonePillar $pillar): array => [
+                'id' => $pillar->id,
+                'number' => $pillar->number,
+                'title' => $pillar->title,
+                'description' => $pillar->description,
+                'sortOrder' => $pillar->sort_order,
+                'isActive' => $pillar->is_active,
+            ])
+            ->all();
+
+        return Inertia::render('cms/integrity-zone', [
+            'charter' => $charter,
+            'pillars' => $pillars,
+        ]);
+    }
+
     /**
      * Simpan atau perbarui Maklumat Pelayanan & berkas gambar/PDF surat Dekan.
      */
@@ -166,7 +197,7 @@ class IntegrityZoneController extends Controller
             return $trimmed;
         }
 
-        return Storage::disk('public')->url($trimmed);
+        return '/storage/'.ltrim($trimmed, '/');
     }
 
     private function deleteStoredDocument(?string $path): void

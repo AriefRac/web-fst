@@ -7,7 +7,7 @@ import { useLanguage } from '@/hooks/use-language';
 import { getFacultyName } from '@/i18n/core';
 import { DosenDirectorySection } from '@/pages/public/dosen';
 
-type TabType = 'dosen' | 'non-dosen';
+type TabType = 'dosen' | 'tenaga-kependidikan';
 
 type Props = {
     initialTab?: TabType;
@@ -31,8 +31,8 @@ export default function SumberDayaManusia({ initialTab = 'dosen' }: Props) {
                 eyebrow={t('Sivitas Akademika', 'Academic Community')}
                 title={t('Sumber Daya Manusia', 'Human Resources')}
                 description={t(
-                    `Tenaga pendidik (dosen) dan tenaga kependidikan (non-dosen) di ${facultyName} ${site.university}.`,
-                    `Faculty members (lecturers) and educational staff (non-lecturers) at the ${facultyName}, ${site.university}.`,
+                    `Dosen dan tenaga kependidikan di ${facultyName} ${site.university}.`,
+                    `Lecturers and educational staff at the ${facultyName}, ${site.university}.`,
                 )}
                 decoration="building"
             />
@@ -66,16 +66,18 @@ export default function SumberDayaManusia({ initialTab = 'dosen' }: Props) {
                         <button
                             type="button"
                             role="tab"
-                            aria-selected={activeTab === 'non-dosen'}
-                            onClick={() => setActiveTab('non-dosen')}
+                            aria-selected={activeTab === 'tenaga-kependidikan'}
+                            onClick={() => setActiveTab('tenaga-kependidikan')}
                             className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-all sm:text-sm ${
-                                activeTab === 'non-dosen'
+                                activeTab === 'tenaga-kependidikan'
                                     ? 'scale-105 bg-primary text-primary-foreground shadow-sm'
                                     : 'bg-muted text-foreground/80 hover:bg-primary-soft hover:text-primary'
                             }`}
                         >
                             <Users className="size-4" />
-                            <span>{t('Non-Dosen', 'Non-Lecturers')}</span>
+                            <span>
+                                {t('Tenaga Kependidikan', 'Educational Staff')}
+                            </span>
                         </button>
                     </div>
                 </div>
@@ -83,9 +85,12 @@ export default function SumberDayaManusia({ initialTab = 'dosen' }: Props) {
 
             <main className="min-h-[55vh]">
                 {activeTab === 'dosen' && <DosenDirectorySection />}
-                {activeTab === 'non-dosen' && (
+                {activeTab === 'tenaga-kependidikan' && (
                     <section
-                        aria-label={t('Non-Dosen', 'Non-Lecturers')}
+                        aria-label={t(
+                            'Tenaga Kependidikan',
+                            'Educational Staff',
+                        )}
                         className="py-12"
                     />
                 )}

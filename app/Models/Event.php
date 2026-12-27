@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * @property int $id
@@ -65,7 +66,8 @@ class Event extends Model
     }
 
     /**
-     * Agenda aktif yang belum selesai dan tidak dibatalkan, diurutkan dari yang paling dekat.
+     * Agenda aktif yang belum dimulai (akan datang) dan tidak dibatalkan,
+     * diurutkan dari waktu mulai yang paling dekat.
      *
      * @param  Builder<self>  $query
      * @return Builder<self>
@@ -75,6 +77,7 @@ class Event extends Model
         return $query
             ->where('is_active', true)
             ->where('execution_status', '!=', 'cancelled')
+            ->where('starts_at', '>=', now())
             ->where('ends_at', '>=', now())
             ->orderBy('starts_at')
             ->orderBy('id');
@@ -108,12 +111,25 @@ class Event extends Model
             $subtitleEnParts[] = $venueEn;
         }
 
+        $metaId = implode(' · ', $subtitleParts);
+        $metaEn = implode(' · ', $subtitleEnParts);
+
+        $descId = trim(strip_tags($this->description));
+        $descEn = trim(strip_tags((string) ($this->description_en ?: $this->description)));
+
+        $subtitle = $descId !== ''
+            ? $metaId."\n".Str::limit($descId, 180)
+            : $metaId;
+        $subtitleEn = $descEn !== ''
+            ? $metaEn."\n".Str::limit($descEn, 180)
+            : $metaEn;
+
         return [
             'id' => 100000 + $this->id,
             'title' => $this->title,
             'titleEn' => $this->title_en,
-            'subtitle' => implode(' · ', $subtitleParts),
-            'subtitleEn' => implode(' · ', $subtitleEnParts),
+            'subtitle' => $subtitle,
+            'subtitleEn' => $subtitleEn,
             'imageDesktop' => '',
             'imageMobile' => null,
             'imageFit' => 'cover',

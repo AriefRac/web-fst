@@ -17,10 +17,7 @@ class AcademicGuideTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('public/panduan-akademik')
-                ->where(
-                    'guide.gdriveUrl',
-                    'https://drive.google.com/file/d/1mk-ThAU92hxXJdrcBSbiWbB0HfOmDvIU/view',
-                ));
+                ->where('guide', null));
     }
 
     public function test_guest_cannot_update_or_delete_academic_guide(): void

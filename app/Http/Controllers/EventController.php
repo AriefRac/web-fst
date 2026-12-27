@@ -32,6 +32,41 @@ class EventController extends Controller
         ]);
     }
 
+    public function adminIndex(): Response
+    {
+        $nearestUpcomingId = Event::query()->upcoming()->value('id');
+
+        $events = Event::query()
+            ->orderByDesc('starts_at')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (Event $event): array => [
+                'id' => $event->id,
+                'title' => $event->title,
+                'titleEn' => $event->title_en,
+                'category' => $event->category,
+                'startsAt' => $event->starts_at->copy()->timezone('Asia/Jakarta')->format('Y-m-d\TH:i'),
+                'endsAt' => $event->ends_at->copy()->timezone('Asia/Jakarta')->format('Y-m-d\TH:i'),
+                'locationType' => $event->location_type,
+                'venue' => $event->venue ?? '',
+                'executionStatus' => $event->execution_status,
+                'speaker' => $event->speaker ?? '',
+                'organizer' => $event->organizer,
+                'description' => $event->description,
+                'registrationUrl' => $event->registration_url ?? '',
+                'isActive' => $event->is_active,
+                'isSlide3' => $nearestUpcomingId !== null && $event->id === $nearestUpcomingId,
+                'isUpcoming' => $event->is_active
+                    && $event->execution_status !== 'cancelled'
+                    && $event->ends_at->greaterThanOrEqualTo(now()),
+            ])
+            ->all();
+
+        return Inertia::render('cms/events', [
+            'events' => $events,
+        ]);
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateEvent($request);

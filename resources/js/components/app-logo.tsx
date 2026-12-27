@@ -1,18 +1,22 @@
-import { usePage } from '@inertiajs/react';
-
-import AppLogoIcon from '@/components/app-logo-icon';
+import { site } from '@/data/site';
 
 export default function AppLogo() {
-    const { name } = usePage().props;
-
     return (
         <>
-            <div className="flex aspect-square size-8 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
-                <AppLogoIcon className="size-5 fill-current text-white dark:text-black" />
-            </div>
-            <div className="ml-1 grid flex-1 text-left text-sm">
-                <span className="mb-0.5 truncate leading-tight font-semibold">
-                    {name}
+            <img
+                src={site.logo}
+                srcSet={`${site.logo} 1x, ${site.logo2x} 2x, ${site.logo3x} 3x`}
+                alt={`Logo ${site.university}`}
+                className="h-8 w-auto shrink-0"
+                width={27}
+                height={32}
+            />
+            <div className="ml-1 grid flex-1 text-left leading-tight">
+                <span className="truncate text-sm font-bold text-sidebar-foreground">
+                    FST UIN Banten
+                </span>
+                <span className="truncate text-[11px] text-sidebar-foreground/65">
+                    Panel Admin
                 </span>
             </div>
         </>

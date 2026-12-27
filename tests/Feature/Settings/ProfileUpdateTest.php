@@ -29,6 +29,7 @@ class ProfileUpdateTest extends TestCase
             ->actingAs($user)
             ->patch(route('profile.update'), [
                 'name' => 'Test User',
+                'username' => $user->username,
                 'email' => 'test@example.com',
             ]);
 
@@ -51,16 +52,18 @@ class ProfileUpdateTest extends TestCase
             ->actingAs($user)
             ->patch(route('profile.update'), [
                 'name' => 'Test User',
+                'username' => 'Test.User',
                 'email' => 'Test@Example.com',
             ])
             ->assertSessionHasNoErrors();
 
-        $this->assertSame('test@example.com', $user->refresh()->email);
+        $this->assertSame('test.user', $user->refresh()->username);
+        $this->assertSame('test@example.com', $user->email);
 
         $this->post(route('logout'));
 
         $this->post(route('login.store'), [
-            'email' => 'Test@Example.com',
+            'username' => 'Test.User',
             'password' => 'password',
         ]);
 
@@ -78,6 +81,7 @@ class ProfileUpdateTest extends TestCase
             ->from(route('profile.edit'))
             ->patch(route('profile.update'), [
                 'name' => 'Test User',
+                'username' => $user->username,
                 'email' => 'Taken@Example.com',
             ]);
 
@@ -94,6 +98,7 @@ class ProfileUpdateTest extends TestCase
             ->actingAs($user)
             ->patch(route('profile.update'), [
                 'name' => 'Test User',
+                'username' => $user->username,
                 'email' => $user->email,
             ]);
 
@@ -106,7 +111,7 @@ class ProfileUpdateTest extends TestCase
 
     public function test_user_can_delete_their_account()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->adminHumas()->create();
 
         $response = $this
             ->actingAs($user)
@@ -120,6 +125,49 @@ class ProfileUpdateTest extends TestCase
 
         $this->assertGuest();
         $this->assertNull($user->fresh());
+    }
+
+    public function test_last_active_super_admin_cannot_delete_their_own_account()
+    {
+        $superAdmin = User::factory()->superAdmin()->create();
+
+        $response = $this
+            ->actingAs($superAdmin)
+            ->from(route('profile.edit'))
+            ->delete(route('profile.destroy'), [
+                'password' => 'password',
+            ]);
+
+        $response
+            ->assertSessionHasErrors('password')
+            ->assertRedirect(route('profile.edit'));
+
+        $this->assertAuthenticatedAs($superAdmin);
+        $this->assertNotNull($superAdmin->fresh());
+
+        $this->actingAs($superAdmin)
+            ->get(route('profile.edit'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->where('canDeleteAccount', false));
+    }
+
+    public function test_super_admin_can_delete_own_account_when_another_active_super_admin_exists()
+    {
+        $firstAdmin = User::factory()->superAdmin()->create();
+        User::factory()->superAdmin()->create();
+
+        $response = $this
+            ->actingAs($firstAdmin)
+            ->delete(route('profile.destroy'), [
+                'password' => 'password',
+            ]);
+
+        $response
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('home'));
+
+        $this->assertGuest();
+        $this->assertNull($firstAdmin->fresh());
     }
 
     public function test_correct_password_must_be_provided_to_delete_account()

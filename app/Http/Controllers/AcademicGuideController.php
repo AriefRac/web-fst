@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AcademicCalendar;
 use App\Models\AcademicGuide;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,6 +32,34 @@ class AcademicGuideController extends Controller
 
         return Inertia::render('public/panduan-akademik', [
             'guide' => $guide,
+        ]);
+    }
+
+    public function adminIndex(): Response
+    {
+        $guideRecord = Schema::hasTable('panduan_akademik')
+            ? AcademicGuide::query()->first()
+            : null;
+
+        $calendarRecord = Schema::hasTable('kalender_akademik')
+            ? AcademicCalendar::query()->first()
+            : null;
+
+        return Inertia::render('cms/academic-docs', [
+            'guide' => $guideRecord ? [
+                'id' => $guideRecord->id,
+                'title' => $guideRecord->title,
+                'description' => $guideRecord->description ?? '',
+                'gdriveUrl' => $guideRecord->gdrive_url,
+                'updatedAt' => $guideRecord->updated_at?->timezone('Asia/Jakarta')->toIso8601String(),
+            ] : null,
+            'calendar' => $calendarRecord ? [
+                'id' => $calendarRecord->id,
+                'title' => $calendarRecord->title,
+                'description' => $calendarRecord->description ?? '',
+                'gdriveUrl' => $calendarRecord->gdrive_url,
+                'updatedAt' => $calendarRecord->updated_at?->timezone('Asia/Jakarta')->toIso8601String(),
+            ] : null,
         ]);
     }
 

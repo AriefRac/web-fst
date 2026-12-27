@@ -3,7 +3,8 @@ export type UserRole = 'super_admin' | 'admin_humas' | 'admin_prodi';
 export type User = {
     id: number;
     name: string;
-    email: string;
+    username: string;
+    email: string | null;
     role: UserRole;
     role_label?: string;
     program_studi_id?: number | null;

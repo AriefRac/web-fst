@@ -19,10 +19,20 @@ import { researchData } from '@/data/research';
 import { useLanguage } from '@/hooks/use-language';
 import { translateStudyProgram } from '@/i18n/core';
 import { localizeResearchData } from '@/i18n/research';
-import type { ProgramStudiKey } from '@/types/research';
+import type {
+    JournalInfo,
+    ProgramStudiKey,
+    PublicationItem,
+} from '@/types/research';
+
+type DbResearchEntry = {
+    journals: JournalInfo[];
+    publications: PublicationItem[];
+};
 
 type Props = {
     prodiKey?: ProgramStudiKey;
+    dbResearch?: Record<string, DbResearchEntry> | null;
 };
 
 const ARTICLES_PER_PAGE = 5;
@@ -56,7 +66,10 @@ const PRODI_LIST: { key: ProgramStudiKey; label: string }[] = [
     { key: 'biologi', label: 'Biologi' },
 ];
 
-export default function Penelitian({ prodiKey = 'informatika' }: Props) {
+export default function Penelitian({
+    prodiKey = 'informatika',
+    dbResearch,
+}: Props) {
     const { language, t } = useLanguage();
     const [selectedProdi, setSelectedProdi] =
         useState<ProgramStudiKey>(prodiKey);
@@ -66,7 +79,19 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
     const [pageDirection, setPageDirection] = useState(1);
     const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
-    const rawProdi = researchData[selectedProdi] || researchData.informatika;
+    const baseProdi = researchData[selectedProdi] || researchData.informatika;
+    const dbEntry = dbResearch?.[selectedProdi];
+    const rawProdi = useMemo(() => {
+        if (!dbEntry) return baseProdi;
+        return {
+            ...baseProdi,
+            journal: dbEntry.journals[0] ?? baseProdi.journal,
+            publications:
+                dbEntry.publications.length > 0
+                    ? dbEntry.publications
+                    : baseProdi.publications,
+        };
+    }, [baseProdi, dbEntry]);
     const prodi = useMemo(
         () => localizeResearchData(rawProdi, language),
         [language, rawProdi],
@@ -160,7 +185,15 @@ export default function Penelitian({ prodiKey = 'informatika' }: Props) {
             <Head title={`${prodi.title} - FST UIN Banten`} />
 
             {/* Hero Section */}
-            <section className="relative overflow-hidden bg-gradient-to-br from-[#68429e] via-[#7c53b8] to-[#9068cc] pt-9 pb-14 sm:pt-16 sm:pb-24 md:pt-20 md:pb-28 dark:from-[#3d1c63] dark:via-[#4e277a] dark:to-[#5f3591]">
+            <section className="relative overflow-hidden bg-[oklch(0.3_0.13_300)] pt-9 pb-14 text-white sm:pt-16 sm:pb-24 md:pt-20 md:pb-28">
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[oklch(0.3_0.13_300)]/95 via-[#3d1c6d]/85 to-[#5b3296]/80 md:bg-gradient-to-r"
+                />
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"
+                />
                 {/* Dekorasi Emblem 3D FST — Kiri Teks Utama */}
                 <div
                     aria-hidden="true"

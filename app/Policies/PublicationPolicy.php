@@ -27,4 +27,3 @@ class PublicationPolicy
         return $user->canManageStudyProgram((int) $publication->study_program_id);
     }
 }
-

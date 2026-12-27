@@ -45,7 +45,7 @@ return [
     |
     */
 
-    'username' => 'email',
+    'username' => 'username',
 
     'email' => 'email',
 
@@ -163,16 +163,16 @@ return [
     'features' => [
         // Registrasi publik dinonaktifkan: akun admin hanya dibuat oleh Super Admin.
         // Features::registration(),
-        Features::resetPasswords(),
+        // Reset password via email, verifikasi email, 2FA, dan passkey belum digunakan.
+        // Features::resetPasswords(),
         // Features::emailVerification(),
-        Features::twoFactorAuthentication([
-            'confirm' => true,
-            'confirmPassword' => true,
-            // 'window' => 0
-        ]),
-        Features::passkeys([
-            'confirmPassword' => true,
-        ]),
+        // Features::twoFactorAuthentication([
+        //     'confirm' => true,
+        //     'confirmPassword' => true,
+        // ]),
+        // Features::passkeys([
+        //     'confirmPassword' => true,
+        // ]),
     ],
 
 ];

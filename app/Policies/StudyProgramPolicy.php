@@ -22,4 +22,3 @@ class StudyProgramPolicy
         return $user->is_active && $user->isSuperAdmin();
     }
 }
-
