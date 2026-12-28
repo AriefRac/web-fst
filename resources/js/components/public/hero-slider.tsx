@@ -71,6 +71,11 @@ export function HeroSlider({ banners, interval = 6000 }: HeroSliderProps) {
     // Preload gambar slide berikutnya setelah mount agar transisi fade out mulus tanpa jeda
     useEffect(() => {
         for (const [index, banner] of banners.entries()) {
+            if (banner.calendarDate) {
+                const dutaImg = new Image();
+                dutaImg.src = '/images/hero/duta-fst-agenda.webp';
+                continue;
+            }
             if (index === 0 || !banner.imageDesktop) {
                 continue;
             }
@@ -192,43 +197,46 @@ export function HeroSlider({ banners, interval = 6000 }: HeroSliderProps) {
                     >
                         {calendarParts ? (
                             <>
-                                {/* Latar gradasi ungu khas FST untuk slide agenda kalender */}
-                                <div className="absolute inset-0 bg-gradient-to-br from-surface-purple via-primary to-[#1e0836]" />
-                                <div className="absolute -top-24 -right-24 size-96 rounded-full bg-brand-yellow/15 blur-3xl" />
-                                <div className="absolute -bottom-24 left-1/3 size-80 rounded-full bg-purple-400/15 blur-3xl" />
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
+                                {/* Latar gradasi ungu-putih sama persis seperti Slide 2 tanpa gambar gedung */}
+                                <div className="absolute inset-0 bg-white dark:bg-surface-purple" />
+                                <div className="absolute inset-0 bg-gradient-to-b from-surface-purple/95 via-surface-purple/55 via-45% to-transparent md:bg-gradient-to-r" />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
 
-                                {/* Visual Kalender Tanggal & Bulan: kanan bawah di HP, sisi kanan di Tablet & Desktop */}
+                                {/* Foto Duta FST menenteng kalender dengan tanggal & bulan agenda terdekat */}
                                 <div
                                     aria-hidden="true"
-                                    className="pointer-events-none absolute right-4 bottom-[96px] z-10 sm:right-6 sm:bottom-[104px] md:top-1/2 md:right-12 md:bottom-auto md:-translate-y-1/2 lg:right-20 xl:right-28"
+                                    className="pointer-events-none absolute right-0 bottom-0 z-10 h-[64%] sm:right-2 sm:h-[72%] md:right-4 md:h-[90%] lg:right-10 lg:h-[95%] xl:right-16"
                                 >
-                                    <div className="relative w-[108px] select-none sm:w-[132px] md:w-52 lg:w-64">
-                                        {/* Cincin gantungan kalender */}
-                                        <div className="absolute -top-2 right-5 left-5 z-20 flex justify-between md:-top-3 md:right-8 md:left-8">
-                                            <span className="h-4 w-2 rounded-full bg-white/90 shadow-sm ring-2 ring-surface-purple/60 md:h-6 md:w-3" />
-                                            <span className="h-4 w-2 rounded-full bg-white/90 shadow-sm ring-2 ring-surface-purple/60 md:h-6 md:w-3" />
-                                        </div>
+                                    <div className="relative aspect-[1230/1278] h-full select-none">
+                                        <img
+                                            src="/images/hero/duta-fst-agenda.webp"
+                                            alt=""
+                                            width={900}
+                                            height={935}
+                                            className="size-full object-contain object-bottom drop-shadow-[0_18px_32px_rgba(0,0,0,0.42)]"
+                                            loading="eager"
+                                            decoding="async"
+                                        />
 
-                                        {/* Lembar kalender */}
-                                        <div className="overflow-hidden rounded-2xl border border-white/25 bg-white shadow-2xl shadow-black/40 md:rounded-3xl">
-                                            {/* Header bulan berwarna emas */}
-                                            <div className="bg-brand-yellow px-2 pt-3 pb-1.5 text-center md:px-4 md:pt-5 md:pb-3">
-                                                <p className="truncate text-[10px] font-extrabold tracking-widest text-brand-yellow-foreground sm:text-xs md:text-base lg:text-lg">
-                                                    {calendarParts.month}
-                                                </p>
-                                            </div>
-
-                                            {/* Angka tanggal utama */}
-                                            <div className="flex flex-col items-center justify-center bg-white px-2 py-2.5 text-center sm:py-3.5 md:px-5 md:py-6 lg:py-8">
-                                                <span className="text-4xl leading-none font-black tracking-tight text-surface-purple sm:text-5xl md:text-7xl lg:text-8xl">
-                                                    {calendarParts.day}
-                                                </span>
-                                                <span className="mt-1 text-[9px] font-bold tracking-wider text-surface-purple/70 uppercase sm:text-[10px] md:mt-2.5 md:text-xs lg:text-sm">
-                                                    {calendarParts.weekday} ·{' '}
-                                                    {calendarParts.year}
-                                                </span>
-                                            </div>
+                                        {/* Tanggal & bulan tertempel tepat di area putih kalender yang ditenteng */}
+                                        <div
+                                            className="absolute flex flex-col items-center justify-center overflow-hidden px-[2%] text-center [container-type:inline-size]"
+                                            style={{
+                                                left: '64.07%',
+                                                top: '59.78%',
+                                                width: '26.59%',
+                                                height: '18.39%',
+                                            }}
+                                        >
+                                            <span className="text-[36cqw] leading-none font-black tracking-tight text-surface-purple">
+                                                {calendarParts.day}
+                                            </span>
+                                            <span className="mt-[4cqw] max-w-full truncate text-[11cqw] leading-tight font-extrabold tracking-wider text-[#d92626] uppercase">
+                                                {calendarParts.month}
+                                            </span>
+                                            <span className="mt-[1.5cqw] text-[8cqw] leading-none font-bold tracking-wider text-surface-purple/70">
+                                                {calendarParts.year}
+                                            </span>
                                         </div>
                                     </div>
                                 </div>
@@ -306,7 +314,7 @@ export function HeroSlider({ banners, interval = 6000 }: HeroSliderProps) {
                             className={cn(
                                 'pointer-events-auto text-white',
                                 calendarParts
-                                    ? 'max-w-3xl md:max-w-xl lg:max-w-2xl'
+                                    ? 'max-w-3xl md:max-w-[54%] lg:max-w-[56%]'
                                     : 'max-w-3xl',
                             )}
                             initial="hidden"
