@@ -29,28 +29,40 @@ import { translateCategory } from '@/i18n/core';
 import { useLocalizedAnnouncements } from '@/i18n/use-localized-content';
 import { formatDate } from '@/lib/format';
 
-type PengumumanProps = {
-    announcements?: AnnouncementItem[];
+type PublicAnnouncementItem = AnnouncementItem & {
+    attachmentUrl?: string | null;
 };
 
-export default function Pengumuman({
-    announcements = allAnnouncements,
-}: PengumumanProps) {
+type PengumumanProps = {
+    announcements?: PublicAnnouncementItem[] | null;
+};
+
+export default function Pengumuman({ announcements }: PengumumanProps) {
+    const resolvedAnnouncements: PublicAnnouncementItem[] =
+        announcements && announcements.length > 0
+            ? announcements
+            : allAnnouncements;
     const { language, t } = useLanguage();
     const [search, setSearch] = useState('');
     const [selectedCategory, setSelectedCategory] = useState<string>('Semua');
     const [expandedId, setExpandedId] = useState<number | null>(null);
     const [selectedItemId, setSelectedItemId] = useState<number | null>(null);
 
-    const localizedList = useLocalizedAnnouncements(announcements, language);
+    const localizedList = useLocalizedAnnouncements(
+        resolvedAnnouncements,
+        language,
+    );
 
     const localizedAnnouncements = useMemo(
         () =>
-            announcements.map((raw, idx) => ({
+            resolvedAnnouncements.map((raw, idx) => ({
                 raw,
-                localized: localizedList[idx] ?? raw,
+                localized: {
+                    ...(localizedList[idx] ?? raw),
+                    attachmentUrl: raw.attachmentUrl,
+                },
             })),
-        [announcements, localizedList],
+        [resolvedAnnouncements, localizedList],
     );
 
     const filtered = useMemo(() => {
@@ -415,26 +427,30 @@ export default function Pengumuman({
                                 </p>
                             </div>
 
-                            {selectedItem.attachmentName && (
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        alert(
-                                            t(
-                                                `Mengunduh lampiran resmi: ${selectedItem.attachmentName}`,
-                                                `Downloading official attachment: ${selectedItem.attachmentName}`,
-                                            ),
-                                        )
-                                    }
-                                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary py-2.5 text-xs font-bold text-primary-foreground shadow-sm hover:bg-primary/90"
-                                >
-                                    <Download className="size-3.5" />
-                                    <span>
-                                        {t('Unduh Lampiran', 'Download Attachment')}{' '}
-                                        ({selectedItem.attachmentSize})
+                            {selectedItem.attachmentName &&
+                                (selectedItem.attachmentUrl ? (
+                                    <a
+                                        href={selectedItem.attachmentUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary py-2.5 text-xs font-bold text-primary-foreground shadow-sm hover:bg-primary/90"
+                                    >
+                                        <Download className="size-3.5" />
+                                        <span>
+                                            {t(
+                                                'Unduh Lampiran',
+                                                'Download Attachment',
+                                            )}{' '}
+                                            {selectedItem.attachmentSize
+                                                ? `(${selectedItem.attachmentSize})`
+                                                : ''}
+                                        </span>
+                                    </a>
+                                ) : (
+                                    <span className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-muted py-2.5 text-xs font-medium text-muted-foreground">
+                                        {selectedItem.attachmentName}
                                     </span>
-                                </button>
-                            )}
+                                ))}
                         </>
                     )}
                 </DialogContent>

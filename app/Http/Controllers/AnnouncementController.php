@@ -1,0 +1,235 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Announcement;
+use App\Models\ContentCategory;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+
+class AnnouncementController extends Controller
+{
+    public function index(): Response
+    {
+        $announcements = null;
+
+        if (Schema::hasTable('pengumuman')) {
+            $announcements = Announcement::query()
+                ->where('is_active', true)
+                ->orderByDesc('is_pinned')
+                ->orderByDesc('published_at')
+                ->orderByDesc('id')
+                ->get()
+                ->map(fn (Announcement $item): array => $item->toPublicArray())
+                ->all();
+        }
+
+        return Inertia::render('public/pengumuman', [
+            'announcements' => $announcements,
+        ]);
+    }
+
+    public function download(Announcement $announcement): BinaryFileResponse|RedirectResponse
+    {
+        if (! $announcement->is_active || ! $announcement->attachment_path) {
+            abort(404);
+        }
+
+        if (str_starts_with($announcement->attachment_path, 'http://') || str_starts_with($announcement->attachment_path, 'https://')) {
+            return redirect()->away($announcement->attachment_path);
+        }
+
+        $relative = ltrim(preg_replace('#^/storage/#', '', $announcement->attachment_path) ?? '', '/');
+
+        if (! Storage::disk('public')->exists($relative)) {
+            abort(404);
+        }
+
+        return response()->download(
+            Storage::disk('public')->path($relative),
+            $announcement->attachment_name ?: basename($relative),
+        );
+    }
+
+    public function adminIndex(): Response
+    {
+        $items = Announcement::query()
+            ->orderByDesc('is_pinned')
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (Announcement $item): array => [
+                'id' => $item->id,
+                'title' => $item->title,
+                'category' => $item->category,
+                'priority' => $item->priority,
+                'isPinned' => $item->is_pinned,
+                'publishedAt' => $item->published_at?->format('Y-m-d\TH:i') ?? '',
+                'validUntil' => $item->valid_until?->format('Y-m-d\TH:i') ?? '',
+                'summary' => $item->summary,
+                'content' => $item->content,
+                'issuer' => $item->issuer,
+                'attachmentName' => $item->attachment_name,
+                'attachmentSize' => $item->attachment_size,
+                'attachmentUrl' => $item->attachmentUrl(),
+                'isActive' => $item->is_active,
+            ])
+            ->all();
+
+        return Inertia::render('cms/announcements', [
+            'announcements' => $items,
+            'categories' => ContentCategory::namesFor('pengumuman', Announcement::CATEGORIES),
+            'categoryItems' => ContentCategory::forGroup('pengumuman'),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $this->validateRequest($request);
+        $attachment = $this->handleAttachment($request);
+
+        Announcement::query()->create([
+            'title' => $validated['title'],
+            'slug' => $this->generateUniqueSlug($validated['title']),
+            'category' => $validated['category'],
+            'priority' => $validated['priority'],
+            'is_pinned' => (bool) ($validated['is_pinned'] ?? false),
+            'published_at' => $validated['published_at'] ?? now(),
+            'valid_until' => $validated['valid_until'] ?? null,
+            'summary' => $validated['summary'],
+            'content' => $validated['content'],
+            'issuer' => $validated['issuer'],
+            'is_active' => (bool) ($validated['is_active'] ?? true),
+            'created_by' => $request->user()?->id,
+            ...$attachment,
+        ]);
+
+        return back()->with('success', 'Pengumuman berhasil ditambahkan.');
+    }
+
+    public function update(Request $request, Announcement $announcement): RedirectResponse
+    {
+        $validated = $this->validateRequest($request);
+
+        $data = [
+            'title' => $validated['title'],
+            'category' => $validated['category'],
+            'priority' => $validated['priority'],
+            'is_pinned' => (bool) ($validated['is_pinned'] ?? false),
+            'published_at' => $validated['published_at'] ?? $announcement->published_at ?? now(),
+            'valid_until' => $validated['valid_until'] ?? null,
+            'summary' => $validated['summary'],
+            'content' => $validated['content'],
+            'issuer' => $validated['issuer'],
+            'is_active' => (bool) ($validated['is_active'] ?? true),
+        ];
+
+        if ($request->boolean('remove_attachment')) {
+            $this->deleteStoredFile($announcement->attachment_path);
+            $data['attachment_path'] = null;
+            $data['attachment_name'] = null;
+            $data['attachment_size'] = null;
+        } elseif ($request->hasFile('attachment_file')) {
+            $this->deleteStoredFile($announcement->attachment_path);
+            $data = [...$data, ...$this->handleAttachment($request)];
+        }
+
+        $announcement->update($data);
+
+        return back()->with('success', 'Pengumuman berhasil diperbarui.');
+    }
+
+    public function destroy(Announcement $announcement): RedirectResponse
+    {
+        $this->deleteStoredFile($announcement->attachment_path);
+        $announcement->delete();
+
+        return back()->with('success', 'Pengumuman berhasil dihapus.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validateRequest(Request $request): array
+    {
+        return $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'category' => ['required', 'string', Rule::in(ContentCategory::namesFor('pengumuman', Announcement::CATEGORIES))],
+            'priority' => ['required', 'string', Rule::in(['normal', 'important'])],
+            'is_pinned' => ['sometimes', 'boolean'],
+            'published_at' => ['nullable', 'date'],
+            'valid_until' => ['nullable', 'date'],
+            'summary' => ['required', 'string', 'max:1000'],
+            'content' => ['required', 'string'],
+            'issuer' => ['required', 'string', 'max:150'],
+            'is_active' => ['sometimes', 'boolean'],
+            'attachment_file' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:10240'],
+            'remove_attachment' => ['sometimes', 'boolean'],
+        ], [
+            'attachment_file.uploaded' => 'Gagal mengunggah lampiran. Pastikan ukuran berkas maksimal 10 MB.',
+            'attachment_file.max' => 'Ukuran berkas lampiran maksimal 10 MB.',
+        ]);
+    }
+
+    /**
+     * @return array<string, ?string>
+     */
+    private function handleAttachment(Request $request): array
+    {
+        if (! $request->hasFile('attachment_file')) {
+            return [];
+        }
+
+        $file = $request->file('attachment_file');
+        $path = $file->store('pengumuman', 'public');
+        $bytes = (int) ($file->getSize() ?: 0);
+
+        return [
+            'attachment_path' => '/storage/'.$path,
+            'attachment_name' => $file->getClientOriginalName(),
+            'attachment_size' => $this->formatBytes($bytes),
+        ];
+    }
+
+    private function formatBytes(int $bytes): string
+    {
+        if ($bytes >= 1048576) {
+            return number_format($bytes / 1048576, 1).' MB';
+        }
+
+        return max(1, (int) round($bytes / 1024)).' KB';
+    }
+
+    private function deleteStoredFile(?string $path): void
+    {
+        if (! $path || ! str_starts_with($path, '/storage/')) {
+            return;
+        }
+
+        $relative = ltrim(substr($path, strlen('/storage/')), '/');
+        if (Storage::disk('public')->exists($relative)) {
+            Storage::disk('public')->delete($relative);
+        }
+    }
+
+    private function generateUniqueSlug(string $title): string
+    {
+        $base = Str::slug($title) ?: 'pengumuman';
+        $slug = $base;
+        $counter = 2;
+
+        while (Announcement::query()->where('slug', $slug)->exists()) {
+            $slug = "{$base}-{$counter}";
+            $counter++;
+        }
+
+        return $slug;
+    }
+}

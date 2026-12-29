@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\NewsStatus;
+use App\Models\ContentCategory;
 use App\Models\Post;
 use App\Models\StudyProgram;
 use App\Models\User;
@@ -110,15 +111,15 @@ class NewsController extends Controller
             'studyPrograms' => $studyPrograms,
             'pinDurations' => Post::PIN_DURATIONS,
             'canManageNews' => $canManageNews,
-            'categories' => [
+            'categories' => ContentCategory::namesFor('berita', [
+                'Akademik',
                 'Prestasi',
                 'Kegiatan',
-                'Akademik',
-                'Riset & Inovasi',
+                'Inovasi',
                 'Kerja Sama',
-                'Pengabdian',
                 'Kemahasiswaan',
-            ],
+            ]),
+            'categoryItems' => ContentCategory::forGroup('berita'),
         ]);
     }
 

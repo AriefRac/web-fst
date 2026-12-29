@@ -3,9 +3,7 @@ import {
     ArrowRight,
     BookOpen,
     Briefcase,
-    Building2,
     CornerDownRight,
-    FlaskConical,
     GitFork,
     GraduationCap,
     LayoutGrid,
@@ -44,7 +42,11 @@ import {
 } from '@/lib/org-structure';
 import { programBadgeClasses } from '@/lib/program-theme';
 import { cn } from '@/lib/utils';
-import type { OrgPositionSlot } from '@/types/content';
+import type {
+    LecturerSummary,
+    OrgDivision,
+    OrgPositionSlot,
+} from '@/types/content';
 
 type ViewMode = 'direktori' | 'bagan';
 
@@ -261,7 +263,23 @@ function DirectoryDivisionSection({
     );
 }
 
-export default function StrukturOrganisasi() {
+type StrukturOrganisasiProps = {
+    dbDivisions?: OrgDivision[] | null;
+    dbSlots?: OrgPositionSlot[] | null;
+    dbLecturers?: LecturerSummary[] | null;
+};
+
+export default function StrukturOrganisasi({
+    dbDivisions,
+    dbSlots,
+    dbLecturers,
+}: StrukturOrganisasiProps) {
+    const resolvedDivisions =
+        dbDivisions && dbDivisions.length > 0 ? dbDivisions : orgDivisions;
+    const resolvedSlots =
+        dbSlots && dbSlots.length > 0 ? dbSlots : orgPositionSlots;
+    const resolvedLecturers =
+        dbLecturers && dbLecturers.length > 0 ? dbLecturers : lecturers;
     const { language, t } = useLanguage();
     const facultyName = getFacultyName(language);
     const [viewMode, setViewMode] = useState<ViewMode>('direktori');
@@ -271,14 +289,15 @@ export default function StrukturOrganisasi() {
 
     const localizedSlots = useMemo(
         () =>
-            orgPositionSlots.map((slot) =>
+            resolvedSlots.map((slot) =>
                 localizeOrgPositionSlot(slot, language),
             ),
-        [language],
+        [language, resolvedSlots],
     );
     const localizedDivisions = useMemo(
-        () => orgDivisions.map((div) => localizeOrgDivision(div, language)),
-        [language],
+        () =>
+            resolvedDivisions.map((div) => localizeOrgDivision(div, language)),
+        [language, resolvedDivisions],
     );
 
     const { divisionsByCode, sections: directorySections } = useMemo(
@@ -300,8 +319,8 @@ export default function StrukturOrganisasi() {
         [localizedSlots, selectedSlotCode],
     );
     const rawLinkedLecturer = useMemo(
-        () => findLinkedLecturer(selectedSlot, lecturers),
-        [selectedSlot],
+        () => findLinkedLecturer(selectedSlot, resolvedLecturers),
+        [resolvedLecturers, selectedSlot],
     );
     const linkedLecturer = rawLinkedLecturer
         ? localizeLecturer(rawLinkedLecturer, language)
@@ -486,18 +505,8 @@ export default function StrukturOrganisasi() {
                             </DialogHeader>
 
                             <div className="mt-4 space-y-4">
-                                <div className="flex flex-wrap items-center gap-2 text-xs">
-                                    <span className="inline-flex items-center gap-1 rounded-full border bg-muted/60 px-2.5 py-1 font-medium text-muted-foreground">
-                                        {selectedSlot.branch ===
-                                        'laboratorium' ? (
-                                            <FlaskConical className="size-3.5 text-primary" />
-                                        ) : (
-                                            <Building2 className="size-3.5 text-primary" />
-                                        )}
-                                        {t('Kode Slot', 'Slot Code')}:{' '}
-                                        {selectedSlot.slotCode}
-                                    </span>
-                                    {linkedLecturer && (
+                                {linkedLecturer && (
+                                    <div className="flex flex-wrap items-center gap-2 text-xs">
                                         <span className="inline-flex items-center gap-1 rounded-full border bg-muted/60 px-2.5 py-1 font-medium text-muted-foreground">
                                             <Briefcase className="size-3.5 text-primary" />
                                             {translateFunctionalPosition(
@@ -505,8 +514,8 @@ export default function StrukturOrganisasi() {
                                                 language,
                                             )}
                                         </span>
-                                    )}
-                                </div>
+                                    </div>
+                                )}
 
                                 {selectedSlot.slotCode ===
                                     'pranata-lab-pendidikan' && (

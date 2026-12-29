@@ -1,19 +1,27 @@
 import { Head } from '@inertiajs/react';
-import { GraduationCap, Users } from 'lucide-react';
+import { GraduationCap, Mail, Users } from 'lucide-react';
 import { useState } from 'react';
 import { PageHeader } from '@/components/public/page-header';
 import { site } from '@/data/site';
 import { useLanguage } from '@/hooks/use-language';
 import { getFacultyName } from '@/i18n/core';
+import { DEFAULT_AVATAR_SILHOUETTE } from '@/lib/program-theme';
 import { DosenDirectorySection } from '@/pages/public/dosen';
+import type { LecturerSummary, StaffMemberSummary } from '@/types/content';
 
 type TabType = 'dosen' | 'tenaga-kependidikan';
 
 type Props = {
     initialTab?: TabType;
+    lecturers?: LecturerSummary[] | null;
+    staffMembers?: StaffMemberSummary[];
 };
 
-export default function SumberDayaManusia({ initialTab = 'dosen' }: Props) {
+export default function SumberDayaManusia({
+    initialTab = 'dosen',
+    lecturers,
+    staffMembers = [],
+}: Props) {
     const { language, t } = useLanguage();
     const facultyName = getFacultyName(language);
     const [activeTab, setActiveTab] = useState<TabType>(initialTab);
@@ -84,15 +92,69 @@ export default function SumberDayaManusia({ initialTab = 'dosen' }: Props) {
             </div>
 
             <main className="min-h-[55vh]">
-                {activeTab === 'dosen' && <DosenDirectorySection />}
+                {activeTab === 'dosen' && (
+                    <DosenDirectorySection lecturers={lecturers} />
+                )}
                 {activeTab === 'tenaga-kependidikan' && (
                     <section
                         aria-label={t(
                             'Tenaga Kependidikan',
                             'Educational Staff',
                         )}
-                        className="py-12"
-                    />
+                        className="mx-auto max-w-7xl px-4 py-10 md:px-6"
+                    >
+                        {staffMembers.length === 0 ? (
+                            <div className="rounded-2xl border border-dashed border-border bg-muted/25 px-6 py-14 text-center text-sm text-muted-foreground">
+                                {t(
+                                    'Data tenaga kependidikan belum tersedia.',
+                                    'Educational staff directory is not yet available.',
+                                )}
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+                                {staffMembers.map((staff) => (
+                                    <article
+                                        key={staff.id}
+                                        className="overflow-hidden rounded-2xl border border-border bg-card shadow-xs"
+                                    >
+                                        <div className="aspect-[4/4.3] bg-primary-soft/60">
+                                            <img
+                                                src={
+                                                    staff.photo ||
+                                                    DEFAULT_AVATAR_SILHOUETTE
+                                                }
+                                                alt={staff.name}
+                                                loading="lazy"
+                                                className="size-full object-cover object-top"
+                                            />
+                                        </div>
+                                        <div className="p-4">
+                                            <p className="text-[11px] font-bold tracking-wide text-primary uppercase">
+                                                {staff.unit}
+                                            </p>
+                                            <h3 className="mt-1 text-sm font-bold text-foreground sm:text-base">
+                                                {staff.name}
+                                            </h3>
+                                            <p className="mt-0.5 text-xs text-muted-foreground">
+                                                {staff.position}
+                                            </p>
+                                            {staff.email && (
+                                                <a
+                                                    href={`mailto:${staff.email}`}
+                                                    className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                                                >
+                                                    <Mail className="size-3" />
+                                                    <span className="truncate">
+                                                        {staff.email}
+                                                    </span>
+                                                </a>
+                                            )}
+                                        </div>
+                                    </article>
+                                ))}
+                            </div>
+                        )}
+                    </section>
                 )}
             </main>
         </>

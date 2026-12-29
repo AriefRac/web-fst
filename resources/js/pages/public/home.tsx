@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { Clock, MapPin, Pin } from 'lucide-react';
 import { Reveal } from '@/components/motion/reveal';
 import { HeroSlider } from '@/components/public/hero-slider';
@@ -8,13 +8,13 @@ import { StatsBand } from '@/components/public/stats-band';
 import { YoutubeEmbed } from '@/components/public/youtube-embed';
 import { Badge } from '@/components/ui/badge';
 import {
-    announcements,
+    announcements as dummyAnnouncements,
     banners as dummyBanners,
     headlinePost as dummyHeadlinePost,
     latestPosts as dummyLatestPosts,
-    upcomingEvents,
+    upcomingEvents as dummyUpcomingEvents,
 } from '@/data/dummy';
-import { partners } from '@/data/partners';
+import { partners as dummyPartners, type Partner } from '@/data/partners';
 import { site } from '@/data/site';
 import { useLanguage } from '@/hooks/use-language';
 import { getFacultyName, translateCategory } from '@/i18n/core';
@@ -25,8 +25,10 @@ import {
 } from '@/i18n/use-localized-content';
 import { dateBadge, formatDate, formatTime } from '@/lib/format';
 import type {
+    AnnouncementSummary,
     Banner,
     EventExecutionStatus,
+    EventSummary,
     PostSummary,
 } from '@/types/content';
 
@@ -42,17 +44,43 @@ type HomeProps = {
     banners?: Banner[] | null;
     headlinePost?: PostSummary | null;
     latestPosts?: PostSummary[] | null;
+    announcements?: AnnouncementSummary[] | null;
+    upcomingEvents?: EventSummary[] | null;
+    partners?: Partner[] | null;
+    homeStats?: {
+        lecturerCount?: number | null;
+        studentCount?: number | null;
+        studyProgramCount?: number | null;
+        partnerCount?: number | null;
+    } | null;
 };
 
 export default function Home({
     banners,
     headlinePost,
     latestPosts,
+    announcements,
+    upcomingEvents,
+    partners,
+    homeStats,
 }: HomeProps) {
+    const { siteSettings } = usePage().props;
     const heroBanners = banners ?? dummyBanners;
     const resolvedHeadline =
         headlinePost === undefined ? dummyHeadlinePost : headlinePost;
     const resolvedLatest = latestPosts ?? dummyLatestPosts;
+    const resolvedAnnouncements =
+        announcements && announcements.length > 0
+            ? announcements
+            : dummyAnnouncements;
+    const resolvedEvents =
+        upcomingEvents !== undefined && upcomingEvents !== null
+            ? upcomingEvents
+            : dummyUpcomingEvents;
+    const resolvedPartners =
+        partners && partners.length > 0 ? partners : dummyPartners;
+    const youtubeVideoId =
+        siteSettings?.profileVideo?.youtubeId || site.profileVideo.youtubeId;
     const { language, t } = useLanguage();
     const localizedHeadlineList = useLocalizedPostSummaries(
         resolvedHeadline ? [resolvedHeadline] : [],
@@ -64,11 +92,11 @@ export default function Home({
         language,
     );
     const localizedAnnouncements = useLocalizedAnnouncementSummaries(
-        announcements,
+        resolvedAnnouncements,
         language,
     );
     const localizedEvents = useLocalizedEventSummaries(
-        upcomingEvents,
+        resolvedEvents,
         language,
     );
 
@@ -83,7 +111,18 @@ export default function Home({
 
             <HeroSlider banners={heroBanners} />
 
-            <StatsBand />
+            <StatsBand
+                lecturerCount={homeStats?.lecturerCount ?? undefined}
+                studentCount={
+                    homeStats?.studentCount ??
+                    siteSettings?.studentCount ??
+                    undefined
+                }
+                studyProgramCount={homeStats?.studyProgramCount ?? undefined}
+                partnerCount={
+                    homeStats?.partnerCount ?? resolvedPartners.length
+                }
+            />
 
             {/* Headline + berita terbaru */}
             <section className="bg-muted/40 py-8 sm:py-10 md:mt-14 md:pt-14 md:pb-12 lg:mt-18 dark:bg-neutral-900/60">
@@ -325,7 +364,7 @@ export default function Home({
                     </Reveal>
                     <Reveal delay={0.1} y={24}>
                         <YoutubeEmbed
-                            videoId={site.profileVideo.youtubeId}
+                            videoId={youtubeVideoId}
                             start={site.profileVideo.start}
                             title={t(
                                 `Video Profil ${getFacultyName(language)}`,
@@ -351,7 +390,7 @@ export default function Home({
                     </Reveal>
                 </div>
                 <Reveal delay={0.1}>
-                    <PartnerMarquee partners={partners} />
+                    <PartnerMarquee partners={resolvedPartners} />
                 </Reveal>
             </section>
         </>

@@ -6,6 +6,36 @@ declare module 'react' {
     }
 }
 
+export type SiteSettingsShared = {
+    address: string;
+    phone: string;
+    phoneHref: string;
+    email: string;
+    mapsQuery: string;
+    mapsUrl: string;
+    socials: {
+        instagram: string | null;
+        youtube: string | null;
+        facebook: string | null;
+        tiktok: string | null;
+    };
+    links: {
+        pmb: string;
+        portalAkademik: string;
+        ppid: string;
+    };
+    studentCount: number;
+    dean: {
+        name: string;
+        photo: string | null;
+        greeting: string;
+        greetingEn: string;
+    };
+    profileVideo: {
+        youtubeId: string;
+    };
+};
+
 declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
@@ -15,6 +45,7 @@ declare module '@inertiajs/core' {
                 success?: string | null;
                 error?: string | null;
             };
+            siteSettings?: SiteSettingsShared | null;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

@@ -170,7 +170,13 @@ const FACILITIES: FacilityItem[] = [
 
 const DENAH_IMAGE = 'https://picsum.photos/seed/fst-denah-gedung/1400/800';
 
-export default function Fasilitas() {
+export default function Fasilitas({
+    facilities: dbFacilities,
+}: {
+    facilities?: FacilityItem[] | null;
+}) {
+    const resolvedFacilities =
+        dbFacilities && dbFacilities.length > 0 ? dbFacilities : FACILITIES;
     const { language, t } = useLanguage();
     const facultyName = getFacultyName(language);
     const [selectedCategory, setSelectedCategory] = useState<
@@ -194,10 +200,12 @@ export default function Fasilitas() {
         return categories
             .map((cat) => ({
                 ...cat,
-                items: FACILITIES.filter((item) => item.category === cat.key),
+                items: resolvedFacilities.filter(
+                    (item) => item.category === cat.key,
+                ),
             }))
             .filter((section) => section.items.length > 0);
-    }, [selectedCategory]);
+    }, [resolvedFacilities, selectedCategory]);
 
     return (
         <>

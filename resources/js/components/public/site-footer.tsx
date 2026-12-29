@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
 import { SiteLogo } from '@/components/public/site-logo';
 import { publicNavLinks } from '@/data/navigation';
@@ -6,12 +6,26 @@ import { site } from '@/data/site';
 import { useLanguage } from '@/hooks/use-language';
 import { getFacultyName, translateNavLinks } from '@/i18n/core';
 
-const mapsEmbedSrc = `https://www.google.com/maps?q=${encodeURIComponent(site.mapsQuery)}&output=embed`;
-
 export function SiteFooter() {
+    const { siteSettings } = usePage().props;
     const { language, t } = useLanguage();
     const facultyName = getFacultyName(language);
     const navLinks = translateNavLinks(publicNavLinks, language);
+
+    const address = siteSettings?.address || site.address;
+    const phone = siteSettings?.phone || site.phone;
+    const phoneHref = siteSettings?.phoneHref || site.phoneHref;
+    const email = siteSettings?.email || site.email;
+    const mapsQuery = siteSettings?.mapsQuery || site.mapsQuery;
+    const mapsUrl = siteSettings?.mapsUrl || site.mapsUrl;
+    const mapsEmbedSrc = `https://www.google.com/maps?q=${encodeURIComponent(mapsQuery)}&output=embed`;
+
+    const socialItems = [
+        { label: 'Instagram', href: siteSettings?.socials?.instagram },
+        { label: 'YouTube', href: siteSettings?.socials?.youtube },
+        { label: 'Facebook', href: siteSettings?.socials?.facebook },
+        { label: 'TikTok', href: siteSettings?.socials?.tiktok },
+    ].filter((s): s is { label: string; href: string } => Boolean(s.href));
 
     return (
         <footer className="relative mt-8 overflow-hidden border-t border-white/15 bg-[#68429e] text-white sm:mt-10 md:mt-12 dark:bg-[#3d1c63]">
@@ -52,7 +66,7 @@ export function SiteFooter() {
                                 {t('Lokasi Kampus', 'Campus Location')}
                             </p>
                             <a
-                                href={site.mapsUrl}
+                                href={mapsUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-yellow transition-colors hover:text-brand-yellow/80 sm:text-xs"
@@ -79,30 +93,47 @@ export function SiteFooter() {
                         </div>
                     </div>
 
-                    <ul className="flex flex-nowrap items-center justify-between gap-x-1.5 text-[9px] whitespace-nowrap text-white/85 sm:justify-start sm:gap-x-4 sm:text-xs md:text-sm">
+                    <ul className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[10px] text-white/85 sm:gap-x-4 sm:text-xs md:text-sm">
                         <li className="flex items-center gap-1 sm:gap-1.5">
-                            <MapPin className="size-2.5 shrink-0 text-brand-yellow sm:size-3.5 md:size-4" />
-                            <span>{site.address}</span>
+                            <MapPin className="size-3 shrink-0 text-brand-yellow sm:size-3.5 md:size-4" />
+                            <span>{address}</span>
                         </li>
                         <li>
                             <a
-                                href={site.phoneHref}
+                                href={phoneHref}
                                 className="flex items-center gap-1 transition-colors hover:text-brand-yellow sm:gap-1.5"
                             >
-                                <Phone className="size-2.5 shrink-0 text-brand-yellow sm:size-3.5 md:size-4" />
-                                <span>{site.phone}</span>
+                                <Phone className="size-3 shrink-0 text-brand-yellow sm:size-3.5 md:size-4" />
+                                <span>{phone}</span>
                             </a>
                         </li>
                         <li>
                             <a
-                                href={`mailto:${site.email}`}
+                                href={`mailto:${email}`}
                                 className="flex items-center gap-1 transition-colors hover:text-brand-yellow sm:gap-1.5"
                             >
-                                <Mail className="size-2.5 shrink-0 text-brand-yellow sm:size-3.5 md:size-4" />
-                                <span>{site.email}</span>
+                                <Mail className="size-3 shrink-0 text-brand-yellow sm:size-3.5 md:size-4" />
+                                <span>{email}</span>
                             </a>
                         </li>
                     </ul>
+
+                    {socialItems.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                            {socialItems.map((item) => (
+                                <a
+                                    key={item.label}
+                                    href={item.href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:border-brand-yellow hover:bg-brand-yellow hover:text-brand-yellow-foreground"
+                                >
+                                    {item.label}
+                                    <ExternalLink className="size-3" />
+                                </a>
+                            ))}
+                        </div>
+                    )}
                 </div>
 
                 <div className="min-w-0 lg:col-span-7">

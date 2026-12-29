@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ContentCategory;
 use App\Models\Event;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -64,6 +65,15 @@ class EventController extends Controller
 
         return Inertia::render('cms/events', [
             'events' => $events,
+            'categories' => ContentCategory::namesFor('agenda', [
+                'Seminar',
+                'Kuliah Umum',
+                'Workshop',
+                'Akademik',
+                'Kemahasiswaan',
+                'Umum',
+            ]),
+            'categoryItems' => ContentCategory::forGroup('agenda'),
         ]);
     }
 

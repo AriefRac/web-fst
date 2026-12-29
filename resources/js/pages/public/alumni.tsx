@@ -2,11 +2,12 @@ import { Head } from '@inertiajs/react';
 import { useState } from 'react';
 import { AnimatedTestimonials } from '@/components/public/animated-testimonials';
 import { PageHeader } from '@/components/public/page-header';
-import { alumniTestimonials } from '@/data/dummy';
+import { alumniTestimonials as dummyAlumni } from '@/data/dummy';
 import { site } from '@/data/site';
 import { useLanguage } from '@/hooks/use-language';
 import { translateStudyProgram } from '@/i18n/core';
 import { cn } from '@/lib/utils';
+import type { AlumniTestimonial } from '@/types/content';
 
 const studyProgramFilters = [
     'Semua',
@@ -17,7 +18,13 @@ const studyProgramFilters = [
     'Informatika',
 ] as const;
 
-export default function Alumni() {
+export default function Alumni({
+    testimonials,
+}: {
+    testimonials?: AlumniTestimonial[] | null;
+}) {
+    const alumniTestimonials =
+        testimonials && testimonials.length > 0 ? testimonials : dummyAlumni;
     const { language, t } = useLanguage();
     const [activeProdi, setActiveProdi] = useState<string>('Semua');
     const [activeIndex, setActiveIndex] = useState(0);

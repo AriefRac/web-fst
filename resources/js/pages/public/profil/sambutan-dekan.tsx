@@ -1,5 +1,5 @@
 import { Head } from '@inertiajs/react';
-import { Quote } from 'lucide-react';
+import { Quote, UserRound } from 'lucide-react';
 import { Reveal } from '@/components/motion/reveal';
 import { SectionHeading } from '@/components/public/section-heading';
 import { CardBody, CardContainer, CardItem } from '@/components/ui/3d-card';
@@ -7,9 +7,32 @@ import { site } from '@/data/site';
 import { useLanguage } from '@/hooks/use-language';
 import { getFacultyName } from '@/i18n/core';
 
-export default function SambutanDekan() {
+type DeanProfileProp = {
+    name: string;
+    photo: string | null;
+    greeting: string;
+    greetingEn: string;
+};
+
+export default function SambutanDekan({
+    deanProfile,
+}: {
+    deanProfile?: DeanProfileProp | null;
+}) {
     const { language, t } = useLanguage();
     const facultyName = getFacultyName(language);
+    const deanName = deanProfile?.name || site.dean.name;
+    const deanPhoto = deanProfile?.photo || site.dean.photo;
+    const greetingRaw =
+        language === 'en' && deanProfile?.greetingEn
+            ? deanProfile.greetingEn
+            : deanProfile?.greeting;
+    const greetingParagraphs = greetingRaw
+        ? greetingRaw
+              .split(/\n\s*\n/)
+              .map((p) => p.trim())
+              .filter(Boolean)
+        : [];
 
     return (
         <>
@@ -39,19 +62,23 @@ export default function SambutanDekan() {
                                             className="w-full"
                                         >
                                             <div className="relative overflow-hidden rounded-xl bg-primary-soft shadow-inner">
-                                                <img
-                                                    src={site.dean.photo}
-                                                    srcSet={`${site.dean.photo} 600w, ${site.dean.photo2x} 1000w`}
-                                                    sizes="(min-width: 768px) 384px, 90vw"
-                                                    alt={t(
-                                                        `Foto ${site.dean.name}`,
-                                                        `Photo of ${site.dean.name}`,
-                                                    )}
-                                                    width={600}
-                                                    height={750}
-                                                    loading="lazy"
-                                                    className="aspect-[4/5] w-full object-cover object-top transition-transform duration-500 group-hover/card:scale-105"
-                                                />
+                                                {deanPhoto ? (
+                                                    <img
+                                                        src={deanPhoto}
+                                                        alt={t(
+                                                            `Foto ${deanName}`,
+                                                            `Photo of ${deanName}`,
+                                                        )}
+                                                        width={600}
+                                                        height={750}
+                                                        loading="lazy"
+                                                        className="aspect-[4/5] w-full object-cover object-top transition-transform duration-500 group-hover/card:scale-105"
+                                                    />
+                                                ) : (
+                                                    <div className="flex aspect-[4/5] w-full items-center justify-center bg-primary-soft/60 text-primary/45">
+                                                        <UserRound className="size-24" />
+                                                    </div>
+                                                )}
                                             </div>
                                         </CardItem>
                                     </CardBody>
@@ -60,7 +87,7 @@ export default function SambutanDekan() {
                                 {/* Keterangan Dekan di Bawah Foto */}
                                 <div className="mt-3 text-center sm:mt-4">
                                     <h3 className="text-base font-bold text-foreground sm:text-lg">
-                                        {site.dean.name}
+                                        {deanName}
                                     </h3>
                                     <p className="mt-0.5 text-xs font-semibold text-primary sm:mt-1 sm:text-sm">
                                         {t(
@@ -84,18 +111,26 @@ export default function SambutanDekan() {
                                         Assalamu&apos;alaikum warahmatullahi
                                         wabarakatuh.
                                     </p>
-                                    <p>
-                                        {t(
-                                            `Selamat datang di ${facultyName} ${site.university}. Kami berkomitmen menghadirkan pendidikan sains dan teknologi yang unggul, inovatif, dan berdaya saing serta berlandaskan nilai-nilai keislaman.`,
-                                            `Welcome to the ${facultyName}, ${site.university}. We are committed to delivering excellent, innovative, and competitive science and technology education grounded in Islamic values.`,
-                                        )}
-                                    </p>
-                                    <p>
-                                        {t(
-                                            'Melalui portal ini, kami menyajikan informasi program studi, riset, dan kegiatan akademik secara transparan bagi sivitas akademika maupun masyarakat. Mari bersama memajukan bangsa melalui sains dan teknologi.',
-                                            'Through this portal, we transparently present information on study programs, research, and academic activities for the academic community and the public. Let us advance the nation together through science and technology.',
-                                        )}
-                                    </p>
+                                    {greetingParagraphs.length > 0 ? (
+                                        greetingParagraphs.map((para, idx) => (
+                                            <p key={idx}>{para}</p>
+                                        ))
+                                    ) : (
+                                        <>
+                                            <p>
+                                                {t(
+                                                    `Selamat datang di ${facultyName} ${site.university}. Kami berkomitmen menghadirkan pendidikan sains dan teknologi yang unggul, inovatif, dan berdaya saing serta berlandaskan nilai-nilai keislaman.`,
+                                                    `Welcome to the ${facultyName}, ${site.university}. We are committed to delivering excellent, innovative, and competitive science and technology education grounded in Islamic values.`,
+                                                )}
+                                            </p>
+                                            <p>
+                                                {t(
+                                                    'Melalui portal ini, kami menyajikan informasi program studi, riset, dan kegiatan akademik secara transparan bagi sivitas akademika maupun masyarakat. Mari bersama memajukan bangsa melalui sains dan teknologi.',
+                                                    'Through this portal, we transparently present information on study programs, research, and academic activities for the academic community and the public. Let us advance the nation together through science and technology.',
+                                                )}
+                                            </p>
+                                        </>
+                                    )}
                                     <p className="pt-2 font-semibold text-primary">
                                         Wassalamu&apos;alaikum warahmatullahi
                                         wabarakatuh.

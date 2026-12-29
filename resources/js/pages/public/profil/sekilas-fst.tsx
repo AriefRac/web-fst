@@ -31,10 +31,51 @@ function scrollToSection(hash: string) {
     }
 }
 
-export default function SekilasFst() {
+type AboutProfileProp = {
+    history: string;
+    vision: string;
+    missions: string[];
+    objectives: string[];
+    timeline: { year: string; title: string; description: string }[];
+};
+
+export default function SekilasFst({
+    aboutProfile,
+}: {
+    aboutProfile?: AboutProfileProp | null;
+}) {
     const { language, t } = useLanguage();
     const facultyName = getFacultyName(language);
-    const content = localizeSekilasFst(sekilasFst, language);
+    const baseContent = localizeSekilasFst(sekilasFst, language);
+    const dbParagraphs = aboutProfile?.history
+        ? aboutProfile.history
+              .split(/\n\s*\n/)
+              .map((p) => p.trim())
+              .filter(Boolean)
+        : [];
+    const content =
+        aboutProfile && language === 'id'
+            ? {
+                  ...baseContent,
+                  historyParagraphs:
+                      dbParagraphs.length > 0
+                          ? dbParagraphs
+                          : baseContent.historyParagraphs,
+                  vision: aboutProfile.vision || baseContent.vision,
+                  missions:
+                      aboutProfile.missions.length > 0
+                          ? aboutProfile.missions
+                          : baseContent.missions,
+                  objectives:
+                      aboutProfile.objectives.length > 0
+                          ? aboutProfile.objectives
+                          : baseContent.objectives,
+                  timeline:
+                      aboutProfile.timeline.length > 0
+                          ? aboutProfile.timeline
+                          : baseContent.timeline,
+              }
+            : baseContent;
 
     const sectionAnchors = [
         {

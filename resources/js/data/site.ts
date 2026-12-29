@@ -30,8 +30,8 @@ export const site = {
 
     dean: {
         name: 'Prof. Dr. H. Hidayatullah, M.Pd.',
-        photo: '/images/dekan.webp',
-        photo2x: '/images/dekan@2x.webp',
+        photo: '',
+        photo2x: '',
     },
 
     /** Video profil fakultas (section terpisah dari sambutan dekan) */

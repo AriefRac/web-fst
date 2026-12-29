@@ -2,9 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Announcement;
 use App\Models\Banner;
 use App\Models\Event;
+use App\Models\Lecturer;
+use App\Models\Partner;
 use App\Models\Post;
+use App\Models\SiteSetting;
+use App\Models\StudyProgram;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -18,6 +23,10 @@ class HomeController extends Controller
         $banners = null;
         $headlinePost = null;
         $latestPosts = null;
+        $announcements = null;
+        $upcomingEvents = null;
+        $partners = null;
+        $homeStats = null;
 
         if (Schema::hasTable('banner_beranda')) {
             $banners = Banner::query()
@@ -79,10 +88,81 @@ class HomeController extends Controller
             }
         }
 
+        if (Schema::hasTable('pengumuman')) {
+            $announcements = Announcement::query()
+                ->where('is_active', true)
+                ->orderByDesc('is_pinned')
+                ->orderByDesc('published_at')
+                ->orderByDesc('id')
+                ->limit(4)
+                ->get()
+                ->map(fn (Announcement $item): array => [
+                    'id' => $item->id,
+                    'title' => $item->title,
+                    'titleEn' => $item->title_en,
+                    'slug' => $item->slug,
+                    'category' => $item->category,
+                    'priority' => $item->priority === 'important' ? 'important' : 'normal',
+                    'isPinned' => $item->is_pinned,
+                    'publishedAt' => ($item->published_at ?? $item->created_at)?->toIso8601String() ?? now()->toIso8601String(),
+                ])
+                ->all();
+        }
+
+        if (Schema::hasTable('agenda')) {
+            $upcomingEvents = Event::query()
+                ->upcoming()
+                ->limit(4)
+                ->get()
+                ->map(fn (Event $event): array => [
+                    'id' => $event->id,
+                    'title' => $event->title,
+                    'titleEn' => $event->title_en,
+                    'slug' => $event->slug,
+                    'category' => $event->category,
+                    'startsAt' => $event->starts_at->toIso8601String(),
+                    'endsAt' => $event->ends_at->toIso8601String(),
+                    'locationType' => $event->location_type,
+                    'venue' => $event->venue,
+                    'venueEn' => $event->venue_en,
+                    'executionStatus' => $event->execution_status,
+                ])
+                ->all();
+        }
+
+        if (Schema::hasTable('mitra_kerjasama')) {
+            $partners = Partner::query()
+                ->where('is_active', true)
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get()
+                ->map(fn (Partner $partner): array => $partner->toPublicArray())
+                ->all();
+        }
+
+        $setting = SiteSetting::current();
+        $lecturerDbCount = Schema::hasTable('dosen')
+            ? Lecturer::query()->where('is_active', true)->count()
+            : 0;
+        $studyProgramDbCount = Schema::hasTable('program_studi')
+            ? StudyProgram::query()->where('is_active', true)->count()
+            : 0;
+
+        $homeStats = [
+            'lecturerCount' => $lecturerDbCount > 0 ? $lecturerDbCount : null,
+            'studentCount' => $setting !== null ? $setting->student_count : 0,
+            'studyProgramCount' => $studyProgramDbCount > 0 ? $studyProgramDbCount : null,
+            'partnerCount' => is_array($partners) ? count($partners) : null,
+        ];
+
         return Inertia::render('public/home', [
             'banners' => $banners,
             'headlinePost' => $headlinePost,
             'latestPosts' => $latestPosts,
+            'announcements' => $announcements,
+            'upcomingEvents' => $upcomingEvents,
+            'partners' => $partners,
+            'homeStats' => $homeStats,
         ]);
     }
 

@@ -1,6 +1,10 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import { Calendar, MapPin, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import {
+    CategoryManagerDialog,
+    type CmsCategoryItem,
+} from '@/components/cms/category-manager-dialog';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -75,7 +79,16 @@ function defaultDateTime(daysAhead: number, hour: string): string {
     return `${yyyy}-${mm}-${dd}T${hour}`;
 }
 
-export default function EventsCmsPage({ events }: { events: CmsEvent[] }) {
+export default function EventsCmsPage({
+    events,
+    categories,
+    categoryItems,
+}: {
+    events: CmsEvent[];
+    categories: string[];
+    categoryItems: CmsCategoryItem[];
+}) {
+    const defaultCategory = categories[0] ?? 'Seminar';
     const [search, setSearch] = useState('');
     const [modalOpen, setModalOpen] = useState(false);
     const [editingEvent, setEditingEvent] = useState<CmsEvent | null>(null);
@@ -84,7 +97,7 @@ export default function EventsCmsPage({ events }: { events: CmsEvent[] }) {
 
     const form = useForm({
         title: '',
-        category: 'Seminar',
+        category: defaultCategory,
         starts_at: defaultDateTime(7, '09:00'),
         ends_at: defaultDateTime(7, '12:00'),
         location_type: 'offline' as CmsEvent['locationType'],
@@ -113,7 +126,7 @@ export default function EventsCmsPage({ events }: { events: CmsEvent[] }) {
         form.clearErrors();
         form.setData({
             title: '',
-            category: 'Seminar',
+            category: defaultCategory,
             starts_at: defaultDateTime(7, '09:00'),
             ends_at: defaultDateTime(7, '12:00'),
             location_type: 'offline',
@@ -200,10 +213,17 @@ export default function EventsCmsPage({ events }: { events: CmsEvent[] }) {
                             Beranda
                         </p>
                     </div>
-                    <Button onClick={openCreate} className="w-fit gap-1.5">
-                        <Plus className="size-4" />
-                        Tambah Agenda
-                    </Button>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <CategoryManagerDialog
+                            group="agenda"
+                            groupLabel="Agenda"
+                            categories={categoryItems}
+                        />
+                        <Button onClick={openCreate} className="w-fit gap-1.5">
+                            <Plus className="size-4" />
+                            Tambah Agenda
+                        </Button>
+                    </div>
                 </div>
 
                 <div className="relative max-w-md">
@@ -357,6 +377,33 @@ export default function EventsCmsPage({ events }: { events: CmsEvent[] }) {
                                 required
                             />
                             <InputError message={form.errors.title} />
+                        </div>
+
+                        <div className="grid gap-1.5">
+                            <Label htmlFor="ev-category">Kategori</Label>
+                            <select
+                                id="ev-category"
+                                value={form.data.category}
+                                onChange={(e) =>
+                                    form.setData('category', e.target.value)
+                                }
+                                className={selectClass}
+                            >
+                                {form.data.category &&
+                                    !categories.includes(
+                                        form.data.category,
+                                    ) && (
+                                        <option value={form.data.category}>
+                                            {form.data.category}
+                                        </option>
+                                    )}
+                                {categories.map((cat) => (
+                                    <option key={cat} value={cat}>
+                                        {cat}
+                                    </option>
+                                ))}
+                            </select>
+                            <InputError message={form.errors.category} />
                         </div>
 
                         <div className="grid gap-4 sm:grid-cols-2">

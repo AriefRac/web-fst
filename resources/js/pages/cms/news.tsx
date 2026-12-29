@@ -13,6 +13,10 @@ import {
     Underline,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+    CategoryManagerDialog,
+    type CmsCategoryItem,
+} from '@/components/cms/category-manager-dialog';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -63,6 +67,7 @@ type NewsPageProps = {
     pinDurations: number[];
     canManageNews: boolean;
     categories: string[];
+    categoryItems: CmsCategoryItem[];
 };
 
 const selectClass =
@@ -216,6 +221,7 @@ export default function NewsCmsPage({
     pinDurations,
     canManageNews,
     categories,
+    categoryItems,
 }: NewsPageProps) {
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState('semua');
@@ -428,10 +434,19 @@ export default function NewsCmsPage({
                                 : 'Buat dan ajukan berita prodi untuk ditinjau Admin Humas'}
                         </p>
                     </div>
-                    <Button onClick={openCreate} className="w-fit gap-1.5">
-                        <Plus className="size-4" />
-                        Tulis Berita
-                    </Button>
+                    <div className="flex flex-wrap items-center gap-2">
+                        {canManageNews && (
+                            <CategoryManagerDialog
+                                group="berita"
+                                groupLabel="Berita"
+                                categories={categoryItems}
+                            />
+                        )}
+                        <Button onClick={openCreate} className="w-fit gap-1.5">
+                            <Plus className="size-4" />
+                            Tulis Berita
+                        </Button>
+                    </div>
                 </div>
 
                 {/* Filter */}
@@ -717,6 +732,14 @@ export default function NewsCmsPage({
                                     }
                                     className={selectClass}
                                 >
+                                    {formState.category &&
+                                        !categories.includes(
+                                            formState.category,
+                                        ) && (
+                                            <option value={formState.category}>
+                                                {formState.category}
+                                            </option>
+                                        )}
                                     {categories.map((cat) => (
                                         <option key={cat} value={cat}>
                                             {cat}

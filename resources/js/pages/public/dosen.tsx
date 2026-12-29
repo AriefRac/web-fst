@@ -3,6 +3,7 @@ import {
     Award,
     BookOpen,
     Briefcase,
+    ExternalLink,
     GraduationCap,
     Search,
     UserRound,
@@ -16,7 +17,8 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { lecturers } from '@/data/dummy';
+import { lecturers as dummyLecturers } from '@/data/dummy';
+import type { LecturerSummary } from '@/types/content';
 import { site } from '@/data/site';
 import { useLanguage } from '@/hooks/use-language';
 import { getFacultyName, translateStudyProgram } from '@/i18n/core';
@@ -38,7 +40,13 @@ const studyProgramFilters = [
     'Tenaga Pengajar',
 ] as const;
 
-export function DosenDirectorySection() {
+export function DosenDirectorySection({
+    lecturers: dbLecturers,
+}: {
+    lecturers?: LecturerSummary[] | null;
+} = {}) {
+    const sourceLecturers =
+        dbLecturers && dbLecturers.length > 0 ? dbLecturers : dummyLecturers;
     const { language, t } = useLanguage();
     const [activeProdi, setActiveProdi] = useState<string>('Semua');
     const [searchQuery, setSearchQuery] = useState('');
@@ -46,14 +54,17 @@ export function DosenDirectorySection() {
         null,
     );
 
-    const localizedLecturers = lecturers.map((lecturer) =>
-        localizeLecturer(lecturer, language),
-    );
+    const localizedLecturers = sourceLecturers.map((lecturer) => ({
+        ...localizeLecturer(lecturer, language),
+        sintaUrl: lecturer.sintaUrl,
+        scholarUrl: lecturer.scholarUrl,
+        scopusUrl: lecturer.scopusUrl,
+    }));
 
     const normalizedQuery = searchQuery.trim().toLowerCase();
 
     const filteredLecturers = localizedLecturers.filter((lecturer, idx) => {
-        const rawLecturer = lecturers[idx];
+        const rawLecturer = sourceLecturers[idx];
         const matchesProdi =
             activeProdi === 'Semua' || lecturer.studyProgram === activeProdi;
 
@@ -107,8 +118,8 @@ export function DosenDirectorySection() {
                             {studyProgramFilters.map((prodi) => {
                                 const count =
                                     prodi === 'Semua'
-                                        ? lecturers.length
-                                        : lecturers.filter(
+                                        ? sourceLecturers.length
+                                        : sourceLecturers.filter(
                                             (item) =>
                                                 item.studyProgram === prodi,
                                         ).length;
@@ -385,6 +396,52 @@ export function DosenDirectorySection() {
                                             ),
                                         )}
                                     </div>
+
+                                    {(selectedLecturer.sintaUrl ||
+                                        selectedLecturer.scholarUrl ||
+                                        selectedLecturer.scopusUrl) && (
+                                        <div className="mt-3 flex flex-wrap gap-2">
+                                            {selectedLecturer.sintaUrl && (
+                                                <a
+                                                    href={
+                                                        selectedLecturer.sintaUrl
+                                                    }
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
+                                                >
+                                                    SINTA
+                                                    <ExternalLink className="size-3" />
+                                                </a>
+                                            )}
+                                            {selectedLecturer.scholarUrl && (
+                                                <a
+                                                    href={
+                                                        selectedLecturer.scholarUrl
+                                                    }
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
+                                                >
+                                                    Google Scholar
+                                                    <ExternalLink className="size-3" />
+                                                </a>
+                                            )}
+                                            {selectedLecturer.scopusUrl && (
+                                                <a
+                                                    href={
+                                                        selectedLecturer.scopusUrl
+                                                    }
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
+                                                >
+                                                    Scopus
+                                                    <ExternalLink className="size-3" />
+                                                </a>
+                                            )}
+                                        </div>
+                                    )}
                                 </DialogHeader>
                             </div>
 

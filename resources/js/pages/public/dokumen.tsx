@@ -20,24 +20,26 @@ import { useLocalizedDocuments } from '@/i18n/use-localized-content';
 import { formatDate } from '@/lib/format';
 
 type DokumenProps = {
-    documents?: DocumentItem[];
+    documents?: DocumentItem[] | null;
 };
 
-export default function Dokumen({ documents = allDocuments }: DokumenProps) {
+export default function Dokumen({ documents }: DokumenProps) {
+    const resolvedDocuments =
+        documents && documents.length > 0 ? documents : allDocuments;
     const { language, t } = useLanguage();
     const [search, setSearch] = useState('');
     const [selectedCategory, setSelectedCategory] = useState<string>('Semua');
     const [selectedDocId, setSelectedDocId] = useState<number | null>(null);
 
-    const localizedList = useLocalizedDocuments(documents, language);
+    const localizedList = useLocalizedDocuments(resolvedDocuments, language);
 
     const localizedDocs = useMemo(
         () =>
-            documents.map((raw, idx) => ({
+            resolvedDocuments.map((raw, idx) => ({
                 raw,
                 localized: localizedList[idx] ?? raw,
             })),
-        [documents, localizedList],
+        [resolvedDocuments, localizedList],
     );
 
     const filtered = useMemo(() => {
@@ -59,10 +61,19 @@ export default function Dokumen({ documents = allDocuments }: DokumenProps) {
     }, [language, localizedDocs, search, selectedCategory]);
 
     function handleDownload(doc: DocumentItem) {
+        if (
+            doc.downloadUrl &&
+            (doc.downloadUrl.startsWith('/') ||
+                doc.downloadUrl.startsWith('http://') ||
+                doc.downloadUrl.startsWith('https://'))
+        ) {
+            window.open(doc.downloadUrl, '_blank', 'noopener,noreferrer');
+            return;
+        }
         alert(
             t(
-                `Mengunduh berkas resmi: "${doc.title}" (${doc.fileType} - ${doc.fileSize}).`,
-                `Downloading official file: "${doc.title}" (${doc.fileType} - ${doc.fileSize}).`,
+                `Berkas "${doc.title}" belum dilampirkan oleh admin.`,
+                `The file "${doc.title}" has not been attached by the administrator yet.`,
             ),
         );
     }

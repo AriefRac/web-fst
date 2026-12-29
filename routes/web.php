@@ -5,12 +5,19 @@ use App\Http\Controllers\AcademicGuideController;
 use App\Http\Controllers\AccreditationController;
 use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\AdministrativeServiceController;
+use App\Http\Controllers\AlumniController;
+use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\Cms\DashboardController;
 use App\Http\Controllers\ComplaintController;
+use App\Http\Controllers\ContentCategoryController;
+use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\FacultyProfileController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\HumanResourceController;
 use App\Http\Controllers\IntegrityZoneController;
 use App\Http\Controllers\NewsController;
+use App\Http\Controllers\OrganizationStructureController;
 use App\Http\Controllers\ResearchManagementController;
 use App\Http\Controllers\ScholarshipController;
 use App\Http\Controllers\StudyProgramController;
@@ -28,21 +35,21 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // Halaman Profil Resmi
-Route::inertia('/profil/sambutan-dekan', 'public/profil/sambutan-dekan')->name('profil.sambutan-dekan');
-Route::inertia('/profil/sekilas-fst', 'public/profil/sekilas-fst')->name('profil.sekilas-fst');
-Route::inertia('/struktur-organisasi', 'public/profil/struktur-organisasi')->name('struktur-organisasi.index');
+Route::get('/profil/sambutan-dekan', [FacultyProfileController::class, 'deanGreeting'])->name('profil.sambutan-dekan');
+Route::get('/profil/sekilas-fst', [FacultyProfileController::class, 'about'])->name('profil.sekilas-fst');
+Route::get('/struktur-organisasi', [OrganizationStructureController::class, 'index'])->name('struktur-organisasi.index');
 Route::get('/akreditasi', [AccreditationController::class, 'index'])->name('akreditasi.index');
 
 // Halaman Sivitas
-Route::inertia('/sumber-daya-manusia', 'public/sumber-daya-manusia', ['initialTab' => 'dosen'])->name('sumber-daya-manusia.index');
-Route::inertia('/sumber-daya-manusia/dosen', 'public/sumber-daya-manusia', ['initialTab' => 'dosen'])->name('sumber-daya-manusia.dosen');
-Route::inertia('/sumber-daya-manusia/tenaga-kependidikan', 'public/sumber-daya-manusia', ['initialTab' => 'tenaga-kependidikan'])->name('sumber-daya-manusia.tenaga-kependidikan');
+Route::get('/sumber-daya-manusia', fn () => app(HumanResourceController::class)->index('dosen'))->name('sumber-daya-manusia.index');
+Route::get('/sumber-daya-manusia/dosen', fn () => app(HumanResourceController::class)->index('dosen'))->name('sumber-daya-manusia.dosen');
+Route::get('/sumber-daya-manusia/tenaga-kependidikan', fn () => app(HumanResourceController::class)->index('tenaga-kependidikan'))->name('sumber-daya-manusia.tenaga-kependidikan');
 Route::redirect('/sumber-daya-manusia/non-dosen', '/sumber-daya-manusia/tenaga-kependidikan');
 Route::redirect('/dosen', '/sumber-daya-manusia')->name('dosen.index');
-Route::inertia('/alumni', 'public/alumni')->name('alumni.index');
+Route::get('/alumni', [AlumniController::class, 'index'])->name('alumni.index');
 
 // Halaman Tata Kelola
-Route::inertia('/fasilitas', 'public/fasilitas')->name('fasilitas.index');
+Route::get('/fasilitas', [FacultyProfileController::class, 'facilities'])->name('fasilitas.index');
 Route::get('/zona-integritas', [IntegrityZoneController::class, 'index'])->name('zona-integritas.index');
 
 // Halaman Berita
@@ -77,8 +84,10 @@ Route::post('/kritik-saran', [ComplaintController::class, 'store'])->middleware(
 
 // Halaman Informasi & Layanan: Agenda, Pengumuman, Dokumen
 Route::get('/agenda', [EventController::class, 'index'])->name('agenda.index');
-Route::inertia('pengumuman', 'public/pengumuman')->name('pengumuman.index');
-Route::inertia('dokumen', 'public/dokumen')->name('dokumen.index');
+Route::get('/pengumuman', [AnnouncementController::class, 'index'])->name('pengumuman.index');
+Route::get('/pengumuman/{announcement}/unduh', [AnnouncementController::class, 'download'])->name('pengumuman.download');
+Route::get('/dokumen', [DocumentController::class, 'index'])->name('dokumen.index');
+Route::get('/dokumen/{document}/unduh', [DocumentController::class, 'download'])->name('dokumen.download');
 
 $placeholders = [
     // Profil
@@ -122,6 +131,17 @@ Route::middleware(['auth', 'role:super_admin,admin_humas'])->group(function () {
     Route::post('/agenda', [EventController::class, 'store'])->name('agenda.store');
     Route::put('/agenda/{event}', [EventController::class, 'update'])->name('agenda.update');
     Route::delete('/agenda/{event}', [EventController::class, 'destroy'])->name('agenda.destroy');
+    Route::get('/cms/pengumuman', [AnnouncementController::class, 'adminIndex'])->name('cms.announcements.index');
+    Route::post('/pengumuman', [AnnouncementController::class, 'store'])->name('pengumuman.store');
+    Route::put('/pengumuman/{announcement}', [AnnouncementController::class, 'update'])->name('pengumuman.update');
+    Route::delete('/pengumuman/{announcement}', [AnnouncementController::class, 'destroy'])->name('pengumuman.destroy');
+    Route::get('/cms/dokumen', [DocumentController::class, 'adminIndex'])->name('cms.documents.index');
+    Route::post('/dokumen', [DocumentController::class, 'store'])->name('dokumen.store');
+    Route::put('/dokumen/{document}', [DocumentController::class, 'update'])->name('dokumen.update');
+    Route::delete('/dokumen/{document}', [DocumentController::class, 'destroy'])->name('dokumen.destroy');
+    Route::post('/kategori', [ContentCategoryController::class, 'store'])->name('categories.store');
+    Route::put('/kategori/{contentCategory}', [ContentCategoryController::class, 'update'])->name('categories.update');
+    Route::delete('/kategori/{contentCategory}', [ContentCategoryController::class, 'destroy'])->name('categories.destroy');
 });
 
 Route::middleware(['auth', 'role:super_admin,admin_prodi'])->group(function () {
@@ -167,6 +187,34 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
     Route::delete('/layanan-administrasi/standar-mutu/{qualityStandard}', [AdministrativeServiceController::class, 'destroyQualityStandard'])->name('layanan-administrasi.standards.destroy');
     Route::get('/cms/kritik-saran', [ComplaintController::class, 'adminIndex'])->name('cms.complaints.index');
     Route::put('/kritik-saran/{complaint}', [ComplaintController::class, 'update'])->name('kritik-saran.update');
+    Route::get('/cms/sdm', [HumanResourceController::class, 'adminIndex'])->name('cms.hr.index');
+    Route::post('/sdm/dosen', [HumanResourceController::class, 'storeLecturer'])->name('sdm.lecturers.store');
+    Route::put('/sdm/dosen/{lecturer}', [HumanResourceController::class, 'updateLecturer'])->name('sdm.lecturers.update');
+    Route::delete('/sdm/dosen/{lecturer}', [HumanResourceController::class, 'destroyLecturer'])->name('sdm.lecturers.destroy');
+    Route::post('/sdm/tendik', [HumanResourceController::class, 'storeStaff'])->name('sdm.staff.store');
+    Route::put('/sdm/tendik/{staffMember}', [HumanResourceController::class, 'updateStaff'])->name('sdm.staff.update');
+    Route::delete('/sdm/tendik/{staffMember}', [HumanResourceController::class, 'destroyStaff'])->name('sdm.staff.destroy');
+    Route::get('/cms/profil-fakultas', [FacultyProfileController::class, 'adminIndex'])->name('cms.faculty-profile.index');
+    Route::put('/profil-fakultas/pengaturan', [FacultyProfileController::class, 'updateSiteSettings'])->name('profil-fakultas.settings.update');
+    Route::put('/profil-fakultas/dekan', [FacultyProfileController::class, 'updateDeanProfile'])->name('profil-fakultas.dean.update');
+    Route::put('/profil-fakultas/sekilas', [FacultyProfileController::class, 'updateAboutProfile'])->name('profil-fakultas.about.update');
+    Route::post('/profil-fakultas/mitra', [FacultyProfileController::class, 'storePartner'])->name('profil-fakultas.partners.store');
+    Route::put('/profil-fakultas/mitra/{partner}', [FacultyProfileController::class, 'updatePartner'])->name('profil-fakultas.partners.update');
+    Route::delete('/profil-fakultas/mitra/{partner}', [FacultyProfileController::class, 'destroyPartner'])->name('profil-fakultas.partners.destroy');
+    Route::post('/profil-fakultas/fasilitas', [FacultyProfileController::class, 'storeFacility'])->name('profil-fakultas.facilities.store');
+    Route::put('/profil-fakultas/fasilitas/{facility}', [FacultyProfileController::class, 'updateFacility'])->name('profil-fakultas.facilities.update');
+    Route::delete('/profil-fakultas/fasilitas/{facility}', [FacultyProfileController::class, 'destroyFacility'])->name('profil-fakultas.facilities.destroy');
+    Route::get('/cms/struktur-organisasi', [OrganizationStructureController::class, 'adminIndex'])->name('cms.org-structure.index');
+    Route::post('/struktur-organisasi/divisi', [OrganizationStructureController::class, 'storeDivision'])->name('org-structure.divisions.store');
+    Route::put('/struktur-organisasi/divisi/{orgDivision}', [OrganizationStructureController::class, 'updateDivision'])->name('org-structure.divisions.update');
+    Route::delete('/struktur-organisasi/divisi/{orgDivision}', [OrganizationStructureController::class, 'destroyDivision'])->name('org-structure.divisions.destroy');
+    Route::post('/struktur-organisasi/jabatan', [OrganizationStructureController::class, 'storeSlot'])->name('org-structure.slots.store');
+    Route::put('/struktur-organisasi/jabatan/{orgPositionSlot}', [OrganizationStructureController::class, 'updateSlot'])->name('org-structure.slots.update');
+    Route::delete('/struktur-organisasi/jabatan/{orgPositionSlot}', [OrganizationStructureController::class, 'destroySlot'])->name('org-structure.slots.destroy');
+    Route::get('/cms/alumni', [AlumniController::class, 'adminIndex'])->name('cms.alumni.index');
+    Route::post('/alumni', [AlumniController::class, 'store'])->name('alumni.store');
+    Route::put('/alumni/{alumniTestimonial}', [AlumniController::class, 'update'])->name('alumni.update');
+    Route::delete('/alumni/{alumniTestimonial}', [AlumniController::class, 'destroy'])->name('alumni.destroy');
 });
 
 require __DIR__.'/settings.php';

@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
 import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -59,7 +59,9 @@ function parseHeroCalendarDate(
 }
 
 export function HeroSlider({ banners, interval = 6000 }: HeroSliderProps) {
+    const { siteSettings } = usePage().props;
     const { language, t } = useLanguage();
+    const pmbUrl = siteSettings?.links?.pmb || site.links.pmb;
     const reduceMotion = useReducedMotion();
     const [selected, setSelected] = useState(0);
     const [paused, setPaused] = useState(false);
@@ -414,7 +416,7 @@ export function HeroSlider({ banners, interval = 6000 }: HeroSliderProps) {
                                             className="h-9 rounded-full border-white/40 bg-white/10 px-5 text-xs font-bold text-white shadow-lg shadow-black/15 backdrop-blur-sm hover:border-white/70 hover:bg-white/20 hover:text-white sm:h-11 sm:px-6 sm:text-sm md:h-12 md:px-7"
                                         >
                                             <a
-                                                href={site.links.pmb}
+                                                href={pmbUrl}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                             >

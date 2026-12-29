@@ -82,6 +82,18 @@ export type LecturerSummary = {
     expertise: string[];
     educationHistory: LecturerEducation[];
     positionsHeld: LecturerPosition[];
+    sintaUrl?: string | null;
+    scholarUrl?: string | null;
+    scopusUrl?: string | null;
+};
+
+export type StaffMemberSummary = {
+    id: number;
+    name: string;
+    position: string;
+    unit: string;
+    email?: string | null;
+    photo?: string | null;
 };
 
 export type DocumentCategoryLink = {
