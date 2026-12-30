@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\TranslationEntry;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
 
@@ -418,7 +419,13 @@ class AutoTranslator
                 'google_gtx' => $this->callGoogleGtx($text, $targetLang, $sourceLang, $timeout),
                 default => null,
             };
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            Log::warning('AutoTranslator provider request failed.', [
+                'driver' => $driver,
+                'target_lang' => $targetLang,
+                'error' => $e->getMessage(),
+            ]);
+
             return null;
         }
     }

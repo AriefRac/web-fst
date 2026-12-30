@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\HtmlSanitizer;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -118,8 +119,8 @@ class Announcement extends Model
             'validUntil' => $this->valid_until?->toIso8601String(),
             'summary' => $this->summary,
             'summaryEn' => $this->summary_en,
-            'content' => $this->content,
-            'contentEn' => $this->content_en,
+            'content' => HtmlSanitizer::sanitize($this->content),
+            'contentEn' => $this->content_en ? HtmlSanitizer::sanitize($this->content_en) : null,
             'attachmentName' => $this->attachment_name,
             'attachmentSize' => $this->attachment_size,
             'attachmentUrl' => $this->attachmentUrl(),

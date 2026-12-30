@@ -91,6 +91,9 @@ class SiteSetting extends Model
         return self::query()->first();
     }
 
+    /**
+     * @return BelongsTo<Lecturer, $this>
+     */
     public function deanLecturer(): BelongsTo
     {
         return $this->belongsTo(Lecturer::class, 'dean_lecturer_id');

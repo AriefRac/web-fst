@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\NewsStatus;
+use App\Support\HtmlSanitizer;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -146,11 +147,7 @@ class Post extends Model
      */
     public static function sanitizeHtml(string $html): string
     {
-        $cleaned = preg_replace('~<(script|iframe|object|embed|style)\b[^>]*>.*?</\1>~is', '', $html) ?? $html;
-        $cleaned = preg_replace('~\son[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)~i', '', $cleaned) ?? $cleaned;
-        $cleaned = preg_replace('~\b(href|src)\s*=\s*(["\'])\s*(?:javascript|vbscript|data:text/html):[^"\']*\2~i', '$1=$2#$2', $cleaned) ?? $cleaned;
-
-        return trim($cleaned);
+        return HtmlSanitizer::sanitize($html);
     }
 
     /**

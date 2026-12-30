@@ -7,6 +7,7 @@ use App\Models\QualityAssuranceProfile;
 use App\Models\QualityStandard;
 use App\Models\ServiceFlow;
 use App\Models\ServicePortal;
+use App\Support\HtmlSanitizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -290,7 +291,7 @@ class AdministrativeServiceController extends Controller
             'name_en' => ['nullable', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:2000'],
             'description_en' => ['nullable', 'string', 'max:2000'],
-            'url' => ['required', 'string', 'max:512'],
+            'url' => ['required', 'url:http,https', 'max:512'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
@@ -307,7 +308,7 @@ class AdministrativeServiceController extends Controller
             'name_en' => ['nullable', 'string', 'max:255'],
             'description' => ['sometimes', 'required', 'string', 'max:2000'],
             'description_en' => ['nullable', 'string', 'max:2000'],
-            'url' => ['sometimes', 'required', 'string', 'max:512'],
+            'url' => ['sometimes', 'required', 'url:http,https', 'max:512'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
@@ -377,7 +378,16 @@ class AdministrativeServiceController extends Controller
             'requirements.*' => ['required', 'string', 'max:500'],
             'requirements_en' => ['nullable', 'array'],
             'requirements_en.*' => ['required', 'string', 'max:500'],
-            'target_url' => ['nullable', 'string', 'max:512'],
+            'target_url' => [
+                'nullable',
+                'string',
+                'max:512',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($value !== null && trim((string) $value) !== '' && ! HtmlSanitizer::isSafeUrl((string) $value, allowRelativePath: true)) {
+                        $fail('Tautan layanan harus berupa jalur internal (/) atau URL http/https yang valid.');
+                    }
+                },
+            ],
             'is_external' => ['sometimes', 'boolean'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],
@@ -413,7 +423,16 @@ class AdministrativeServiceController extends Controller
             'requirements.*' => ['required', 'string', 'max:500'],
             'requirements_en' => ['nullable', 'array'],
             'requirements_en.*' => ['required', 'string', 'max:500'],
-            'target_url' => ['nullable', 'string', 'max:512'],
+            'target_url' => [
+                'nullable',
+                'string',
+                'max:512',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($value !== null && trim((string) $value) !== '' && ! HtmlSanitizer::isSafeUrl((string) $value, allowRelativePath: true)) {
+                        $fail('Tautan layanan harus berupa jalur internal (/) atau URL http/https yang valid.');
+                    }
+                },
+            ],
             'is_external' => ['sometimes', 'boolean'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],
@@ -468,7 +487,16 @@ class AdministrativeServiceController extends Controller
             'description' => ['required', 'string', 'max:3000'],
             'description_en' => ['nullable', 'string', 'max:3000'],
             'document_file' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png,webp', 'max:10240'],
-            'document_url' => ['nullable', 'string', 'max:512'],
+            'document_url' => [
+                'nullable',
+                'string',
+                'max:512',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($value !== null && trim((string) $value) !== '' && ! HtmlSanitizer::isSafeUrl((string) $value, allowRelativePath: true)) {
+                        $fail('Tautan dokumen harus berupa jalur internal (/) atau URL http/https yang valid.');
+                    }
+                },
+            ],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
@@ -506,7 +534,16 @@ class AdministrativeServiceController extends Controller
             'description' => ['sometimes', 'required', 'string', 'max:3000'],
             'description_en' => ['nullable', 'string', 'max:3000'],
             'document_file' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png,webp', 'max:10240'],
-            'document_url' => ['nullable', 'string', 'max:512'],
+            'document_url' => [
+                'nullable',
+                'string',
+                'max:512',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($value !== null && trim((string) $value) !== '' && ! HtmlSanitizer::isSafeUrl((string) $value, allowRelativePath: true)) {
+                        $fail('Tautan dokumen harus berupa jalur internal (/) atau URL http/https yang valid.');
+                    }
+                },
+            ],
             'remove_document' => ['sometimes', 'boolean'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],

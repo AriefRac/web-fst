@@ -10,6 +10,7 @@ use App\Models\Partner;
 use App\Models\Post;
 use App\Models\SiteSetting;
 use App\Models\StudyProgram;
+use App\Support\HtmlSanitizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -205,7 +206,16 @@ class HomeController extends Controller
             'subtitle_en' => ['nullable', 'string', 'max:1000'],
             'cta_label' => ['nullable', 'string', 'max:100'],
             'cta_label_en' => ['nullable', 'string', 'max:100'],
-            'cta_url' => ['nullable', 'string', 'max:512'],
+            'cta_url' => [
+                'nullable',
+                'string',
+                'max:512',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($value !== null && trim((string) $value) !== '' && ! HtmlSanitizer::isSafeUrl((string) $value, allowRelativePath: true)) {
+                        $fail('Tautan tombol harus berupa jalur internal (/) atau URL http/https yang valid.');
+                    }
+                },
+            ],
             'is_active' => ['sometimes', 'boolean'],
         ]);
 

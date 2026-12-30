@@ -195,13 +195,13 @@ class FacultyProfileController extends Controller
             'phone' => ['required', 'string', 'max:60'],
             'email' => ['required', 'email', 'max:150'],
             'maps_query' => ['required', 'string', 'max:300'],
-            'maps_url' => ['required', 'url', 'max:512'],
-            'instagram_url' => ['nullable', 'url', 'max:512'],
-            'youtube_url' => ['nullable', 'url', 'max:512'],
-            'facebook_url' => ['nullable', 'url', 'max:512'],
-            'tiktok_url' => ['nullable', 'url', 'max:512'],
-            'pmb_url' => ['required', 'url', 'max:512'],
-            'ppid_url' => ['required', 'url', 'max:512'],
+            'maps_url' => ['required', 'url:http,https', 'max:512'],
+            'instagram_url' => ['nullable', 'url:http,https', 'max:512'],
+            'youtube_url' => ['nullable', 'url:http,https', 'max:512'],
+            'facebook_url' => ['nullable', 'url:http,https', 'max:512'],
+            'tiktok_url' => ['nullable', 'url:http,https', 'max:512'],
+            'pmb_url' => ['required', 'url:http,https', 'max:512'],
+            'ppid_url' => ['required', 'url:http,https', 'max:512'],
             'student_count' => ['required', 'integer', 'min:0', 'max:1000000'],
         ]);
 
@@ -222,7 +222,7 @@ class FacultyProfileController extends Controller
         ]);
 
         $setting = SiteSetting::query()->firstOrCreate([]);
-        $lecturer = Lecturer::query()->findOrFail($validated['dean_lecturer_id']);
+        $lecturer = Lecturer::query()->findOrFail((int) $validated['dean_lecturer_id']);
         $youtubeId = $this->extractYoutubeId($validated['profile_video_youtube_id']);
 
         $this->deleteStoredFile($setting->dean_photo_path);
@@ -311,9 +311,9 @@ class FacultyProfileController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:200'],
-            'website_url' => ['nullable', 'url', 'max:512'],
+            'website_url' => ['nullable', 'url:http,https', 'max:512'],
             'logo_path' => ['nullable', 'string', 'max:512'],
-            'logo_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'max:5120'],
+            'logo_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],
         ], [
@@ -345,9 +345,9 @@ class FacultyProfileController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:200'],
-            'website_url' => ['nullable', 'url', 'max:512'],
+            'website_url' => ['nullable', 'url:http,https', 'max:512'],
             'logo_path' => ['nullable', 'string', 'max:512'],
-            'logo_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'max:5120'],
+            'logo_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],
         ], [

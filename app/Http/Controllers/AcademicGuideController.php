@@ -73,7 +73,7 @@ class AcademicGuideController extends Controller
             'description' => ['nullable', 'string', 'max:1000'],
             'gdrive_url' => [
                 'required',
-                'url',
+                'url:http,https',
                 'max:512',
                 function (string $attribute, mixed $value, \Closure $fail): void {
                     if (! self::extractDriveFileId((string) $value)) {

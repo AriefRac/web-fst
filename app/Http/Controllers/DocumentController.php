@@ -184,7 +184,7 @@ class DocumentController extends Controller
             'category' => ['required', 'string', Rule::in(ContentCategory::namesFor('dokumen', Document::CATEGORIES))],
             'file_type' => ['nullable', 'string', Rule::in(Document::FILE_TYPES)],
             'file_size' => ['nullable', 'string', 'max:40'],
-            'external_url' => ['nullable', 'url', 'max:512'],
+            'external_url' => ['nullable', 'url:http,https', 'max:512'],
             'description' => ['nullable', 'string', 'max:1500'],
             'published_at' => ['nullable', 'date'],
             'is_active' => ['sometimes', 'boolean'],

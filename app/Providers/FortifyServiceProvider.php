@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -62,6 +63,11 @@ class FortifyServiceProvider extends ServiceProvider
             ) {
                 return $user;
             }
+
+            Log::warning('Failed admin login attempt.', [
+                'username' => $identifier,
+                'ip' => $request->ip(),
+            ]);
 
             return null;
         });

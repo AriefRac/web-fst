@@ -1970,7 +1970,7 @@ export default function FacultyProfileCmsPage({
                             <Input
                                 id="pt-file"
                                 type="file"
-                                accept=".svg,image/png,image/jpeg,image/webp"
+                                accept="image/png,image/jpeg,image/webp"
                                 required={!editingPartner}
                                 onChange={(e) =>
                                     setPartnerState((p) => ({

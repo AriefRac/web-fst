@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
@@ -89,7 +90,7 @@ class UserManagementController extends Controller
 
         $role = UserRole::from($validated['role']);
 
-        User::create([
+        $createdUser = User::create([
             'name' => $validated['name'],
             'username' => $validated['username'],
             'email' => $validated['email'] ?? null,
@@ -98,6 +99,15 @@ class UserManagementController extends Controller
             'program_studi_id' => $role === UserRole::AdminProdi ? (int) $validated['program_studi_id'] : null,
             'is_active' => $validated['is_active'] ?? true,
             'email_verified_at' => now(),
+        ]);
+
+        Log::info('Admin created user account.', [
+            'actor_id' => $request->user()?->id,
+            'actor_username' => $request->user()?->username,
+            'target_user_id' => $createdUser->id,
+            'target_username' => $createdUser->username,
+            'role' => $createdUser->role->value,
+            'ip' => $request->ip(),
         ]);
 
         return back()->with('success', 'Akun admin berhasil ditambahkan.');
@@ -173,10 +183,20 @@ class UserManagementController extends Controller
 
         $user->update($payload);
 
+        Log::info('Admin updated user account.', [
+            'actor_id' => $request->user()?->id,
+            'actor_username' => $request->user()?->username,
+            'target_user_id' => $user->id,
+            'target_username' => $user->username,
+            'role' => $user->role->value,
+            'is_active' => $user->is_active,
+            'ip' => $request->ip(),
+        ]);
+
         return back()->with('success', 'Data akun admin berhasil diperbarui.');
     }
 
-    public function destroy(User $user): RedirectResponse
+    public function destroy(Request $request, User $user): RedirectResponse
     {
         Gate::authorize('delete', $user);
 
@@ -194,7 +214,19 @@ class UserManagementController extends Controller
             }
         }
 
+        $deletedId = $user->id;
+        $deletedUsername = $user->username;
+        $deletedRole = $user->role->value;
         $user->delete();
+
+        Log::info('Admin deleted user account.', [
+            'actor_id' => $request->user()?->id,
+            'actor_username' => $request->user()?->username,
+            'target_user_id' => $deletedId,
+            'target_username' => $deletedUsername,
+            'role' => $deletedRole,
+            'ip' => $request->ip(),
+        ]);
 
         return back()->with('success', 'Akun admin berhasil dihapus.');
     }

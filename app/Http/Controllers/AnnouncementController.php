@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Announcement;
 use App\Models\ContentCategory;
+use App\Support\HtmlSanitizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -97,9 +98,10 @@ class AnnouncementController extends Controller
         $validated = $this->validateRequest($request);
         $attachment = $this->handleAttachment($request);
         $thumbnailPath = $this->handleThumbnail($request);
+        $sanitizedContent = HtmlSanitizer::sanitize($validated['content']);
         $summary = trim((string) ($validated['summary'] ?? ''));
         if ($summary === '') {
-            $summary = Str::limit(trim(strip_tags($validated['content'])), 200) ?: $validated['title'];
+            $summary = Str::limit(trim(strip_tags($sanitizedContent)), 200) ?: $validated['title'];
         }
 
         Announcement::query()->create([
@@ -111,7 +113,7 @@ class AnnouncementController extends Controller
             'published_at' => $validated['published_at'] ?? now(),
             'valid_until' => $validated['valid_until'] ?? null,
             'summary' => $summary,
-            'content' => $validated['content'],
+            'content' => $sanitizedContent,
             'issuer' => $validated['issuer'],
             'thumbnail_path' => $thumbnailPath,
             'is_active' => (bool) ($validated['is_active'] ?? true),
@@ -125,9 +127,10 @@ class AnnouncementController extends Controller
     public function update(Request $request, Announcement $announcement): RedirectResponse
     {
         $validated = $this->validateRequest($request, $announcement);
+        $sanitizedContent = HtmlSanitizer::sanitize($validated['content']);
         $summary = trim((string) ($validated['summary'] ?? ''));
         if ($summary === '') {
-            $summary = Str::limit(trim(strip_tags($validated['content'])), 200) ?: $validated['title'];
+            $summary = Str::limit(trim(strip_tags($sanitizedContent)), 200) ?: $validated['title'];
         }
 
         $data = [
@@ -138,7 +141,7 @@ class AnnouncementController extends Controller
             'published_at' => $validated['published_at'] ?? $announcement->published_at ?? now(),
             'valid_until' => $validated['valid_until'] ?? null,
             'summary' => $summary,
-            'content' => $validated['content'],
+            'content' => $sanitizedContent,
             'issuer' => $validated['issuer'],
             'is_active' => (bool) ($validated['is_active'] ?? true),
         ];

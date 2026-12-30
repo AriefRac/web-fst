@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -211,8 +212,18 @@ class StudyProgramController extends Controller
             Storage::disk('public')->delete(Str::after($studyProgram->cover_image, '/storage/'));
         }
 
+        $deletedId = $studyProgram->id;
+        $deletedName = $studyProgram->name;
         $studyProgram->delete();
         ProgramAccreditation::syncFromStudyPrograms();
+
+        Log::info('Admin deleted study program.', [
+            'actor_id' => $user->id,
+            'actor_username' => $user->username,
+            'study_program_id' => $deletedId,
+            'study_program_name' => $deletedName,
+            'ip' => $request->ip(),
+        ]);
 
         return back()->with('success', 'Program studi berhasil dihapus.');
     }
