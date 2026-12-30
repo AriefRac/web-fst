@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AlumniTestimonial;
+use App\Models\StudyProgram;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -34,6 +35,7 @@ class AlumniController extends Controller
 
         return Inertia::render('public/alumni', [
             'testimonials' => $testimonials,
+            'studyPrograms' => StudyProgram::optionNames(true, AlumniTestimonial::STUDY_PROGRAMS),
         ]);
     }
 
@@ -58,7 +60,7 @@ class AlumniController extends Controller
 
         return Inertia::render('cms/alumni', [
             'testimonials' => $items,
-            'studyPrograms' => AlumniTestimonial::STUDY_PROGRAMS,
+            'studyPrograms' => StudyProgram::optionNames(false, AlumniTestimonial::STUDY_PROGRAMS),
         ]);
     }
 
@@ -119,10 +121,12 @@ class AlumniController extends Controller
      */
     private function validateRequest(Request $request): array
     {
+        $validStudyPrograms = StudyProgram::optionNames(false, AlumniTestimonial::STUDY_PROGRAMS);
+
         return $request->validate([
             'name' => ['required', 'string', 'max:200'],
             'graduation_year' => ['required', 'string', 'max:20'],
-            'study_program' => ['required', 'string', Rule::in(AlumniTestimonial::STUDY_PROGRAMS)],
+            'study_program' => ['required', 'string', Rule::in($validStudyPrograms)],
             'message' => ['required', 'string', 'max:2000'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],

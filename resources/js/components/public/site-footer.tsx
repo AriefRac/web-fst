@@ -1,18 +1,21 @@
 import { Link, usePage } from '@inertiajs/react';
 import { ExternalLink, Mail, MapPin, Phone, Users } from 'lucide-react';
 import { SiteLogo } from '@/components/public/site-logo';
-import { publicNavLinks } from '@/data/navigation';
+import { resolvePublicNavLinks } from '@/data/navigation';
 import { site } from '@/data/site';
 import { useLanguage } from '@/hooks/use-language';
 import { useLiveVisitors } from '@/hooks/use-live-visitors';
 import { getFacultyName, translateNavLinks } from '@/i18n/core';
 
 export function SiteFooter() {
-    const { siteSettings, onlineVisitors } = usePage().props;
+    const { siteSettings, navStudyPrograms, onlineVisitors } = usePage().props;
     const onlineCount = useLiveVisitors('poll', onlineVisitors ?? 0);
     const { language, t } = useLanguage();
     const facultyName = getFacultyName(language);
-    const navLinks = translateNavLinks(publicNavLinks, language);
+    const navLinks = translateNavLinks(
+        resolvePublicNavLinks(siteSettings?.links, navStudyPrograms),
+        language,
+    );
 
     const address = siteSettings?.address || site.address;
     const phone = siteSettings?.phone || site.phone;

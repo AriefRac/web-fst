@@ -30,6 +30,7 @@ export default defineConfig({
         tailwindcss(),
         wayfinder({
             formVariants: true,
+            skipDatabase: process.env.WAYFINDER_SKIP_DB === 'true',
         }),
     ]),
     server: {

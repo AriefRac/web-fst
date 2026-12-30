@@ -18,6 +18,8 @@ class AccreditationController extends Controller
         $accreditations = null;
 
         if (Schema::hasTable('akreditasi_prodi')) {
+            ProgramAccreditation::syncFromStudyPrograms();
+
             $accreditations = ProgramAccreditation::query()
                 ->orderBy('sort_order')
                 ->orderBy('id')
@@ -25,9 +27,9 @@ class AccreditationController extends Controller
                 ->map(fn (ProgramAccreditation $item): array => [
                     'id' => $item->id,
                     'studyProgram' => $item->study_program,
-                    'degree' => $item->degree,
-                    'accreditation' => $item->accreditation,
-                    'validUntil' => $item->valid_until,
+                    'degree' => $item->degree ?? '',
+                    'accreditation' => $item->accreditation ?? '',
+                    'validUntil' => $item->valid_until ?? '',
                     'decreeNumber' => $item->decree_number,
                     'issuer' => $item->issuer,
                     'certificateUrl' => $item->certificate_url,
@@ -42,6 +44,8 @@ class AccreditationController extends Controller
 
     public function adminIndex(): Response
     {
+        ProgramAccreditation::syncFromStudyPrograms();
+
         $accreditations = ProgramAccreditation::query()
             ->orderBy('sort_order')
             ->orderBy('id')
@@ -49,9 +53,9 @@ class AccreditationController extends Controller
             ->map(fn (ProgramAccreditation $item): array => [
                 'id' => $item->id,
                 'studyProgram' => $item->study_program,
-                'degree' => $item->degree,
-                'accreditation' => $item->accreditation,
-                'validUntil' => $item->valid_until,
+                'degree' => $item->degree ?? '',
+                'accreditation' => $item->accreditation ?? '',
+                'validUntil' => $item->valid_until ?? '',
                 'decreeNumber' => $item->decree_number ?? '',
                 'issuer' => $item->issuer ?? '',
                 'certificateUrl' => $item->certificate_url ?? '',
@@ -70,7 +74,7 @@ class AccreditationController extends Controller
     {
         $validated = $request->validate([
             'study_program' => ['sometimes', 'required', 'string', 'max:100'],
-            'degree' => ['sometimes', 'required', 'string', 'max:20'],
+            'degree' => ['nullable', 'string', 'max:20'],
             'accreditation' => ['sometimes', 'required', 'string', 'max:50'],
             'valid_until' => ['sometimes', 'required', 'string', 'max:100'],
             'decree_number' => ['nullable', 'string', 'max:255'],

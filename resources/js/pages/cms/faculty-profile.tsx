@@ -5,12 +5,7 @@ import {
     CategoryManagerDialog,
     type CmsCategoryItem,
 } from '@/components/cms/category-manager-dialog';
-import {
-    AssetSourceSwitch,
-    CurrentImagePreview,
-    initialAssetSourceMode,
-    type AssetSourceMode,
-} from '@/components/cms/current-asset-preview';
+import { CurrentImagePreview } from '@/components/cms/current-asset-preview';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -45,7 +40,6 @@ type SiteSettingsFormProps = {
     facebookUrl: string;
     tiktokUrl: string;
     pmbUrl: string;
-    portalAkademikUrl: string;
     ppidUrl: string;
     studentCount: number;
     deanLecturerId: number | null;
@@ -82,6 +76,16 @@ type CmsFacility = {
     isActive: boolean;
 };
 
+type CmsFloorPlan = {
+    id: number;
+    title: string;
+    description: string;
+    image: string;
+    imagePath: string;
+    sortOrder: number;
+    isActive: boolean;
+};
+
 type CmsDeanCandidate = {
     id: number;
     name: string;
@@ -94,6 +98,7 @@ type Props = {
     lecturers: CmsDeanCandidate[];
     partners: CmsPartner[];
     facilities: CmsFacility[];
+    floorPlans: CmsFloorPlan[];
     facilityCategories: Record<string, string>;
     facilityCategoryItems: CmsCategoryItem[];
 };
@@ -111,6 +116,7 @@ export default function FacultyProfileCmsPage({
     lecturers,
     partners,
     facilities,
+    floorPlans,
     facilityCategories,
     facilityCategoryItems,
 }: Props) {
@@ -128,7 +134,6 @@ export default function FacultyProfileCmsPage({
         facebook_url: settings.facebookUrl,
         tiktok_url: settings.tiktokUrl,
         pmb_url: settings.pmbUrl,
-        portal_akademik_url: settings.portalAkademikUrl,
         ppid_url: settings.ppidUrl,
         student_count: settings.studentCount,
     });
@@ -182,7 +187,6 @@ export default function FacultyProfileCmsPage({
     const [partnerState, setPartnerState] = useState({
         name: '',
         website_url: '',
-        logo_path: '',
         logo_file: null as File | null,
         sort_order: 0,
         is_active: true,
@@ -191,8 +195,6 @@ export default function FacultyProfileCmsPage({
     const [partnerErrors, setPartnerErrors] = useState<Record<string, string>>(
         {},
     );
-    const [partnerLogoMode, setPartnerLogoMode] =
-        useState<AssetSourceMode>('upload');
 
     // Tab 5: Fasilitas
     const [facilityModal, setFacilityModal] = useState(false);
@@ -203,7 +205,6 @@ export default function FacultyProfileCmsPage({
         name: '',
         description: '',
         category: 'laboratorium',
-        image_path: '',
         image_file: null as File | null,
         sort_order: 0,
         is_active: true,
@@ -212,8 +213,22 @@ export default function FacultyProfileCmsPage({
     const [facilityErrors, setFacilityErrors] = useState<
         Record<string, string>
     >({});
-    const [facilityImageMode, setFacilityImageMode] =
-        useState<AssetSourceMode>('upload');
+
+    // Tab 5b: Denah Lokasi Fasilitas
+    const [floorPlanModal, setFloorPlanModal] = useState(false);
+    const [editingFloorPlan, setEditingFloorPlan] =
+        useState<CmsFloorPlan | null>(null);
+    const [floorPlanState, setFloorPlanState] = useState({
+        title: '',
+        description: '',
+        image_file: null as File | null,
+        sort_order: 0,
+        is_active: true,
+    });
+    const [floorPlanSubmitting, setFloorPlanSubmitting] = useState(false);
+    const [floorPlanErrors, setFloorPlanErrors] = useState<
+        Record<string, string>
+    >({});
 
     // Hapus
     const [deleteTarget, setDeleteTarget] = useState<{
@@ -243,11 +258,9 @@ export default function FacultyProfileCmsPage({
     const openCreatePartner = () => {
         setEditingPartner(null);
         setPartnerErrors({});
-        setPartnerLogoMode('upload');
         setPartnerState({
             name: '',
             website_url: '',
-            logo_path: '',
             logo_file: null,
             sort_order: partners.length + 1,
             is_active: true,
@@ -258,12 +271,9 @@ export default function FacultyProfileCmsPage({
     const openEditPartner = (p: CmsPartner) => {
         setEditingPartner(p);
         setPartnerErrors({});
-        const initialMode = initialAssetSourceMode(p.logoPath);
-        setPartnerLogoMode(initialMode);
         setPartnerState({
             name: p.name,
             website_url: p.websiteUrl,
-            logo_path: initialMode === 'url' ? p.logoPath : '',
             logo_file: null,
             sort_order: p.sortOrder,
             is_active: p.isActive,
@@ -281,12 +291,8 @@ export default function FacultyProfileCmsPage({
         if (partnerState.website_url.trim()) {
             data.append('website_url', partnerState.website_url.trim());
         }
-        if (partnerLogoMode === 'upload') {
-            if (partnerState.logo_file) {
-                data.append('logo_file', partnerState.logo_file);
-            }
-        } else if (partnerState.logo_path.trim()) {
-            data.append('logo_path', partnerState.logo_path.trim());
+        if (partnerState.logo_file) {
+            data.append('logo_file', partnerState.logo_file);
         }
         data.append('sort_order', String(partnerState.sort_order));
         data.append('is_active', partnerState.is_active ? '1' : '0');
@@ -310,12 +316,10 @@ export default function FacultyProfileCmsPage({
     const openCreateFacility = () => {
         setEditingFacility(null);
         setFacilityErrors({});
-        setFacilityImageMode('upload');
         setFacilityState({
             name: '',
             description: '',
             category: 'laboratorium',
-            image_path: '',
             image_file: null,
             sort_order: facilities.length + 1,
             is_active: true,
@@ -326,13 +330,10 @@ export default function FacultyProfileCmsPage({
     const openEditFacility = (f: CmsFacility) => {
         setEditingFacility(f);
         setFacilityErrors({});
-        const initialMode = initialAssetSourceMode(f.imagePath);
-        setFacilityImageMode(initialMode);
         setFacilityState({
             name: f.name,
             description: f.description,
             category: f.category,
-            image_path: initialMode === 'url' ? f.imagePath : '',
             image_file: null,
             sort_order: f.sortOrder,
             is_active: f.isActive,
@@ -349,12 +350,8 @@ export default function FacultyProfileCmsPage({
         data.append('name', facilityState.name);
         data.append('description', facilityState.description);
         data.append('category', facilityState.category);
-        if (facilityImageMode === 'upload') {
-            if (facilityState.image_file) {
-                data.append('image_file', facilityState.image_file);
-            }
-        } else if (facilityState.image_path.trim()) {
-            data.append('image_path', facilityState.image_path.trim());
+        if (facilityState.image_file) {
+            data.append('image_file', facilityState.image_file);
         }
         data.append('sort_order', String(facilityState.sort_order));
         data.append('is_active', facilityState.is_active ? '1' : '0');
@@ -372,6 +369,62 @@ export default function FacultyProfileCmsPage({
             onError: (err) => setFacilityErrors(err),
             onSuccess: () => setFacilityModal(false),
             onFinish: () => setFacilitySubmitting(false),
+        });
+    };
+
+    const openCreateFloorPlan = () => {
+        setEditingFloorPlan(null);
+        setFloorPlanErrors({});
+        setFloorPlanState({
+            title: '',
+            description: '',
+            image_file: null,
+            sort_order: floorPlans.length + 1,
+            is_active: true,
+        });
+        setFloorPlanModal(true);
+    };
+
+    const openEditFloorPlan = (fp: CmsFloorPlan) => {
+        setEditingFloorPlan(fp);
+        setFloorPlanErrors({});
+        setFloorPlanState({
+            title: fp.title,
+            description: fp.description,
+            image_file: null,
+            sort_order: fp.sortOrder,
+            is_active: fp.isActive,
+        });
+        setFloorPlanModal(true);
+    };
+
+    const submitFloorPlan = (e: FormEvent) => {
+        e.preventDefault();
+        setFloorPlanSubmitting(true);
+        setFloorPlanErrors({});
+
+        const data = new FormData();
+        data.append('title', floorPlanState.title);
+        data.append('description', floorPlanState.description);
+        if (floorPlanState.image_file) {
+            data.append('image_file', floorPlanState.image_file);
+        }
+        data.append('sort_order', String(floorPlanState.sort_order));
+        data.append('is_active', floorPlanState.is_active ? '1' : '0');
+
+        const url = editingFloorPlan
+            ? `/profil-fakultas/denah/${editingFloorPlan.id}`
+            : '/profil-fakultas/denah';
+        if (editingFloorPlan) {
+            data.append('_method', 'put');
+        }
+
+        router.post(url, data, {
+            forceFormData: true,
+            preserveScroll: true,
+            onError: (err) => setFloorPlanErrors(err),
+            onSuccess: () => setFloorPlanModal(false),
+            onFinish: () => setFloorPlanSubmitting(false),
         });
     };
 
@@ -668,7 +721,7 @@ export default function FacultyProfileCmsPage({
                                 </div>
                             </div>
 
-                            <div className="grid gap-4 sm:grid-cols-3">
+                            <div className="grid gap-4 sm:grid-cols-2">
                                 <div className="grid gap-1.5">
                                     <Label htmlFor="st-pmb">Tautan PMB</Label>
                                     <Input
@@ -678,25 +731,6 @@ export default function FacultyProfileCmsPage({
                                         onChange={(e) =>
                                             contactForm.setData(
                                                 'pmb_url',
-                                                e.target.value,
-                                            )
-                                        }
-                                        required
-                                    />
-                                </div>
-                                <div className="grid gap-1.5">
-                                    <Label htmlFor="st-siakad">
-                                        Tautan Neo-SIAKAD
-                                    </Label>
-                                    <Input
-                                        id="st-siakad"
-                                        type="url"
-                                        value={
-                                            contactForm.data.portal_akademik_url
-                                        }
-                                        onChange={(e) =>
-                                            contactForm.setData(
-                                                'portal_akademik_url',
                                                 e.target.value,
                                             )
                                         }
@@ -1660,9 +1694,146 @@ export default function FacultyProfileCmsPage({
                     </section>
                 )}
 
-                {/* TAB 5: Fasilitas */}
+                {/* TAB 5: Fasilitas & Denah Lokasi */}
                 {tab === 'fasilitas' && (
-                    <div className="cms-surface overflow-x-auto rounded-xl">
+                    <div className="space-y-6">
+                        {/* Denah Lokasi Fasilitas (Per Lantai) */}
+                        <section className="cms-surface overflow-hidden rounded-xl">
+                            <div className="cms-surface-header flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
+                                <div>
+                                    <h2 className="text-base font-bold tracking-tight text-foreground md:text-lg">
+                                        Denah Lokasi Fasilitas (Per Lantai)
+                                    </h2>
+                                    <p className="text-xs text-muted-foreground">
+                                        Tampil di bagian atas halaman Fasilitas.
+                                        Tambahkan beberapa denah sesuai tingkat
+                                        lantai gedung.
+                                    </p>
+                                </div>
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    onClick={openCreateFloorPlan}
+                                    className="gap-1.5"
+                                >
+                                    <Plus className="size-3.5" />
+                                    Tambah Denah
+                                </Button>
+                            </div>
+                            <div className="overflow-x-auto">
+                                <table className="w-full min-w-[680px] text-left text-sm">
+                                    <thead className="text-xs font-bold tracking-wider uppercase">
+                                        <tr>
+                                            <th className="px-4 py-3">Denah</th>
+                                            <th className="px-4 py-3">
+                                                Urutan
+                                            </th>
+                                            <th className="px-4 py-3">
+                                                Status
+                                            </th>
+                                            <th className="px-4 py-3 text-right">
+                                                Aksi
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-border">
+                                        {floorPlans.length === 0 ? (
+                                            <tr>
+                                                <td
+                                                    colSpan={4}
+                                                    className="px-4 py-8 text-center text-muted-foreground"
+                                                >
+                                                    Belum ada denah lantai. Klik
+                                                    &ldquo;Tambah Denah&rdquo;
+                                                    untuk menambahkan.
+                                                </td>
+                                            </tr>
+                                        ) : (
+                                            floorPlans.map((fp) => (
+                                                <tr
+                                                    key={fp.id}
+                                                    className="transition-colors"
+                                                >
+                                                    <td className="px-4 py-3">
+                                                        <div className="flex items-center gap-3">
+                                                            <img
+                                                                src={fp.image}
+                                                                alt={fp.title}
+                                                                className="h-12 w-20 shrink-0 rounded-lg border border-border object-cover"
+                                                            />
+                                                            <div className="min-w-0">
+                                                                <p className="text-[15px] leading-snug font-semibold text-foreground">
+                                                                    {fp.title}
+                                                                </p>
+                                                                {fp.description && (
+                                                                    <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
+                                                                        {
+                                                                            fp.description
+                                                                        }
+                                                                    </p>
+                                                                )}
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-4 py-3 text-xs font-semibold text-muted-foreground tabular-nums">
+                                                        {fp.sortOrder}
+                                                    </td>
+                                                    <td className="px-4 py-3">
+                                                        <Badge
+                                                            variant="secondary"
+                                                            className={
+                                                                fp.isActive
+                                                                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                                                    : 'bg-muted text-muted-foreground'
+                                                            }
+                                                        >
+                                                            {fp.isActive
+                                                                ? 'Aktif'
+                                                                : 'Nonaktif'}
+                                                        </Badge>
+                                                    </td>
+                                                    <td className="px-4 py-3">
+                                                        <div className="flex justify-end gap-1">
+                                                            <Button
+                                                                type="button"
+                                                                size="icon"
+                                                                variant="ghost"
+                                                                onClick={() =>
+                                                                    openEditFloorPlan(
+                                                                        fp,
+                                                                    )
+                                                                }
+                                                            >
+                                                                <Pencil className="size-4" />
+                                                            </Button>
+                                                            <Button
+                                                                type="button"
+                                                                size="icon"
+                                                                variant="ghost"
+                                                                onClick={() =>
+                                                                    setDeleteTarget(
+                                                                        {
+                                                                            url: `/profil-fakultas/denah/${fp.id}`,
+                                                                            label: 'Denah Lokasi',
+                                                                            title: fp.title,
+                                                                        },
+                                                                    )
+                                                                }
+                                                                className="text-destructive hover:text-destructive"
+                                                            >
+                                                                <Trash2 className="size-4" />
+                                                            </Button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            ))
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+
+                        <div className="cms-surface overflow-x-auto rounded-xl">
                         <table className="w-full min-w-[720px] text-left text-sm">
                             <thead className="text-xs font-bold tracking-wider uppercase">
                                 <tr>
@@ -1761,6 +1932,7 @@ export default function FacultyProfileCmsPage({
                             </tbody>
                         </table>
                     </div>
+                    </div>
                 )}
             </div>
 
@@ -1791,74 +1963,29 @@ export default function FacultyProfileCmsPage({
                             <InputError message={partnerErrors.name} />
                         </div>
 
-                        <div className="grid gap-2">
-                            <Label>Logo Mitra</Label>
-                            <AssetSourceSwitch
-                                mode={partnerLogoMode}
-                                onChange={(nextMode) => {
-                                    setPartnerLogoMode(nextMode);
-                                    if (nextMode === 'url') {
-                                        setPartnerState((p) => ({
-                                            ...p,
-                                            logo_file: null,
-                                        }));
-                                    }
-                                }}
-                                uploadLabel="Unggah Logo"
-                                urlLabel="Tautan URL"
+                        <div className="grid gap-1.5">
+                            <Label htmlFor="pt-file">
+                                Unggah Logo Mitra (maks. 5 MB)
+                            </Label>
+                            <Input
+                                id="pt-file"
+                                type="file"
+                                accept=".svg,image/png,image/jpeg,image/webp"
+                                required={!editingPartner}
+                                onChange={(e) =>
+                                    setPartnerState((p) => ({
+                                        ...p,
+                                        logo_file: e.target.files?.[0] ?? null,
+                                    }))
+                                }
                             />
-                            {partnerLogoMode === 'upload' ? (
-                                <div className="grid gap-1.5">
-                                    <Input
-                                        id="pt-file"
-                                        type="file"
-                                        accept=".svg,image/png,image/jpeg,image/webp"
-                                        onChange={(e) =>
-                                            setPartnerState((p) => ({
-                                                ...p,
-                                                logo_file:
-                                                    e.target.files?.[0] ?? null,
-                                            }))
-                                        }
-                                    />
-                                    <InputError
-                                        message={partnerErrors.logo_file}
-                                    />
-                                    <CurrentImagePreview
-                                        imageUrl={
-                                            initialAssetSourceMode(
-                                                editingPartner?.logoPath,
-                                            ) === 'upload'
-                                                ? editingPartner?.logo
-                                                : null
-                                        }
-                                        pendingFile={partnerState.logo_file}
-                                        alt={partnerState.name || 'Logo mitra'}
-                                        label="Logo mitra tersimpan"
-                                    />
-                                </div>
-                            ) : (
-                                <div className="grid gap-1.5">
-                                    <Input
-                                        id="pt-logo-path"
-                                        value={partnerState.logo_path}
-                                        onChange={(e) =>
-                                            setPartnerState((p) => ({
-                                                ...p,
-                                                logo_path: e.target.value,
-                                            }))
-                                        }
-                                        placeholder="https://... atau /images/partners/..."
-                                    />
-                                    <CurrentImagePreview
-                                        imageUrl={
-                                            partnerState.logo_path || null
-                                        }
-                                        alt={partnerState.name || 'Logo mitra'}
-                                        label="Pratinjau tautan logo"
-                                    />
-                                </div>
-                            )}
+                            <InputError message={partnerErrors.logo_file} />
+                            <CurrentImagePreview
+                                imageUrl={editingPartner?.logo || null}
+                                pendingFile={partnerState.logo_file}
+                                alt={partnerState.name || 'Logo mitra'}
+                                label="Logo mitra tersimpan"
+                            />
                         </div>
 
                         <div className="grid gap-1.5">
@@ -1991,80 +2118,28 @@ export default function FacultyProfileCmsPage({
                         </div>
 
                         <div className="grid gap-2">
-                            <Label>Foto Fasilitas</Label>
-                            <AssetSourceSwitch
-                                mode={facilityImageMode}
-                                onChange={(nextMode) => {
-                                    setFacilityImageMode(nextMode);
-                                    if (nextMode === 'url') {
-                                        setFacilityState((p) => ({
-                                            ...p,
-                                            image_file: null,
-                                        }));
-                                    }
-                                }}
-                                uploadLabel="Unggah Foto"
-                                urlLabel="Tautan URL"
+                            <Label htmlFor="fc-file">
+                                Foto Fasilitas (maks. 5 MB)
+                            </Label>
+                            <Input
+                                id="fc-file"
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                onChange={(e) =>
+                                    setFacilityState((p) => ({
+                                        ...p,
+                                        image_file:
+                                            e.target.files?.[0] ?? null,
+                                    }))
+                                }
                             />
-                            {facilityImageMode === 'upload' ? (
-                                <div className="grid gap-1.5">
-                                    <Input
-                                        id="fc-file"
-                                        type="file"
-                                        accept="image/jpeg,image/png,image/webp"
-                                        onChange={(e) =>
-                                            setFacilityState((p) => ({
-                                                ...p,
-                                                image_file:
-                                                    e.target.files?.[0] ?? null,
-                                            }))
-                                        }
-                                    />
-                                    <InputError
-                                        message={facilityErrors.image_file}
-                                    />
-                                    <CurrentImagePreview
-                                        imageUrl={
-                                            initialAssetSourceMode(
-                                                editingFacility?.imagePath,
-                                            ) === 'upload'
-                                                ? editingFacility?.image
-                                                : null
-                                        }
-                                        pendingFile={facilityState.image_file}
-                                        alt={
-                                            facilityState.name ||
-                                            'Foto fasilitas'
-                                        }
-                                        label="Foto fasilitas tersimpan"
-                                    />
-                                </div>
-                            ) : (
-                                <div className="grid gap-1.5">
-                                    <Input
-                                        id="fc-img-url"
-                                        type="url"
-                                        value={facilityState.image_path}
-                                        onChange={(e) =>
-                                            setFacilityState((p) => ({
-                                                ...p,
-                                                image_path: e.target.value,
-                                            }))
-                                        }
-                                        placeholder="https://..."
-                                    />
-                                    <CurrentImagePreview
-                                        imageUrl={
-                                            facilityState.image_path || null
-                                        }
-                                        alt={
-                                            facilityState.name ||
-                                            'Foto fasilitas'
-                                        }
-                                        label="Pratinjau tautan foto"
-                                    />
-                                </div>
-                            )}
+                            <InputError message={facilityErrors.image_file} />
+                            <CurrentImagePreview
+                                imageUrl={editingFacility?.image ?? null}
+                                pendingFile={facilityState.image_file}
+                                alt={facilityState.name || 'Foto fasilitas'}
+                                label="Foto fasilitas tersimpan"
+                            />
                         </div>
 
                         <div className="flex items-center gap-2">
@@ -2092,6 +2167,131 @@ export default function FacultyProfileCmsPage({
                                 Batal
                             </Button>
                             <Button type="submit" disabled={facilitySubmitting}>
+                                Simpan
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
+
+            {/* Modal Denah Lokasi Fasilitas */}
+            <Dialog open={floorPlanModal} onOpenChange={setFloorPlanModal}>
+                <DialogContent className="cms-surface max-h-[90vh] overflow-y-auto sm:max-w-lg">
+                    <DialogHeader>
+                        <DialogTitle>
+                            {editingFloorPlan
+                                ? 'Ubah Denah Lokasi'
+                                : 'Tambah Denah Lokasi'}
+                        </DialogTitle>
+                    </DialogHeader>
+                    <form onSubmit={submitFloorPlan} className="space-y-4">
+                        <div className="grid gap-4 sm:grid-cols-3">
+                            <div className="grid gap-1.5 sm:col-span-2">
+                                <Label htmlFor="fp-title">
+                                    Judul / Tingkat Lantai
+                                </Label>
+                                <Input
+                                    id="fp-title"
+                                    value={floorPlanState.title}
+                                    onChange={(e) =>
+                                        setFloorPlanState((p) => ({
+                                            ...p,
+                                            title: e.target.value,
+                                        }))
+                                    }
+                                    placeholder="Contoh: Denah Lantai 1"
+                                    required
+                                />
+                                <InputError message={floorPlanErrors.title} />
+                            </div>
+                            <div className="grid gap-1.5">
+                                <Label htmlFor="fp-order">Urutan</Label>
+                                <Input
+                                    id="fp-order"
+                                    type="number"
+                                    min={0}
+                                    value={floorPlanState.sort_order}
+                                    onChange={(e) =>
+                                        setFloorPlanState((p) => ({
+                                            ...p,
+                                            sort_order: Number(e.target.value),
+                                        }))
+                                    }
+                                />
+                            </div>
+                        </div>
+
+                        <div className="grid gap-1.5">
+                            <Label htmlFor="fp-desc">
+                                Keterangan Singkat (opsional)
+                            </Label>
+                            <textarea
+                                id="fp-desc"
+                                value={floorPlanState.description}
+                                onChange={(e) =>
+                                    setFloorPlanState((p) => ({
+                                        ...p,
+                                        description: e.target.value,
+                                    }))
+                                }
+                                placeholder="Contoh: Area Pelayanan Akademik, Ruang Dekanat, dan Ruang Kuliah Umum"
+                                className={textareaClass}
+                            />
+                        </div>
+
+                        <div className="grid gap-2">
+                            <Label htmlFor="fp-file">
+                                Gambar Denah (maks. 5 MB)
+                            </Label>
+                            <Input
+                                id="fp-file"
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                onChange={(e) =>
+                                    setFloorPlanState((p) => ({
+                                        ...p,
+                                        image_file:
+                                            e.target.files?.[0] ?? null,
+                                    }))
+                                }
+                            />
+                            <InputError message={floorPlanErrors.image_file} />
+                            <CurrentImagePreview
+                                imageUrl={editingFloorPlan?.image ?? null}
+                                pendingFile={floorPlanState.image_file}
+                                alt={floorPlanState.title || 'Gambar denah'}
+                                label="Gambar denah tersimpan"
+                            />
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            <Checkbox
+                                id="fp-active"
+                                checked={floorPlanState.is_active}
+                                onCheckedChange={(checked) =>
+                                    setFloorPlanState((p) => ({
+                                        ...p,
+                                        is_active: checked === true,
+                                    }))
+                                }
+                            />
+                            <Label htmlFor="fp-active" className="font-normal">
+                                Tampilkan di halaman Fasilitas
+                            </Label>
+                        </div>
+
+                        <DialogFooter>
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                onClick={() => setFloorPlanModal(false)}
+                            >
+                                Batal
+                            </Button>
+                            <Button
+                                type="submit"
+                                disabled={floorPlanSubmitting}
+                            >
                                 Simpan
                             </Button>
                         </DialogFooter>

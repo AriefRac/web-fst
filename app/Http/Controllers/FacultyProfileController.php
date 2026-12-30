@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ContentCategory;
 use App\Models\Facility;
+use App\Models\FacilityFloorPlan;
 use App\Models\Lecturer;
 use App\Models\Partner;
 use App\Models\SiteSetting;
@@ -65,8 +66,24 @@ class FacultyProfileController extends Controller
             }
         }
 
+        $floorPlans = Schema::hasTable('denah_fasilitas')
+            ? FacilityFloorPlan::query()
+                ->where('is_active', true)
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get()
+                ->map(fn (FacilityFloorPlan $item): array => [
+                    'id' => $item->id,
+                    'title' => $item->title,
+                    'description' => $item->description ?? '',
+                    'image' => $item->resolvedImageUrl(),
+                ])
+                ->all()
+            : [];
+
         return Inertia::render('public/fasilitas', [
             'facilities' => $facilities,
+            'floorPlans' => $floorPlans,
         ]);
     }
 
@@ -105,6 +122,23 @@ class FacultyProfileController extends Controller
             ])
             ->all();
 
+        $floorPlans = Schema::hasTable('denah_fasilitas')
+            ? FacilityFloorPlan::query()
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get()
+                ->map(fn (FacilityFloorPlan $item): array => [
+                    'id' => $item->id,
+                    'title' => $item->title,
+                    'description' => $item->description ?? '',
+                    'image' => $item->resolvedImageUrl(),
+                    'imagePath' => $item->image_path,
+                    'sortOrder' => $item->sort_order,
+                    'isActive' => $item->is_active,
+                ])
+                ->all()
+            : [];
+
         $lecturers = Schema::hasTable('dosen')
             ? Lecturer::query()
                 ->where('is_active', true)
@@ -131,7 +165,6 @@ class FacultyProfileController extends Controller
                 'facebookUrl' => $setting->facebook_url ?? '',
                 'tiktokUrl' => $setting->tiktok_url ?? '',
                 'pmbUrl' => $setting->pmb_url,
-                'portalAkademikUrl' => $setting->portal_akademik_url,
                 'ppidUrl' => $setting->ppid_url,
                 'studentCount' => $setting->student_count,
                 'deanLecturerId' => $setting->dean_lecturer_id,
@@ -149,6 +182,7 @@ class FacultyProfileController extends Controller
             'lecturers' => $lecturers,
             'partners' => $partners,
             'facilities' => $facilities,
+            'floorPlans' => $floorPlans,
             'facilityCategories' => ContentCategory::keyedFor('fasilitas', Facility::CATEGORIES),
             'facilityCategoryItems' => ContentCategory::forGroup('fasilitas'),
         ]);
@@ -167,7 +201,6 @@ class FacultyProfileController extends Controller
             'facebook_url' => ['nullable', 'url', 'max:512'],
             'tiktok_url' => ['nullable', 'url', 'max:512'],
             'pmb_url' => ['required', 'url', 'max:512'],
-            'portal_akademik_url' => ['required', 'url', 'max:512'],
             'ppid_url' => ['required', 'url', 'max:512'],
             'student_count' => ['required', 'integer', 'min:0', 'max:1000000'],
         ]);
@@ -402,6 +435,80 @@ class FacultyProfileController extends Controller
         $facility->delete();
 
         return back()->with('success', 'Fasilitas berhasil dihapus.');
+    }
+
+    public function storeFloorPlan(Request $request): RedirectResponse
+    {
+        $validated = $this->validateFloorPlan($request);
+
+        $imagePath = ($validated['image_path'] ?? '') ?: null;
+        if ($request->hasFile('image_file')) {
+            $imagePath = '/storage/'.$request->file('image_file')->store('denah', 'public');
+        }
+
+        if (! $imagePath) {
+            return back()->withErrors(['image_file' => 'Unggah berkas gambar denah atau isi tautan gambar.']);
+        }
+
+        FacilityFloorPlan::query()->create([
+            'title' => $validated['title'],
+            'description' => ($validated['description'] ?? '') ?: null,
+            'image_path' => $imagePath,
+            'sort_order' => (int) ($validated['sort_order'] ?? 0),
+            'is_active' => (bool) ($validated['is_active'] ?? true),
+        ]);
+
+        return back()->with('success', 'Denah lokasi fasilitas berhasil ditambahkan.');
+    }
+
+    public function updateFloorPlan(Request $request, FacilityFloorPlan $facilityFloorPlan): RedirectResponse
+    {
+        $validated = $this->validateFloorPlan($request);
+
+        $data = [
+            'title' => $validated['title'],
+            'description' => ($validated['description'] ?? '') ?: null,
+            'sort_order' => (int) ($validated['sort_order'] ?? 0),
+            'is_active' => (bool) ($validated['is_active'] ?? true),
+        ];
+
+        if ($request->hasFile('image_file')) {
+            $this->deleteStoredFile($facilityFloorPlan->image_path);
+            $data['image_path'] = '/storage/'.$request->file('image_file')->store('denah', 'public');
+        } elseif (! empty($validated['image_path']) && $validated['image_path'] !== $facilityFloorPlan->image_path) {
+            $this->deleteStoredFile($facilityFloorPlan->image_path);
+            $data['image_path'] = $validated['image_path'];
+        }
+
+        $facilityFloorPlan->update($data);
+
+        return back()->with('success', 'Denah lokasi fasilitas berhasil diperbarui.');
+    }
+
+    public function destroyFloorPlan(FacilityFloorPlan $facilityFloorPlan): RedirectResponse
+    {
+        $this->deleteStoredFile($facilityFloorPlan->image_path);
+        $facilityFloorPlan->delete();
+
+        return back()->with('success', 'Denah lokasi fasilitas berhasil dihapus.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validateFloorPlan(Request $request): array
+    {
+        return $request->validate([
+            'title' => ['required', 'string', 'max:200'],
+            'description' => ['nullable', 'string', 'max:500'],
+            'image_path' => ['nullable', 'string', 'max:512'],
+            'image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'is_active' => ['sometimes', 'boolean'],
+        ], [
+            'image_file.uploaded' => 'Gagal mengunggah gambar denah. Pastikan ukuran gambar maksimal 5 MB.',
+            'image_file.max' => 'Ukuran gambar denah maksimal 5 MB.',
+        ]);
     }
 
     /**

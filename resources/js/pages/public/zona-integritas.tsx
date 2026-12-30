@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { ScrollText, ShieldCheck } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Reveal } from '@/components/motion/reveal';
 import { PageHeader } from '@/components/public/page-header';
 import {
@@ -11,6 +11,10 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { pilarZonaIntegritas } from '@/data/layanan';
+import {
+    useAutoTranslateEntries,
+    type AutoTranslateEntry,
+} from '@/hooks/use-auto-translate';
 import { useLanguage } from '@/hooks/use-language';
 import { localizePilarZonaIntegritas } from '@/i18n/collections';
 import { getFacultyName } from '@/i18n/core';
@@ -49,23 +53,75 @@ export default function ZonaIntegritas({
     const facultyName = getFacultyName(language);
     const [isCharterModalOpen, setIsCharterModalOpen] = useState(false);
 
+    const pendingEntries = useMemo<AutoTranslateEntry[]>(() => {
+        if (language !== 'en') return [];
+        const entries: AutoTranslateEntry[] = [];
+
+        if (charter) {
+            if (!charter.titleEn && charter.title) {
+                entries.push({ key: 'iz:charter:title', text: charter.title });
+            }
+            if (!charter.contentEn && charter.content) {
+                entries.push({
+                    key: 'iz:charter:content',
+                    text: charter.content,
+                });
+            }
+            if (!charter.signatoryEn && charter.signatory) {
+                entries.push({
+                    key: 'iz:charter:signatory',
+                    text: charter.signatory,
+                });
+            }
+        }
+
+        if (pillars) {
+            for (const pillar of pillars) {
+                const k = pillar.id ?? pillar.number;
+                if (!pillar.titleEn && pillar.title) {
+                    entries.push({
+                        key: `iz:pillar:${k}:title`,
+                        text: pillar.title,
+                    });
+                }
+                if (!pillar.descEn && pillar.desc) {
+                    entries.push({
+                        key: `iz:pillar:${k}:desc`,
+                        text: pillar.desc,
+                    });
+                }
+            }
+        }
+
+        return entries;
+    }, [charter, language, pillars]);
+
+    const autoMap = useAutoTranslateEntries(pendingEntries, language);
+
     const localizedPilars = pillars
-        ? pillars.map((pillar) => ({
-              number: pillar.number,
-              title:
-                  language === 'en' && pillar.titleEn
-                      ? pillar.titleEn
-                      : pillar.title,
-              desc:
-                  language === 'en' && pillar.descEn
-                      ? pillar.descEn
-                      : pillar.desc,
-          }))
+        ? pillars.map((pillar) => {
+              const k = pillar.id ?? pillar.number;
+              return {
+                  number: pillar.number,
+                  title:
+                      language === 'en'
+                          ? pillar.titleEn ||
+                            autoMap[`iz:pillar:${k}:title`] ||
+                            pillar.title
+                          : pillar.title,
+                  desc:
+                      language === 'en'
+                          ? pillar.descEn ||
+                            autoMap[`iz:pillar:${k}:desc`] ||
+                            pillar.desc
+                          : pillar.desc,
+              };
+          })
         : localizePilarZonaIntegritas(pilarZonaIntegritas, language);
 
     const charterTitle = charter
-        ? language === 'en' && charter.titleEn
-            ? charter.titleEn
+        ? language === 'en'
+            ? charter.titleEn || autoMap['iz:charter:title'] || charter.title
             : charter.title
         : t(
               `Maklumat Pelayanan ${facultyName}`,
@@ -73,8 +129,10 @@ export default function ZonaIntegritas({
           );
 
     const charterContent = charter
-        ? language === 'en' && charter.contentEn
-            ? charter.contentEn
+        ? language === 'en'
+            ? charter.contentEn ||
+              autoMap['iz:charter:content'] ||
+              charter.content
             : charter.content
         : t(
               'Dengan ini, kami pimpinan dan seluruh civitas akademika Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin Banten menyatakan sanggup menyelenggarakan pelayanan publik sesuai standar pelayanan yang telah ditetapkan, dan apabila tidak menepati janji ini, kami siap menerima sanksi sesuai ketentuan peraturan perundang-undangan.',
@@ -82,8 +140,10 @@ export default function ZonaIntegritas({
           );
 
     const charterSignatory = charter
-        ? language === 'en' && charter.signatoryEn
-            ? charter.signatoryEn
+        ? language === 'en'
+            ? charter.signatoryEn ||
+              autoMap['iz:charter:signatory'] ||
+              charter.signatory
             : charter.signatory
         : t(
               'Dekan & Jajaran Pimpinan FST UIN Banten',

@@ -3,6 +3,10 @@ import { Expand, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Reveal } from '@/components/motion/reveal';
 import { PageHeader } from '@/components/public/page-header';
+import {
+    useAutoTranslateEntries,
+    type AutoTranslateEntry,
+} from '@/hooks/use-auto-translate';
 import { useLanguage } from '@/hooks/use-language';
 import { getFacultyName } from '@/i18n/core';
 
@@ -170,10 +174,19 @@ const FACILITIES: FacilityItem[] = [
 
 const DENAH_IMAGE = 'https://picsum.photos/seed/fst-denah-gedung/1400/800';
 
+type FloorPlanItem = {
+    id: number;
+    title: string;
+    description: string;
+    image: string;
+};
+
 export default function Fasilitas({
     facilities: dbFacilities,
+    floorPlans: dbFloorPlans,
 }: {
     facilities?: FacilityItem[] | null;
+    floorPlans?: FloorPlanItem[] | null;
 }) {
     const resolvedFacilities =
         dbFacilities && dbFacilities.length > 0 ? dbFacilities : FACILITIES;
@@ -183,6 +196,102 @@ export default function Fasilitas({
         'semua' | FacilityCategory
     >('semua');
     const [isDenahOpen, setIsDenahOpen] = useState(false);
+    const [activeFloorIdx, setActiveFloorIdx] = useState(0);
+
+    const rawFloorPlans: FloorPlanItem[] = useMemo(
+        () =>
+            dbFloorPlans && dbFloorPlans.length > 0
+                ? dbFloorPlans
+                : [
+                      {
+                          id: 0,
+                          title: t(
+                              `Denah Lokasi Fasilitas ${facultyName}`,
+                              `${facultyName} Facility Floor Plan`,
+                          ),
+                          description: t(
+                              'Panduan visual tata letak ruangan, laboratorium, dan area layanan di lingkungan gedung fakultas.',
+                              'Visual guide showing the layout of rooms, laboratories, and service areas across the faculty building.',
+                          ),
+                          image: DENAH_IMAGE,
+                      },
+                  ],
+        [dbFloorPlans, facultyName, t],
+    );
+
+    const pendingEntries = useMemo<AutoTranslateEntry[]>(() => {
+        if (language !== 'en') return [];
+        const entries: AutoTranslateEntry[] = [];
+
+        if (dbFacilities && dbFacilities.length > 0) {
+            for (const item of dbFacilities) {
+                if ((!item.nameEn || item.nameEn === item.nameId) && item.nameId) {
+                    entries.push({
+                        key: `fac:${item.id}:name`,
+                        text: item.nameId,
+                    });
+                }
+                if (
+                    (!item.descriptionEn ||
+                        item.descriptionEn === item.descriptionId) &&
+                    item.descriptionId
+                ) {
+                    entries.push({
+                        key: `fac:${item.id}:desc`,
+                        text: item.descriptionId,
+                    });
+                }
+            }
+        }
+
+        if (dbFloorPlans && dbFloorPlans.length > 0) {
+            for (const plan of dbFloorPlans) {
+                if (plan.title) {
+                    entries.push({
+                        key: `floor:${plan.id}:title`,
+                        text: plan.title,
+                    });
+                }
+            }
+        }
+
+        return entries;
+    }, [dbFacilities, dbFloorPlans, language]);
+
+    const autoMap = useAutoTranslateEntries(pendingEntries, language);
+
+    const localizedFacilities = useMemo(
+        () =>
+            resolvedFacilities.map((item) => ({
+                ...item,
+                nameEn:
+                    item.nameEn && item.nameEn !== item.nameId
+                        ? item.nameEn
+                        : (autoMap[`fac:${item.id}:name`] ?? item.nameId),
+                descriptionEn:
+                    item.descriptionEn &&
+                    item.descriptionEn !== item.descriptionId
+                        ? item.descriptionEn
+                        : (autoMap[`fac:${item.id}:desc`] ??
+                          item.descriptionId),
+            })),
+        [autoMap, resolvedFacilities],
+    );
+
+    const resolvedFloorPlans = useMemo(
+        () =>
+            rawFloorPlans.map((plan) => ({
+                ...plan,
+                title:
+                    language === 'en' && dbFloorPlans && dbFloorPlans.length > 0
+                        ? (autoMap[`floor:${plan.id}:title`] ?? plan.title)
+                        : plan.title,
+            })),
+        [autoMap, dbFloorPlans, language, rawFloorPlans],
+    );
+
+    const currentFloorPlan =
+        resolvedFloorPlans[activeFloorIdx] ?? resolvedFloorPlans[0];
 
     const directorySections = useMemo(() => {
         const categories = CATEGORY_TABS.filter(
@@ -200,12 +309,12 @@ export default function Fasilitas({
         return categories
             .map((cat) => ({
                 ...cat,
-                items: resolvedFacilities.filter(
+                items: localizedFacilities.filter(
                     (item) => item.category === cat.key,
                 ),
             }))
             .filter((section) => section.items.length > 0);
-    }, [resolvedFacilities, selectedCategory]);
+    }, [localizedFacilities, selectedCategory]);
 
     return (
         <>
@@ -225,6 +334,69 @@ export default function Fasilitas({
                 )}
                 decoration="building"
             />
+
+            {/* Section Denah Lokasi Fasilitas (Paling Atas) */}
+            <section className="border-b border-border bg-muted/20 py-6 sm:py-8 md:py-10 dark:bg-background">
+                <div className="mx-auto max-w-7xl px-4 md:px-6">
+                    <Reveal>
+                        <div className="mb-4 flex flex-wrap items-end justify-between gap-3 sm:mb-5 sm:gap-4">
+                            <h2 className="text-xl leading-snug font-extrabold tracking-tight text-amber-600 sm:text-2xl md:text-3xl dark:text-brand-yellow">
+                                {t(
+                                    `Denah Lokasi Fasilitas ${facultyName}`,
+                                    `${facultyName} Facility Floor Plan`,
+                                )}
+                            </h2>
+
+                            <button
+                                type="button"
+                                onClick={() => setIsDenahOpen(true)}
+                                className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-xs font-bold text-foreground shadow-xs transition-colors hover:border-primary hover:text-primary"
+                            >
+                                <Expand className="size-3.5" />
+                                <span>
+                                    {t('Perbesar Denah', 'Enlarge Floor Plan')}
+                                </span>
+                            </button>
+                        </div>
+
+                        {resolvedFloorPlans.length > 1 && (
+                            <div className="mb-4 flex flex-wrap gap-2">
+                                {resolvedFloorPlans.map((plan, idx) => (
+                                    <button
+                                        key={plan.id}
+                                        type="button"
+                                        onClick={() => setActiveFloorIdx(idx)}
+                                        className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all sm:text-sm ${
+                                            activeFloorIdx === idx
+                                                ? 'bg-primary text-primary-foreground shadow-sm'
+                                                : 'border border-border bg-card text-foreground/80 hover:border-primary/40 hover:text-primary'
+                                        }`}
+                                    >
+                                        {plan.title}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </Reveal>
+
+                    <Reveal delay={0.08}>
+                        <button
+                            type="button"
+                            onClick={() => setIsDenahOpen(true)}
+                            className="group block w-full overflow-hidden rounded-3xl border-2 border-border bg-card shadow-md transition-all hover:border-primary/50 hover:shadow-xl"
+                        >
+                            <div className="relative aspect-[16/9] w-full overflow-hidden bg-muted">
+                                <img
+                                    src={currentFloorPlan.image}
+                                    alt={currentFloorPlan.title}
+                                    loading="lazy"
+                                    className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                                />
+                            </div>
+                        </button>
+                    </Reveal>
+                </div>
+            </section>
 
             {/* Filter Kategori Sticky */}
             <div className="sticky top-0 z-20 border-b border-border bg-background shadow-sm">
@@ -307,62 +479,6 @@ export default function Fasilitas({
                             </section>
                         ))}
                     </div>
-
-                    {/* Section Khusus Foto Denah (Paling Bawah) */}
-                    <section className="border-t border-border pt-7 sm:pt-10">
-                        <Reveal>
-                            <div className="mb-4 flex flex-wrap items-end justify-between gap-3 sm:mb-5 sm:gap-4">
-                                <div>
-                                    <h2 className="text-xl leading-snug font-extrabold tracking-tight text-amber-600 sm:text-2xl md:text-3xl dark:text-brand-yellow">
-                                        {t(
-                                            `Denah Lokasi Fasilitas ${facultyName}`,
-                                            `${facultyName} Facility Floor Plan`,
-                                        )}
-                                    </h2>
-                                    <p className="mt-1 text-[11px] leading-snug text-muted-foreground sm:text-sm">
-                                        {t(
-                                            'Panduan visual tata letak ruangan, laboratorium, dan area layanan di lingkungan gedung fakultas.',
-                                            'Visual guide showing the layout of rooms, laboratories, and service areas across the faculty building.',
-                                        )}
-                                    </p>
-                                </div>
-
-                                <button
-                                    type="button"
-                                    onClick={() => setIsDenahOpen(true)}
-                                    className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-xs font-bold text-foreground shadow-xs transition-colors hover:border-primary hover:text-primary"
-                                >
-                                    <Expand className="size-3.5" />
-                                    <span>
-                                        {t(
-                                            'Perbesar Denah',
-                                            'Enlarge Floor Plan',
-                                        )}
-                                    </span>
-                                </button>
-                            </div>
-                        </Reveal>
-
-                        <Reveal delay={0.08}>
-                            <button
-                                type="button"
-                                onClick={() => setIsDenahOpen(true)}
-                                className="group block w-full overflow-hidden rounded-3xl border-2 border-border bg-card shadow-md transition-all hover:border-primary/50 hover:shadow-xl"
-                            >
-                                <div className="relative aspect-[16/9] w-full overflow-hidden bg-muted">
-                                    <img
-                                        src={DENAH_IMAGE}
-                                        alt={t(
-                                            `Denah Fasilitas ${facultyName}`,
-                                            `${facultyName} Facility Floor Plan`,
-                                        )}
-                                        loading="lazy"
-                                        className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                                    />
-                                </div>
-                            </button>
-                        </Reveal>
-                    </section>
                 </div>
             </main>
 
@@ -391,11 +507,8 @@ export default function Fasilitas({
                             <X className="size-4" />
                         </button>
                         <img
-                            src={DENAH_IMAGE}
-                            alt={t(
-                                `Denah Fasilitas ${facultyName}`,
-                                `${facultyName} Facility Floor Plan`,
-                            )}
+                            src={currentFloorPlan.image}
+                            alt={currentFloorPlan.title}
                             className="max-h-[85vh] w-auto object-contain"
                         />
                     </div>

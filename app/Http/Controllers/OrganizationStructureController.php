@@ -7,6 +7,7 @@ use App\Models\OrgDivision;
 use App\Models\OrgPositionSlot;
 use App\Models\SiteSetting;
 use App\Models\StaffMember;
+use App\Models\StudyProgram;
 use App\Support\SortOrderShift;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -140,7 +141,7 @@ class OrganizationStructureController extends Controller
         return Inertia::render('cms/org-structure', [
             'divisions' => $divisions,
             'slots' => $slots,
-            'studyPrograms' => Lecturer::STUDY_PROGRAMS,
+            'studyPrograms' => StudyProgram::optionNames(false, Lecturer::STUDY_PROGRAMS),
             'chartImage' => SiteSetting::current()?->resolvedOrgChartImageUrl(),
             'personnel' => [
                 'lecturers' => $lecturers,

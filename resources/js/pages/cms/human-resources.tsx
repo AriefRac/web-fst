@@ -230,7 +230,9 @@ export default function HumanResourcesCmsPage({
         setErrors({});
         setLecturerState({
             name: l.name,
-            study_program: l.studyProgram,
+            study_program: studyPrograms.includes(l.studyProgram)
+                ? l.studyProgram
+                : (studyPrograms[0] ?? 'Informatika'),
             functional_position: l.functionalPosition,
             expertise: l.expertise,
             educations: l.educationHistory.map((e) => ({
@@ -721,9 +723,9 @@ export default function HumanResourcesCmsPage({
                         </DialogTitle>
                     </DialogHeader>
 
-                    <form onSubmit={submitLecturer} className="space-y-4">
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="grid gap-1.5">
+                    <form onSubmit={submitLecturer} className="min-w-0 space-y-4">
+                        <div className="grid items-start gap-4 sm:grid-cols-2">
+                            <div className="flex min-w-0 flex-col gap-1.5">
                                 <Label htmlFor="lec-name">
                                     Nama Lengkap &amp; Gelar
                                 </Label>
@@ -740,7 +742,7 @@ export default function HumanResourcesCmsPage({
                                 />
                                 <InputError message={errors.name} />
                             </div>
-                            <div className="grid gap-1.5">
+                            <div className="flex min-w-0 flex-col gap-1.5">
                                 <Label htmlFor="lec-prodi">Program Studi</Label>
                                 <select
                                     id="lec-prodi"
@@ -759,11 +761,12 @@ export default function HumanResourcesCmsPage({
                                         </option>
                                     ))}
                                 </select>
+                                <InputError message={errors.study_program} />
                             </div>
                         </div>
 
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="grid gap-1.5">
+                        <div className="grid items-start gap-4 sm:grid-cols-2">
+                            <div className="flex min-w-0 flex-col gap-1.5">
                                 <Label htmlFor="lec-pos">
                                     Jabatan Fungsional
                                 </Label>
@@ -800,7 +803,7 @@ export default function HumanResourcesCmsPage({
                                     ))}
                                 </select>
                             </div>
-                            <div className="grid gap-1.5">
+                            <div className="flex min-w-0 flex-col gap-1.5">
                                 <Label htmlFor="lec-photo">
                                     Unggah Foto (opsional, maks. 5 MB)
                                 </Label>
@@ -903,7 +906,7 @@ export default function HumanResourcesCmsPage({
                             </div>
                         </div>
 
-                        <div className="space-y-2.5 rounded-xl border border-border/80 bg-background/60 p-3.5">
+                        <div className="cms-subpanel min-w-0 space-y-2.5 rounded-xl border border-border/80 p-3.5">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <Label className="text-sm font-semibold">
                                     Riwayat Pendidikan
@@ -1127,7 +1130,7 @@ export default function HumanResourcesCmsPage({
                             )}
                         </div>
 
-                        <div className="space-y-2.5 rounded-xl border border-border/80 bg-background/60 p-3.5">
+                        <div className="cms-subpanel min-w-0 space-y-2.5 rounded-xl border border-border/80 p-3.5">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <Label className="text-sm font-semibold">
                                     Riwayat Jabatan

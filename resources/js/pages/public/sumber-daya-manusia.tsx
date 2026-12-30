@@ -15,12 +15,14 @@ type Props = {
     initialTab?: TabType;
     lecturers?: LecturerSummary[] | null;
     staffMembers?: StaffMemberSummary[];
+    studyPrograms?: string[] | null;
 };
 
 export default function SumberDayaManusia({
     initialTab = 'dosen',
     lecturers,
     staffMembers = [],
+    studyPrograms,
 }: Props) {
     const { language, t } = useLanguage();
     const facultyName = getFacultyName(language);
@@ -93,7 +95,10 @@ export default function SumberDayaManusia({
 
             <main className="min-h-[55vh]">
                 {activeTab === 'dosen' && (
-                    <DosenDirectorySection lecturers={lecturers} />
+                    <DosenDirectorySection
+                        lecturers={lecturers}
+                        studyPrograms={studyPrograms}
+                    />
                 )}
                 {activeTab === 'tenaga-kependidikan' && (
                     <section

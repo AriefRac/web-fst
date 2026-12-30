@@ -46,6 +46,7 @@ export default function Akreditasi({ accreditations }: AkreditasiProps) {
     const accreditationStats = useMemo(() => {
         const counts = new Map<string, number>();
         for (const item of items) {
+            if (!item.accreditation) continue;
             counts.set(
                 item.accreditation,
                 (counts.get(item.accreditation) ?? 0) + 1,
@@ -188,15 +189,18 @@ export default function Akreditasi({ accreditations }: AkreditasiProps) {
                                             item.studyProgram,
                                             language,
                                         );
-                                    const rankDisplay = translateAccreditation(
-                                        item.accreditation,
-                                        language,
-                                    );
-                                    const validUntilDisplay =
-                                        translateIndonesianDateLabel(
-                                            item.validUntil,
-                                            language,
-                                        );
+                                    const rankDisplay = item.accreditation
+                                        ? translateAccreditation(
+                                              item.accreditation,
+                                              language,
+                                          )
+                                        : '—';
+                                    const validUntilDisplay = item.validUntil
+                                        ? translateIndonesianDateLabel(
+                                              item.validUntil,
+                                              language,
+                                          )
+                                        : '—';
 
                                     return (
                                         <tr

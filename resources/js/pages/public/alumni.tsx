@@ -13,8 +13,7 @@ import { translateStudyProgram } from '@/i18n/core';
 import { cn } from '@/lib/utils';
 import type { AlumniTestimonial } from '@/types/content';
 
-const studyProgramFilters = [
-    'Semua',
+const defaultStudyProgramFilters = [
     'Matematika',
     'Kimia',
     'Biologi',
@@ -24,11 +23,31 @@ const studyProgramFilters = [
 
 export default function Alumni({
     testimonials,
+    studyPrograms,
 }: {
     testimonials?: AlumniTestimonial[] | null;
+    studyPrograms?: string[] | null;
 }) {
     const sourceTestimonials =
         testimonials && testimonials.length > 0 ? testimonials : dummyAlumni;
+    const basePrograms =
+        studyPrograms && studyPrograms.length > 0
+            ? studyPrograms
+            : [...defaultStudyProgramFilters];
+    const studyProgramFilters = useMemo(
+        () => [
+            'Semua',
+            ...Array.from(
+                new Set([
+                    ...basePrograms,
+                    ...sourceTestimonials
+                        .map((item) => item.studyProgram)
+                        .filter(Boolean),
+                ]),
+            ),
+        ],
+        [basePrograms, sourceTestimonials],
+    );
     const { language, t } = useLanguage();
     const pendingEntries = useMemo<AutoTranslateEntry[]>(() => {
         if (language !== 'en') return [];

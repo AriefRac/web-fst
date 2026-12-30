@@ -392,4 +392,97 @@ class Batch4CmsTest extends TestCase
 
         $this->assertSame([1, 2, 3, 4, 5, 6], $compactedValues);
     }
+
+    public function test_profil_redirects_and_new_study_program_syncs_across_modules(): void
+    {
+        $this->get('/profil')->assertRedirect('/profil/sekilas-fst');
+
+        $admin = User::factory()->create(['role' => UserRole::SuperAdmin]);
+
+        $this->actingAs($admin)
+            ->post('/program-studi', [
+                'name' => 'Statistika',
+                'degree' => 'S1',
+                'description' => 'Program studi statistika dan sains data.',
+                'href' => 'https://statistika.uinbanten.ac.id/',
+                'is_active' => true,
+            ])
+            ->assertRedirect();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('navStudyPrograms', fn ($items) => collect($items)->contains(
+                    fn (array $item): bool => ($item['slug'] ?? '') === 'statistika' && ($item['name'] ?? '') === 'Statistika',
+                )));
+
+        $this->actingAs($admin)
+            ->post('/sdm/dosen', [
+                'name' => 'Dr. Statistika Baru, M.Stat.',
+                'study_program' => 'Statistika',
+                'functional_position' => 'Lektor',
+                'is_active' => true,
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('dosen', [
+            'name' => 'Dr. Statistika Baru, M.Stat.',
+            'study_program' => 'Statistika',
+        ]);
+
+        $this->actingAs($admin)
+            ->post('/alumni', [
+                'name' => 'Nadia Alumni Statistika',
+                'graduation_year' => '2026',
+                'study_program' => 'Statistika',
+                'message' => 'Pembelajaran statistika terapan sangat membantu karier saya.',
+                'is_active' => true,
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('alumni', [
+            'name' => 'Nadia Alumni Statistika',
+            'study_program' => 'Statistika',
+        ]);
+
+        $this->get('/penelitian/statistika')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('public/penelitian')
+                ->where('prodiKey', 'statistika')
+                ->where('studyPrograms', fn ($items) => collect($items)->contains(
+                    fn (array $item): bool => ($item['key'] ?? '') === 'statistika',
+                )));
+
+        // Kategori SDM publik & dropdown CMS SDM mengikuti data Program Studi tanpa "Tenaga Pengajar"
+        $this->get('/sumber-daya-manusia')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('studyPrograms', fn ($items) => collect($items)->contains('Statistika')
+                    && ! collect($items)->contains('Tenaga Pengajar')));
+
+        $this->actingAs($admin)
+            ->get('/cms/sdm')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('studyPrograms', fn ($items) => collect($items)->contains('Statistika')
+                    && ! collect($items)->contains('Tenaga Pengajar')));
+
+        // Hapus prodi -> kategori SDM publik & CMS SDM otomatis berkurang
+        $statistika = \App\Models\StudyProgram::query()->where('slug', 'statistika')->firstOrFail();
+        $this->actingAs($admin)
+            ->delete("/program-studi/{$statistika->id}")
+            ->assertRedirect();
+
+        $this->get('/sumber-daya-manusia')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('studyPrograms', fn ($items) => ! collect($items)->contains('Statistika')));
+
+        $this->actingAs($admin)
+            ->get('/cms/sdm')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('studyPrograms', fn ($items) => ! collect($items)->contains('Statistika')));
+    }
 }

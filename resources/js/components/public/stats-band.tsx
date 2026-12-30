@@ -35,10 +35,10 @@ export function StatsBand({
     const { language } = useLanguage();
 
     const stats = [
-        { label: 'Dosen', value: lecturerCount },
-        { label: 'Mahasiswa', value: studentCount },
-        { label: 'Program Studi', value: studyProgramCount },
-        { label: 'Perjanjian Kerja Sama', value: partnerCount },
+        { label: 'Dosen', value: lecturerCount, suffix: '' },
+        { label: 'Mahasiswa', value: studentCount, suffix: '±' },
+        { label: 'Program Studi', value: studyProgramCount, suffix: '' },
+        { label: 'Perjanjian Kerja Sama', value: partnerCount, suffix: '' },
     ];
 
     return (
@@ -60,6 +60,7 @@ export function StatsBand({
                                     <CountUp
                                         to={stat.value}
                                         duration={1.8 + i * 0.15}
+                                        suffix={stat.suffix}
                                         className="block text-lg font-extrabold tracking-tight text-primary-strong tabular-nums sm:text-2xl md:text-4xl"
                                     />
                                     <span className="block text-[10px] leading-tight font-medium text-muted-foreground sm:text-xs md:text-sm">

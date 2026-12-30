@@ -18,15 +18,33 @@ class ResearchManagementController extends Controller
     public function publicIndex(string $prodiKey = 'informatika'): Response
     {
         $dbResearch = null;
+        $studyPrograms = null;
 
         if (Schema::hasTable('program_studi') && Schema::hasTable('jurnal') && Schema::hasTable('publikasi')) {
             $programs = StudyProgram::query()
+                ->where('is_active', true)
                 ->with([
                     'journals' => fn ($q) => $q->where('is_active', true)->orderBy('id'),
                     'publications' => fn ($q) => $q->where('is_active', true)->orderByDesc('year')->orderByDesc('id'),
                 ])
                 ->orderBy('sort_order')
+                ->orderBy('id')
                 ->get();
+
+            if ($programs->isNotEmpty()) {
+                $knownSlugs = $programs->pluck('slug')->all();
+                $legacySlugs = ['matematika', 'fisika', 'kimia', 'biologi', 'informatika'];
+                if (! in_array($prodiKey, $knownSlugs, true) && ! in_array($prodiKey, $legacySlugs, true)) {
+                    abort(404);
+                }
+
+                $studyPrograms = $programs->map(fn (StudyProgram $program): array => [
+                    'key' => $program->slug,
+                    'label' => $program->name,
+                    'degree' => $program->degree,
+                    'description' => $program->description ?? '',
+                ])->all();
+            }
 
             $mapped = [];
             foreach ($programs as $program) {
@@ -76,6 +94,7 @@ class ResearchManagementController extends Controller
         return Inertia::render('public/penelitian', [
             'prodiKey' => $prodiKey,
             'dbResearch' => $dbResearch,
+            'studyPrograms' => $studyPrograms,
         ]);
     }
 

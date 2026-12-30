@@ -348,7 +348,9 @@ export default function AcademicPortalsCmsPage({ portals }: Props) {
     );
 }
 
-AcademicPortalsCmsPage.breadcrumbs = [
-    { title: 'Ringkasan', href: dashboard().url },
-    { title: 'Portal Akademik', href: '/cms/portal-akademik' },
-];
+AcademicPortalsCmsPage.layout = {
+    breadcrumbs: [
+        { title: 'Ringkasan', href: dashboard() },
+        { title: 'Portal Akademik', href: '/cms/portal-akademik' },
+    ],
+};

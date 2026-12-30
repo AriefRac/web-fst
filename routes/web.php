@@ -72,6 +72,7 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
 
 // Halaman Penelitian & Jurnal Ilmiah per Program Studi
 Route::get('/penelitian', fn () => app(ResearchManagementController::class)->publicIndex('informatika'))->name('penelitian.index');
+Route::get('/penelitian/{prodiKey}', fn (string $prodiKey) => app(ResearchManagementController::class)->publicIndex($prodiKey))->name('penelitian.show');
 Route::get('/matematika', fn () => app(ResearchManagementController::class)->publicIndex('matematika'))->name('penelitian.matematika');
 Route::get('/fisika', fn () => app(ResearchManagementController::class)->publicIndex('fisika'))->name('penelitian.fisika');
 Route::get('/kimia', fn () => app(ResearchManagementController::class)->publicIndex('kimia'))->name('penelitian.kimia');
@@ -93,17 +94,7 @@ Route::get('/pengumuman/{announcement}/unduh', [AnnouncementController::class, '
 Route::get('/dokumen', [DocumentController::class, 'index'])->name('dokumen.index');
 Route::get('/dokumen/{document}/unduh', [DocumentController::class, 'download'])->name('dokumen.download');
 
-$placeholders = [
-    // Profil
-    'profil' => 'Profil Fakultas',
-];
-
-foreach ($placeholders as $path => $title) {
-    $props = ['title' => $title];
-
-    Route::inertia($path, 'public/placeholder', $props)->name("{$path}.index");
-    Route::inertia("{$path}/{slug}", 'public/placeholder', $props)->name("{$path}.show");
-}
+Route::redirect('/profil', '/profil/sekilas-fst')->name('profil.index');
 
 /*
 |--------------------------------------------------------------------------
@@ -219,6 +210,9 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
     Route::post('/profil-fakultas/fasilitas', [FacultyProfileController::class, 'storeFacility'])->name('profil-fakultas.facilities.store');
     Route::put('/profil-fakultas/fasilitas/{facility}', [FacultyProfileController::class, 'updateFacility'])->name('profil-fakultas.facilities.update');
     Route::delete('/profil-fakultas/fasilitas/{facility}', [FacultyProfileController::class, 'destroyFacility'])->name('profil-fakultas.facilities.destroy');
+    Route::post('/profil-fakultas/denah', [FacultyProfileController::class, 'storeFloorPlan'])->name('profil-fakultas.floor-plans.store');
+    Route::put('/profil-fakultas/denah/{facilityFloorPlan}', [FacultyProfileController::class, 'updateFloorPlan'])->name('profil-fakultas.floor-plans.update');
+    Route::delete('/profil-fakultas/denah/{facilityFloorPlan}', [FacultyProfileController::class, 'destroyFloorPlan'])->name('profil-fakultas.floor-plans.destroy');
     Route::get('/cms/struktur-organisasi', [OrganizationStructureController::class, 'adminIndex'])->name('cms.org-structure.index');
     Route::post('/struktur-organisasi/bagan-gambar', [OrganizationStructureController::class, 'updateChartImage'])->name('org-structure.chart-image.update');
     Route::post('/struktur-organisasi/divisi', [OrganizationStructureController::class, 'storeDivision'])->name('org-structure.divisions.store');

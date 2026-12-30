@@ -1,12 +1,7 @@
 import { Head, router } from '@inertiajs/react';
 import { ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import {
-    AssetSourceSwitch,
-    CurrentImagePreview,
-    initialAssetSourceMode,
-    type AssetSourceMode,
-} from '@/components/cms/current-asset-preview';
+import { CurrentImagePreview } from '@/components/cms/current-asset-preview';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -59,15 +54,12 @@ export default function StudyProgramsCmsPage({
     const [deleting, setDeleting] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [errors, setErrors] = useState<Record<string, string>>({});
-    const [coverMode, setCoverMode] = useState<AssetSourceMode>('upload');
 
     const [formState, setFormState] = useState({
         name: '',
         degree: 'S1',
-        accreditation: '',
         description: '',
         href: '',
-        cover_image: '',
         cover_file: null as File | null,
         is_active: true,
     });
@@ -75,14 +67,11 @@ export default function StudyProgramsCmsPage({
     const openCreate = () => {
         setEditing(null);
         setErrors({});
-        setCoverMode('upload');
         setFormState({
             name: '',
             degree: 'S1',
-            accreditation: '',
             description: '',
             href: 'https://',
-            cover_image: '',
             cover_file: null,
             is_active: true,
         });
@@ -92,15 +81,11 @@ export default function StudyProgramsCmsPage({
     const openEdit = (program: CmsStudyProgram) => {
         setEditing(program);
         setErrors({});
-        const initialMode = initialAssetSourceMode(program.coverImage);
-        setCoverMode(initialMode);
         setFormState({
             name: program.name,
             degree: program.degree,
-            accreditation: program.accreditation,
             description: program.description,
             href: program.href,
-            cover_image: initialMode === 'url' ? program.coverImage : '',
             cover_file: null,
             is_active: program.isActive,
         });
@@ -116,18 +101,13 @@ export default function StudyProgramsCmsPage({
         data.append('description', formState.description);
         data.append('href', formState.href);
 
-        if (coverMode === 'upload') {
-            if (formState.cover_file) {
-                data.append('cover_file', formState.cover_file);
-            }
-        } else {
-            data.append('cover_image', formState.cover_image.trim());
+        if (formState.cover_file) {
+            data.append('cover_file', formState.cover_file);
         }
 
         if (isSuperAdmin) {
             data.append('name', formState.name);
             data.append('degree', formState.degree);
-            data.append('accreditation', formState.accreditation);
             data.append('is_active', formState.is_active ? '1' : '0');
         }
 
@@ -212,14 +192,6 @@ export default function StudyProgramsCmsPage({
                                     <Badge className="bg-surface-purple text-white">
                                         {program.degree}
                                     </Badge>
-                                    {program.accreditation && (
-                                        <Badge
-                                            variant="secondary"
-                                            className="bg-white/95 text-neutral-900"
-                                        >
-                                            {program.accreditation}
-                                        </Badge>
-                                    )}
                                 </div>
                             </div>
 
@@ -291,40 +263,22 @@ export default function StudyProgramsCmsPage({
 
                     <form onSubmit={submitForm} className="space-y-4">
                         {isSuperAdmin && (
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                <div className="grid gap-1.5">
-                                    <Label htmlFor="sp-name">
-                                        Nama Program Studi
-                                    </Label>
-                                    <Input
-                                        id="sp-name"
-                                        value={formState.name}
-                                        onChange={(e) =>
-                                            setFormState((prev) => ({
-                                                ...prev,
-                                                name: e.target.value,
-                                            }))
-                                        }
-                                        required
-                                    />
-                                    <InputError message={errors.name} />
-                                </div>
-                                <div className="grid gap-1.5">
-                                    <Label htmlFor="sp-acc">Akreditasi</Label>
-                                    <Input
-                                        id="sp-acc"
-                                        value={formState.accreditation}
-                                        onChange={(e) =>
-                                            setFormState((prev) => ({
-                                                ...prev,
-                                                accreditation: e.target.value,
-                                            }))
-                                        }
-                                    />
-                                    <InputError
-                                        message={errors.accreditation}
-                                    />
-                                </div>
+                            <div className="grid gap-1.5">
+                                <Label htmlFor="sp-name">
+                                    Nama Program Studi
+                                </Label>
+                                <Input
+                                    id="sp-name"
+                                    value={formState.name}
+                                    onChange={(e) =>
+                                        setFormState((prev) => ({
+                                            ...prev,
+                                            name: e.target.value,
+                                        }))
+                                    }
+                                    required
+                                />
+                                <InputError message={errors.name} />
                             </div>
                         )}
 
@@ -364,77 +318,28 @@ export default function StudyProgramsCmsPage({
                             <InputError message={errors.href} />
                         </div>
 
-                        <div className="grid gap-2">
-                            <Label>Gambar Sampul</Label>
-                            <AssetSourceSwitch
-                                mode={coverMode}
-                                onChange={(nextMode) => {
-                                    setCoverMode(nextMode);
-                                    if (nextMode === 'url') {
-                                        setFormState((prev) => ({
-                                            ...prev,
-                                            cover_file: null,
-                                        }));
-                                    }
-                                }}
-                                uploadLabel="Unggah Sampul"
-                                urlLabel="Tautan URL"
+                        <div className="grid gap-1.5">
+                            <Label htmlFor="sp-cover-file">
+                                Gambar Sampul (opsional, maks. 5 MB)
+                            </Label>
+                            <Input
+                                id="sp-cover-file"
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                onChange={(e) =>
+                                    setFormState((prev) => ({
+                                        ...prev,
+                                        cover_file: e.target.files?.[0] ?? null,
+                                    }))
+                                }
                             />
-                            {coverMode === 'upload' ? (
-                                <div className="grid gap-1.5">
-                                    <Input
-                                        id="sp-cover-file"
-                                        type="file"
-                                        accept="image/jpeg,image/png,image/webp"
-                                        onChange={(e) =>
-                                            setFormState((prev) => ({
-                                                ...prev,
-                                                cover_file:
-                                                    e.target.files?.[0] ?? null,
-                                            }))
-                                        }
-                                    />
-                                    <InputError message={errors.cover_file} />
-                                    <CurrentImagePreview
-                                        imageUrl={
-                                            initialAssetSourceMode(
-                                                editing?.coverImage,
-                                            ) === 'upload'
-                                                ? editing?.coverImage
-                                                : null
-                                        }
-                                        pendingFile={formState.cover_file}
-                                        alt={
-                                            editing?.name ||
-                                            'Sampul program studi'
-                                        }
-                                        label="Gambar sampul tersimpan"
-                                    />
-                                </div>
-                            ) : (
-                                <div className="grid gap-1.5">
-                                    <Input
-                                        id="sp-cover-url"
-                                        value={formState.cover_image}
-                                        onChange={(e) =>
-                                            setFormState((prev) => ({
-                                                ...prev,
-                                                cover_image: e.target.value,
-                                            }))
-                                        }
-                                        placeholder="https://... (kosongkan untuk ilustrasi bawaan)"
-                                    />
-                                    <InputError message={errors.cover_image} />
-                                    <CurrentImagePreview
-                                        imageUrl={formState.cover_image || null}
-                                        alt={
-                                            editing?.name ||
-                                            'Sampul program studi'
-                                        }
-                                        label="Pratinjau tautan gambar"
-                                    />
-                                </div>
-                            )}
+                            <InputError message={errors.cover_file} />
+                            <CurrentImagePreview
+                                imageUrl={editing?.coverImage || null}
+                                pendingFile={formState.cover_file}
+                                alt={editing?.name || 'Sampul program studi'}
+                                label="Gambar sampul tersimpan"
+                            />
                         </div>
 
                         {isSuperAdmin && (

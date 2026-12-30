@@ -1,9 +1,4 @@
-export type ProgramStudiKey =
-    | 'matematika'
-    | 'fisika'
-    | 'kimia'
-    | 'biologi'
-    | 'informatika';
+export type ProgramStudiKey = string;
 
 export type JournalInfo = {
     name: string;

@@ -44,6 +44,7 @@ export default function AccreditationsCmsPage({
     const [sourceMode, setSourceMode] = useState<AssetSourceMode>('upload');
 
     const [formState, setFormState] = useState({
+        degree: '',
         accreditation: '',
         valid_until: '',
         decree_number: '',
@@ -58,6 +59,7 @@ export default function AccreditationsCmsPage({
         const initialMode = initialAssetSourceMode(item.certificateUrl);
         setSourceMode(initialMode);
         setFormState({
+            degree: item.degree,
             accreditation: item.accreditation,
             valid_until: item.validUntil,
             decree_number: item.decreeNumber,
@@ -76,6 +78,7 @@ export default function AccreditationsCmsPage({
 
         const data = new FormData();
         data.append('_method', 'put');
+        data.append('degree', formState.degree);
         data.append('accreditation', formState.accreditation);
         data.append('valid_until', formState.valid_until);
         data.append('decree_number', formState.decree_number);
@@ -131,15 +134,23 @@ export default function AccreditationsCmsPage({
                                     className="transition-colors"
                                 >
                                     <td className="px-4 py-3 text-[15px] font-semibold text-foreground">
-                                        {item.degree} {item.studyProgram}
+                                        {item.degree
+                                            ? `${item.degree} ${item.studyProgram}`
+                                            : item.studyProgram}
                                     </td>
                                     <td className="px-4 py-3">
-                                        <Badge
-                                            variant="secondary"
-                                            className="bg-primary-soft font-semibold text-primary"
-                                        >
-                                            {item.accreditation}
-                                        </Badge>
+                                        {item.accreditation ? (
+                                            <Badge
+                                                variant="secondary"
+                                                className="bg-primary-soft font-semibold text-primary"
+                                            >
+                                                {item.accreditation}
+                                            </Badge>
+                                        ) : (
+                                            <span className="text-xs text-muted-foreground">
+                                                Belum diisi
+                                            </span>
+                                        )}
                                     </td>
                                     <td className="max-w-xs px-4 py-3">
                                         <p className="text-[15px] font-semibold leading-snug text-foreground">
@@ -150,7 +161,7 @@ export default function AccreditationsCmsPage({
                                         </p>
                                     </td>
                                     <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
-                                        {item.validUntil}
+                                        {item.validUntil || '—'}
                                     </td>
                                     <td className="px-4 py-3">
                                         {item.certificateUrl ? (
@@ -202,7 +213,22 @@ export default function AccreditationsCmsPage({
                     </DialogHeader>
 
                     <form onSubmit={submitForm} className="space-y-4">
-                        <div className="grid gap-4 sm:grid-cols-2">
+                        <div className="grid gap-4 sm:grid-cols-3">
+                            <div className="grid gap-1.5">
+                                <Label htmlFor="acc-degree">Jenjang</Label>
+                                <Input
+                                    id="acc-degree"
+                                    value={formState.degree}
+                                    onChange={(e) =>
+                                        setFormState((prev) => ({
+                                            ...prev,
+                                            degree: e.target.value,
+                                        }))
+                                    }
+                                    placeholder="S1 / S2"
+                                />
+                                <InputError message={errors.degree} />
+                            </div>
                             <div className="grid gap-1.5">
                                 <Label htmlFor="acc-rank">Peringkat</Label>
                                 <Input

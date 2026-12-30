@@ -21,7 +21,6 @@ export type NavItem =
 
 /**
  * Beranda sengaja tidak ada di menu: logo fakultas di header sudah menuju beranda.
- * Halaman yang belum dibuat masih memakai halaman placeholder (routes/web.php).
  */
 export const publicNav: NavItem[] = [
     {
@@ -134,3 +133,131 @@ export const publicNavLinks: NavLink[] = publicNav.flatMap((item) => {
         isSubGroup(child) ? child.links : [child],
     );
 });
+
+export type NavStudyProgramItem = {
+    name: string;
+    slug: string;
+    href: string;
+};
+
+const legacyResearchSlugs = new Set([
+    'matematika',
+    'fisika',
+    'kimia',
+    'biologi',
+    'informatika',
+]);
+
+function researchHrefForSlug(slug: string): string {
+    return legacyResearchSlugs.has(slug) ? `/${slug}` : `/penelitian/${slug}`;
+}
+
+function replaceDynamicLinkHref(
+    href: string,
+    links?: { pmb?: string; ppid?: string },
+): string {
+    if (href === site.links.pmb && links?.pmb) {
+        return links.pmb;
+    }
+    if (href === site.links.ppid && links?.ppid) {
+        return links.ppid;
+    }
+    return href;
+}
+
+function mapNavLink(
+    link: NavLink,
+    links?: { pmb?: string; ppid?: string },
+    navStudyPrograms?: NavStudyProgramItem[] | null,
+): NavLink {
+    if (
+        link.href === '/program-studi' &&
+        navStudyPrograms &&
+        navStudyPrograms.length > 0
+    ) {
+        return {
+            ...link,
+            children: navStudyPrograms.map((program) => ({
+                label: program.name,
+                href: program.href,
+            })),
+        };
+    }
+
+    return {
+        ...link,
+        href: replaceDynamicLinkHref(link.href, links),
+        children: link.children?.map((child) =>
+            mapNavLink(child, links, navStudyPrograms),
+        ),
+    };
+}
+
+/** Mengganti tautan eksternal PMB & PPID serta daftar Program Studi dengan data terbaru dari CMS. */
+export function resolvePublicNav(
+    links?: {
+        pmb?: string;
+        ppid?: string;
+    },
+    navStudyPrograms?: NavStudyProgramItem[] | null,
+): NavItem[] {
+    const hasPrograms = Boolean(
+        navStudyPrograms && navStudyPrograms.length > 0,
+    );
+    if (!links?.pmb && !links?.ppid && !hasPrograms) {
+        return publicNav;
+    }
+
+    return publicNav.map((item): NavItem => {
+        if (!item.children) {
+            return {
+                label: item.label,
+                href: replaceDynamicLinkHref(item.href, links),
+            };
+        }
+
+        if (item.label === 'Penelitian' && hasPrograms && navStudyPrograms) {
+            return {
+                label: item.label,
+                children: navStudyPrograms.map((program) => ({
+                    label: program.name,
+                    href: researchHrefForSlug(program.slug),
+                })),
+            };
+        }
+
+        if (item.children.some((child) => isSubGroup(child))) {
+            return {
+                label: item.label,
+                children: (item.children as NavSubGroup[]).map((group) => ({
+                    ...group,
+                    links: group.links.map((link) =>
+                        mapNavLink(link, links, navStudyPrograms),
+                    ),
+                })),
+            };
+        }
+
+        return {
+            label: item.label,
+            children: (item.children as NavLink[]).map((link) =>
+                mapNavLink(link, links, navStudyPrograms),
+            ),
+        };
+    });
+}
+
+export function resolvePublicNavLinks(
+    links?: {
+        pmb?: string;
+        ppid?: string;
+    },
+    navStudyPrograms?: NavStudyProgramItem[] | null,
+): NavLink[] {
+    return resolvePublicNav(links, navStudyPrograms).flatMap((item) => {
+        if (!item.children) return [item];
+        return item.children.flatMap((child) =>
+            isSubGroup(child) ? child.links : [child],
+        );
+    });
+}

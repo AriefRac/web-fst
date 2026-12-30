@@ -1,12 +1,17 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { useMemo } from 'react';
 import { Reveal } from '@/components/motion/reveal';
 import { PageHeader } from '@/components/public/page-header';
 import { Button } from '@/components/ui/button';
 import { studyPrograms } from '@/data/dummy';
 import { getStudyProgramCoverImage } from '@/data/prodi-illustrations';
 import { site } from '@/data/site';
+import {
+    useAutoTranslateEntries,
+    type AutoTranslateEntry,
+} from '@/hooks/use-auto-translate';
 import { useLanguage } from '@/hooks/use-language';
-import { getFacultyName } from '@/i18n/core';
+import { getFacultyName, translateStudyProgram } from '@/i18n/core';
 import { localizeStudyProgram } from '@/i18n/dummy-content';
 import type { StudyProgramSummary } from '@/types/content';
 
@@ -15,13 +20,87 @@ export default function ProgramStudi({
 }: {
     programs?: StudyProgramSummary[] | null;
 }) {
+    const { siteSettings } = usePage().props;
+    const pmbUrl = siteSettings?.links?.pmb || site.links.pmb;
     const resolvedPrograms =
         programs && programs.length > 0 ? programs : studyPrograms;
     const { language, t } = useLanguage();
     const facultyName = getFacultyName(language);
-    const localizedPrograms = resolvedPrograms.map((program) =>
-        localizeStudyProgram(program, language),
+    const pendingEntries = useMemo<AutoTranslateEntry[]>(() => {
+        if (language !== 'en') return [];
+        const entries: AutoTranslateEntry[] = [];
+
+        for (const program of resolvedPrograms) {
+            if (translateStudyProgram(program.name, 'en') === program.name) {
+                entries.push({
+                    key: `prodi:${program.id}:name`,
+                    text: program.name,
+                });
+            }
+
+            const dummyMatch = studyPrograms.find(
+                (item) => item.slug === program.slug,
+            );
+            const staticLocalized = localizeStudyProgram(program, 'en');
+            const isCustomizedDesc =
+                Boolean(program.description) &&
+                program.description !== dummyMatch?.description;
+
+            if (
+                program.description &&
+                (isCustomizedDesc ||
+                    staticLocalized.description === program.description)
+            ) {
+                entries.push({
+                    key: `prodi:${program.id}:desc`,
+                    text: program.description,
+                });
+            }
+        }
+
+        return entries;
+    }, [language, resolvedPrograms]);
+
+    const autoMap = useAutoTranslateEntries(pendingEntries, language);
+
+    const localizedPrograms = useMemo(
+        () =>
+            resolvedPrograms.map((program) => {
+                const base = localizeStudyProgram(program, language);
+                if (language !== 'en') {
+                    return base;
+                }
+                const dummyMatch = studyPrograms.find(
+                    (item) => item.slug === program.slug,
+                );
+                const isCustomizedDesc =
+                    Boolean(program.description) &&
+                    program.description !== dummyMatch?.description;
+
+                return {
+                    ...base,
+                    name: autoMap[`prodi:${program.id}:name`] ?? base.name,
+                    description: isCustomizedDesc
+                        ? (autoMap[`prodi:${program.id}:desc`] ??
+                          program.description)
+                        : (autoMap[`prodi:${program.id}:desc`] ??
+                          base.description),
+                };
+            }),
+        [autoMap, language, resolvedPrograms],
     );
+
+    const programNamesText = (() => {
+        const names = localizedPrograms.map((program) =>
+            program.name.toLowerCase(),
+        );
+        if (names.length === 0) return '';
+        if (names.length === 1) return names[0];
+        if (names.length === 2) {
+            return `${names[0]} ${language === 'en' ? 'and' : 'dan'} ${names[1]}`;
+        }
+        return `${names.slice(0, -1).join(', ')}, ${language === 'en' ? 'and' : 'dan'} ${names[names.length - 1]}`;
+    })();
 
     return (
         <>
@@ -51,8 +130,8 @@ export default function ProgramStudi({
                             </h2>
                             <p className="mt-1.5 text-[11px] leading-snug font-medium text-foreground/80 sm:mt-3 sm:text-sm sm:leading-relaxed md:text-base md:font-normal md:text-foreground/75">
                                 {t(
-                                    `${facultyName} menyelenggarakan ${resolvedPrograms.length} program sarjana yang mencakup matematika, kimia, biologi, fisika, dan informatika.`,
-                                    `The ${facultyName} offers ${resolvedPrograms.length} undergraduate programs encompassing mathematics, chemistry, biology, physics, and informatics.`,
+                                    `${facultyName} menyelenggarakan ${resolvedPrograms.length} program sarjana yang mencakup ${programNamesText}.`,
+                                    `The ${facultyName} offers ${resolvedPrograms.length} undergraduate programs encompassing ${programNamesText}.`,
                                 )}
                             </p>
                         </div>
@@ -158,7 +237,7 @@ export default function ProgramStudi({
                                 className="shrink-0 rounded-none font-semibold"
                             >
                                 <a
-                                    href={site.links.pmb}
+                                    href={pmbUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                 >

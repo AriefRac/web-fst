@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import {
     ArrowRight,
     Atom,
@@ -59,6 +59,8 @@ type StudyProgramsSectionProps = {
  * - Mobile (`< md`): daftar tombol ringkas tanpa ikon prodi untuk menghemat ruang.
  */
 export function StudyProgramsSection({ programs }: StudyProgramsSectionProps) {
+    const { siteSettings } = usePage().props;
+    const pmbUrl = siteSettings?.links?.pmb || site.links.pmb;
     const { language, t } = useLanguage();
 
     if (programs.length === 0) {
@@ -196,7 +198,7 @@ export function StudyProgramsSection({ programs }: StudyProgramsSectionProps) {
                             className="h-9 rounded-full bg-brand-yellow px-5 text-xs font-bold text-brand-yellow-foreground shadow-md shadow-primary/10 hover:bg-brand-yellow/90 sm:h-11 sm:px-6 sm:text-sm md:h-12 md:px-7"
                         >
                             <a
-                                href={site.links.pmb}
+                                href={pmbUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >

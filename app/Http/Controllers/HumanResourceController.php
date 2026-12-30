@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Lecturer;
 use App\Models\OrgPositionSlot;
 use App\Models\StaffMember;
+use App\Models\StudyProgram;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -49,6 +50,7 @@ class HumanResourceController extends Controller
             'initialTab' => $initialTab === 'tenaga-kependidikan' ? 'tenaga-kependidikan' : 'dosen',
             'lecturers' => $lecturers,
             'staffMembers' => $staffMembers,
+            'studyPrograms' => StudyProgram::optionNames(true, Lecturer::STUDY_PROGRAMS),
         ]);
     }
 
@@ -105,7 +107,7 @@ class HumanResourceController extends Controller
         return Inertia::render('cms/human-resources', [
             'lecturers' => $lecturers,
             'staffMembers' => $staffMembers,
-            'studyPrograms' => Lecturer::STUDY_PROGRAMS,
+            'studyPrograms' => StudyProgram::optionNames(false, Lecturer::STUDY_PROGRAMS),
         ]);
     }
 
@@ -267,9 +269,11 @@ class HumanResourceController extends Controller
      */
     private function validateLecturer(Request $request): array
     {
+        $validStudyPrograms = StudyProgram::optionNames(false, Lecturer::STUDY_PROGRAMS);
+
         return $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'study_program' => ['required', 'string', Rule::in(Lecturer::STUDY_PROGRAMS)],
+            'study_program' => ['required', 'string', Rule::in($validStudyPrograms)],
             'functional_position' => ['required', 'string', 'max:100'],
             'expertise_text' => ['nullable', 'string', 'max:2000'],
             'education_text' => ['nullable', 'string', 'max:3000'],

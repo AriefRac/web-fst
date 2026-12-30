@@ -28,7 +28,7 @@ export function StringListField({
     minItems = 0,
 }: StringListFieldProps) {
     return (
-        <div className="space-y-2.5 rounded-xl border border-border/80 bg-background/60 p-3.5">
+        <div className="cms-subpanel min-w-0 space-y-2.5 rounded-xl border border-border/80 p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <Label className="text-sm font-semibold">{label}</Label>
                 <Button

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ProgramAccreditation;
 use App\Models\StudyProgram;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -103,7 +104,6 @@ class StudyProgramController extends Controller
             $validated = $request->validate([
                 'name' => ['sometimes', 'required', 'string', 'max:150'],
                 'degree' => ['sometimes', 'required', 'string', 'max:20'],
-                'accreditation' => ['nullable', 'string', 'max:50'],
                 'description' => ['nullable', 'string', 'max:2000'],
                 'cover_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
                 'cover_image' => ['nullable', 'string', 'max:512'],
@@ -136,6 +136,7 @@ class StudyProgramController extends Controller
         }
 
         $studyProgram->update($validated);
+        ProgramAccreditation::syncFromStudyPrograms();
 
         return back()->with('success', 'Data kartu program studi berhasil diperbarui.');
     }
@@ -149,8 +150,7 @@ class StudyProgramController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
-            'degree' => ['required', 'string', 'max:20'],
-            'accreditation' => ['nullable', 'string', 'max:50'],
+            'degree' => ['sometimes', 'required', 'string', 'max:20'],
             'description' => ['nullable', 'string', 'max:2000'],
             'cover_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'cover_image' => ['nullable', 'string', 'max:512'],
@@ -179,11 +179,13 @@ class StudyProgramController extends Controller
             $suffix++;
         }
 
+        $validated['degree'] = $validated['degree'] ?? 'S1';
         $validated['slug'] = $slug;
         $validated['sort_order'] = (int) (StudyProgram::query()->max('sort_order') ?? 0) + 1;
         $validated['is_active'] = $request->boolean('is_active', true);
 
         StudyProgram::query()->create($validated);
+        ProgramAccreditation::syncFromStudyPrograms();
 
         return back()->with('success', 'Program studi baru berhasil ditambahkan.');
     }
@@ -210,6 +212,7 @@ class StudyProgramController extends Controller
         }
 
         $studyProgram->delete();
+        ProgramAccreditation::syncFromStudyPrograms();
 
         return back()->with('success', 'Program studi berhasil dihapus.');
     }

@@ -44,7 +44,6 @@ class Lecturer extends Model
         'Biologi',
         'Fisika',
         'Informatika',
-        'Tenaga Pengajar',
     ];
 
     protected $table = 'dosen';

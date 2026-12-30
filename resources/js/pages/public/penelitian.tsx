@@ -30,9 +30,17 @@ type DbResearchEntry = {
     publications: PublicationItem[];
 };
 
+type StudyProgramMeta = {
+    key: ProgramStudiKey;
+    label: string;
+    degree?: string;
+    description?: string;
+};
+
 type Props = {
     prodiKey?: ProgramStudiKey;
     dbResearch?: Record<string, DbResearchEntry> | null;
+    studyPrograms?: StudyProgramMeta[] | null;
 };
 
 const ARTICLES_PER_PAGE = 5;
@@ -58,7 +66,7 @@ const bookPageVariants = {
     }),
 };
 
-const PRODI_LIST: { key: ProgramStudiKey; label: string }[] = [
+const DEFAULT_PRODI_LIST: StudyProgramMeta[] = [
     { key: 'informatika', label: 'Informatika' },
     { key: 'matematika', label: 'Matematika' },
     { key: 'fisika', label: 'Fisika' },
@@ -66,10 +74,27 @@ const PRODI_LIST: { key: ProgramStudiKey; label: string }[] = [
     { key: 'biologi', label: 'Biologi' },
 ];
 
+const legacyResearchSlugs = new Set([
+    'matematika',
+    'fisika',
+    'kimia',
+    'biologi',
+    'informatika',
+]);
+
+function researchHrefFor(key: string): string {
+    return legacyResearchSlugs.has(key) ? `/${key}` : `/penelitian/${key}`;
+}
+
 export default function Penelitian({
     prodiKey = 'informatika',
     dbResearch,
+    studyPrograms,
 }: Props) {
+    const prodiList =
+        studyPrograms && studyPrograms.length > 0
+            ? studyPrograms
+            : DEFAULT_PRODI_LIST;
     const { language, t } = useLanguage();
     const [selectedProdi, setSelectedProdi] =
         useState<ProgramStudiKey>(prodiKey);
@@ -79,8 +104,47 @@ export default function Penelitian({
     const [pageDirection, setPageDirection] = useState(1);
     const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
-    const baseProdi = researchData[selectedProdi] || researchData.informatika;
+    const selectedMeta = prodiList.find((item) => item.key === selectedProdi);
     const dbEntry = dbResearch?.[selectedProdi];
+    const hasStaticFallback = Boolean(researchData[selectedProdi]);
+    const hasJournal = Boolean(dbEntry?.journals[0] || hasStaticFallback);
+    const baseProdi = useMemo(() => {
+        if (researchData[selectedProdi]) {
+            return researchData[selectedProdi];
+        }
+        const label = selectedMeta?.label ?? selectedProdi;
+        return {
+            key: selectedProdi,
+            name: label,
+            fullName: `Program Studi ${label}`,
+            title: `Riset & Jurnal Ilmiah ${label}`,
+            subtitle:
+                selectedMeta?.description ||
+                `Pengembangan penelitian ilmiah, publikasi, dan pengelolaan jurnal di Program Studi ${label} FST UIN Sultan Maulana Hasanuddin Banten.`,
+            description: selectedMeta?.description || '',
+            stats: {
+                publicationsCount: 0,
+                sintaCount: 0,
+                scopusCount: 0,
+                labCount: 0,
+            },
+            journal: {
+                name: `Jurnal Program Studi ${label}`,
+                description: '',
+                issnOnline: '-',
+                issnPrint: '-',
+                sintaRank: 'Terakreditasi',
+                publisher:
+                    'Fakultas Sains dan Teknologi UIN SMH Banten',
+                ojsUrl: '#',
+                indexing: [],
+                chiefEditor: '-',
+            },
+            clusters: [],
+            publications: [],
+            labs: [],
+        };
+    }, [selectedMeta, selectedProdi]);
     const rawProdi = useMemo(() => {
         if (!dbEntry) return baseProdi;
         return {
@@ -271,10 +335,10 @@ export default function Penelitian({
                         <span className="mr-1 hidden text-xs font-bold tracking-wider text-muted-foreground uppercase sm:inline-block">
                             {t('Program Studi:', 'Study Program:')}
                         </span>
-                        {PRODI_LIST.map((item) => (
+                        {prodiList.map((item) => (
                             <Link
                                 key={item.key}
-                                href={`/${item.key}`}
+                                href={researchHrefFor(item.key)}
                                 preserveState={false}
                                 onClick={() => {
                                     setSelectedProdi(item.key);
@@ -296,16 +360,20 @@ export default function Penelitian({
                         ))}
                     </div>
 
-                    <a
-                        href={prodi.journal.ojsUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="hidden shrink-0 items-center gap-1.5 rounded-none border-2 border-neutral-300 bg-white px-3.5 py-1.5 text-xs font-bold text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground md:inline-flex dark:border-neutral-700 dark:bg-card dark:text-foreground dark:hover:border-primary dark:hover:bg-primary dark:hover:text-primary-foreground"
-                    >
-                        <BookOpen className="size-3.5" />
-                        <span>{t('Portal OJS', 'OJS Portal')}</span>
-                        <ExternalLink className="size-3" />
-                    </a>
+                    {hasJournal &&
+                        prodi.journal.ojsUrl &&
+                        prodi.journal.ojsUrl !== '#' && (
+                            <a
+                                href={prodi.journal.ojsUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="hidden shrink-0 items-center gap-1.5 rounded-none border-2 border-neutral-300 bg-white px-3.5 py-1.5 text-xs font-bold text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground md:inline-flex dark:border-neutral-700 dark:bg-card dark:text-foreground dark:hover:border-primary dark:hover:bg-primary dark:hover:text-primary-foreground"
+                            >
+                                <BookOpen className="size-3.5" />
+                                <span>{t('Portal OJS', 'OJS Portal')}</span>
+                                <ExternalLink className="size-3" />
+                            </a>
+                        )}
                 </div>
             </div>
 
@@ -327,8 +395,9 @@ export default function Penelitian({
                             </div>
                         </Reveal>
 
-                        <Reveal delay={0.1}>
-                            <div className="overflow-hidden rounded-3xl border-2 border-border bg-card p-6 shadow-sm transition-all hover:shadow-xl hover:shadow-primary/5 sm:p-8 md:p-10">
+                        {hasJournal ? (
+                            <Reveal delay={0.1}>
+                                <div className="overflow-hidden rounded-3xl border-2 border-border bg-card p-6 shadow-sm transition-all hover:shadow-xl hover:shadow-primary/5 sm:p-8 md:p-10">
                                 <div className="grid gap-8 md:grid-cols-12 md:items-center md:gap-10">
                                     {/* Cover Jurnal */}
                                     <div className="flex justify-center md:col-span-4 lg:col-span-3">
@@ -448,8 +517,16 @@ export default function Penelitian({
                                         </div>
                                     </div>
                                 </div>
+                                </div>
+                            </Reveal>
+                        ) : (
+                            <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-10 text-center text-sm text-muted-foreground">
+                                {t(
+                                    'Jurnal ilmiah untuk program studi ini belum tersedia.',
+                                    'Scientific journal for this study program is not yet available.',
+                                )}
                             </div>
-                        </Reveal>
+                        )}
                     </section>
 
                     {/* SECTION 2: ARTIKEL & PUBLIKASI JURNAL TERBARU */}

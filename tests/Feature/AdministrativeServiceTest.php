@@ -23,12 +23,17 @@ class AdministrativeServiceTest extends TestCase
             ->assertInertia(fn ($page) => $page
                 ->component('public/layanan-administrasi')
                 ->where('initialTab', 'layanan')
-                ->has('portals', 3)
                 ->has('flows', 4)
                 ->has('services', 6)
                 ->where('spmiProfile.achievementValue', '98.2%')
                 ->has('qualityStandards', 4)
                 ->where('qualityStandards.0.downloadUrl', null));
+
+        $this->get('/portal-akademik')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('public/portal-akademik')
+                ->has('portals', 3));
 
         $this->get('/layanan-administrasi?tab=mutu')
             ->assertOk()

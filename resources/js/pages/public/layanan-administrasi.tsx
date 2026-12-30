@@ -9,9 +9,13 @@ import {
     Search,
     X,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Reveal } from '@/components/motion/reveal';
 import { alurLayanan, daftarLayanan, standarMutu } from '@/data/layanan';
+import {
+    useAutoTranslateEntries,
+    type AutoTranslateEntry,
+} from '@/hooks/use-auto-translate';
 import { useLanguage } from '@/hooks/use-language';
 import {
     localizeAlurLayanan,
@@ -99,6 +103,111 @@ export default function LayananAdministrasi({
     const [searchLayanan, setSearchLayanan] = useState<string>('');
     const [openReqIds, setOpenReqIds] = useState<Record<string, boolean>>({});
 
+    const pendingEntries = useMemo<AutoTranslateEntry[]>(() => {
+        if (language !== 'en') return [];
+        const entries: AutoTranslateEntry[] = [];
+
+        if (flows) {
+            for (const alur of flows) {
+                const k = alur.id ?? alur.step;
+                if (!alur.titleEn && alur.title) {
+                    entries.push({ key: `alur:${k}:title`, text: alur.title });
+                }
+                if (!alur.descEn && alur.desc) {
+                    entries.push({ key: `alur:${k}:desc`, text: alur.desc });
+                }
+            }
+        }
+
+        if (services) {
+            for (const item of services) {
+                if (!item.titleEn && item.title) {
+                    entries.push({ key: `svc:${item.id}:title`, text: item.title });
+                }
+                if (!item.descriptionEn && item.description) {
+                    entries.push({
+                        key: `svc:${item.id}:desc`,
+                        text: item.description,
+                    });
+                }
+                if (
+                    (!item.requirementsEn ||
+                        item.requirementsEn.length === 0) &&
+                    item.requirements.length > 0
+                ) {
+                    item.requirements.forEach((req, idx) => {
+                        if (req) {
+                            entries.push({
+                                key: `svc:${item.id}:req:${idx}`,
+                                text: req,
+                            });
+                        }
+                    });
+                }
+            }
+        }
+
+        if (spmiProfile) {
+            if (!spmiProfile.titleEn && spmiProfile.title) {
+                entries.push({
+                    key: 'spmi:title',
+                    text: spmiProfile.title,
+                });
+            }
+            if (!spmiProfile.descriptionEn && spmiProfile.description) {
+                entries.push({
+                    key: 'spmi:desc',
+                    text: spmiProfile.description,
+                });
+            }
+            if (!spmiProfile.cycleLabelEn && spmiProfile.cycleLabel) {
+                entries.push({
+                    key: 'spmi:cycle',
+                    text: spmiProfile.cycleLabel,
+                });
+            }
+            if (!spmiProfile.auditLabelEn && spmiProfile.auditLabel) {
+                entries.push({
+                    key: 'spmi:audit',
+                    text: spmiProfile.auditLabel,
+                });
+            }
+            if (
+                !spmiProfile.achievementLabelEn &&
+                spmiProfile.achievementLabel
+            ) {
+                entries.push({
+                    key: 'spmi:achLabel',
+                    text: spmiProfile.achievementLabel,
+                });
+            }
+            if (
+                !spmiProfile.achievementPeriodEn &&
+                spmiProfile.achievementPeriod
+            ) {
+                entries.push({
+                    key: 'spmi:achPeriod',
+                    text: spmiProfile.achievementPeriod,
+                });
+            }
+        }
+
+        if (qualityStandards) {
+            for (const doc of qualityStandards) {
+                if (!doc.titleEn && doc.title) {
+                    entries.push({ key: `qs:${doc.id}:title`, text: doc.title });
+                }
+                if (!doc.descEn && doc.desc) {
+                    entries.push({ key: `qs:${doc.id}:desc`, text: doc.desc });
+                }
+            }
+        }
+
+        return entries;
+    }, [flows, language, qualityStandards, services, spmiProfile]);
+
+    const autoMap = useAutoTranslateEntries(pendingEntries, language);
+
     function toggleRequirements(id: string) {
         setOpenReqIds((prev) => ({
             ...prev,
@@ -107,28 +216,47 @@ export default function LayananAdministrasi({
     }
 
     const localizedAlur = flows
-        ? flows.map((alur) => ({
-              step: alur.step,
-              title:
-                  language === 'en' && alur.titleEn ? alur.titleEn : alur.title,
-              desc: language === 'en' && alur.descEn ? alur.descEn : alur.desc,
-          }))
+        ? flows.map((alur) => {
+              const k = alur.id ?? alur.step;
+              return {
+                  step: alur.step,
+                  title:
+                      language === 'en'
+                          ? alur.titleEn ||
+                            autoMap[`alur:${k}:title`] ||
+                            alur.title
+                          : alur.title,
+                  desc:
+                      language === 'en'
+                          ? alur.descEn || autoMap[`alur:${k}:desc`] || alur.desc
+                          : alur.desc,
+              };
+          })
         : localizeAlurLayanan(alurLayanan, language);
 
     const localizedLayanan = services
         ? services.map((item) => ({
               id: item.id,
               title:
-                  language === 'en' && item.titleEn ? item.titleEn : item.title,
+                  language === 'en'
+                      ? item.titleEn ||
+                        autoMap[`svc:${item.id}:title`] ||
+                        item.title
+                      : item.title,
               description:
-                  language === 'en' && item.descriptionEn
-                      ? item.descriptionEn
+                  language === 'en'
+                      ? item.descriptionEn ||
+                        autoMap[`svc:${item.id}:desc`] ||
+                        item.description
                       : item.description,
               requirements:
-                  language === 'en' &&
-                  item.requirementsEn &&
-                  item.requirementsEn.length > 0
-                      ? item.requirementsEn
+                  language === 'en'
+                      ? item.requirementsEn && item.requirementsEn.length > 0
+                          ? item.requirementsEn
+                          : item.requirements.map(
+                                (req, idx) =>
+                                    autoMap[`svc:${item.id}:req:${idx}`] ?? req,
+                            )
                       : item.requirements,
               targetUrl: item.targetUrl ?? null,
               isExternal: item.isExternal ?? true,
@@ -144,29 +272,37 @@ export default function LayananAdministrasi({
 
     const spmiOverview = {
         title: spmiProfile
-            ? language === 'en' && spmiProfile.titleEn
-                ? spmiProfile.titleEn
+            ? language === 'en'
+                ? spmiProfile.titleEn ||
+                  autoMap['spmi:title'] ||
+                  spmiProfile.title
                 : spmiProfile.title
             : t(
                   'Sistem Penjaminan Mutu Internal (SPMI)',
                   'Internal Quality Assurance System (SPMI)',
               ),
         description: spmiProfile
-            ? language === 'en' && spmiProfile.descriptionEn
-                ? spmiProfile.descriptionEn
+            ? language === 'en'
+                ? spmiProfile.descriptionEn ||
+                  autoMap['spmi:desc'] ||
+                  spmiProfile.description
                 : spmiProfile.description
             : t(
                   'Gugus Penjaminan Mutu FST memastikan siklus penetapan, pelaksanaan, evaluasi, pengendalian, dan peningkatan (PPEPP) standar pendidikan tinggi berjalan secara konsisten di seluruh program studi.',
                   'The FST Quality Assurance Unit ensures that the PPEPP cycle (Setting, Implementation, Evaluation, Control, and Improvement) of higher education standards operates consistently across every study program.',
               ),
         cycleLabel: spmiProfile
-            ? language === 'en' && spmiProfile.cycleLabelEn
-                ? spmiProfile.cycleLabelEn
+            ? language === 'en'
+                ? spmiProfile.cycleLabelEn ||
+                  autoMap['spmi:cycle'] ||
+                  spmiProfile.cycleLabel
                 : spmiProfile.cycleLabel
             : t('Siklus PPEPP Aktif', 'Active PPEPP Cycle'),
         auditLabel: spmiProfile
-            ? language === 'en' && spmiProfile.auditLabelEn
-                ? spmiProfile.auditLabelEn
+            ? language === 'en'
+                ? spmiProfile.auditLabelEn ||
+                  autoMap['spmi:audit'] ||
+                  spmiProfile.auditLabel
                 : spmiProfile.auditLabel
             : t(
                   'Audit Mutu Internal (AMI) Tahunan',
@@ -174,13 +310,17 @@ export default function LayananAdministrasi({
               ),
         achievementValue: spmiProfile?.achievementValue ?? '98.2%',
         achievementLabel: spmiProfile
-            ? language === 'en' && spmiProfile.achievementLabelEn
-                ? spmiProfile.achievementLabelEn
+            ? language === 'en'
+                ? spmiProfile.achievementLabelEn ||
+                  autoMap['spmi:achLabel'] ||
+                  spmiProfile.achievementLabel
                 : spmiProfile.achievementLabel
             : t('Ketercapaian Standar SPMI', 'SPMI Standard Achievement'),
         achievementPeriod: spmiProfile
-            ? language === 'en' && spmiProfile.achievementPeriodEn
-                ? spmiProfile.achievementPeriodEn
+            ? language === 'en'
+                ? spmiProfile.achievementPeriodEn ||
+                  autoMap['spmi:achPeriod'] ||
+                  spmiProfile.achievementPeriod
                 : spmiProfile.achievementPeriod
             : t(
                   'Berdasarkan hasil AMI Periode 2025/2026',
@@ -191,8 +331,16 @@ export default function LayananAdministrasi({
     const localizedMutu = qualityStandards
         ? qualityStandards.map((doc) => ({
               id: doc.id,
-              title: language === 'en' && doc.titleEn ? doc.titleEn : doc.title,
-              desc: language === 'en' && doc.descEn ? doc.descEn : doc.desc,
+              title:
+                  language === 'en'
+                      ? doc.titleEn ||
+                        autoMap[`qs:${doc.id}:title`] ||
+                        doc.title
+                      : doc.title,
+              desc:
+                  language === 'en'
+                      ? doc.descEn || autoMap[`qs:${doc.id}:desc`] || doc.desc
+                      : doc.desc,
               documentUrl: doc.documentUrl ?? null,
               downloadUrl: doc.downloadUrl ?? null,
           }))

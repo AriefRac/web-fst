@@ -29,23 +29,28 @@ import {
 } from '@/lib/program-theme';
 import { cn } from '@/lib/utils';
 
-const studyProgramFilters = [
-    'Semua',
+const defaultStudyProgramFilters = [
     'Matematika',
     'Kimia',
     'Biologi',
     'Fisika',
     'Informatika',
-    'Tenaga Pengajar',
 ] as const;
 
 export function DosenDirectorySection({
     lecturers: dbLecturers,
+    studyPrograms,
 }: {
     lecturers?: LecturerSummary[] | null;
+    studyPrograms?: string[] | null;
 } = {}) {
     const sourceLecturers =
         dbLecturers && dbLecturers.length > 0 ? dbLecturers : dummyLecturers;
+    const basePrograms =
+        studyPrograms && studyPrograms.length > 0
+            ? studyPrograms
+            : [...defaultStudyProgramFilters];
+    const studyProgramFilters = ['Semua', ...basePrograms];
     const { language, t } = useLanguage();
     const [activeProdi, setActiveProdi] = useState<string>('Semua');
     const [searchQuery, setSearchQuery] = useState('');

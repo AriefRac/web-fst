@@ -36,6 +36,12 @@ export type SiteSettingsShared = {
     };
 };
 
+export type NavStudyProgramShared = {
+    name: string;
+    slug: string;
+    href: string;
+};
+
 declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
@@ -46,6 +52,7 @@ declare module '@inertiajs/core' {
                 error?: string | null;
             };
             siteSettings?: SiteSettingsShared | null;
+            navStudyPrograms?: NavStudyProgramShared[] | null;
             onlineVisitors?: number;
             sidebarOpen: boolean;
             [key: string]: unknown;

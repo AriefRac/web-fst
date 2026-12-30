@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { ChevronDown, ExternalLink } from 'lucide-react';
 import { AnimatePresence, m } from 'motion/react';
 import { useEffect, useState } from 'react';
@@ -8,7 +8,7 @@ import {
     SheetHeader,
     SheetTitle,
 } from '@/components/ui/sheet';
-import { isSubGroup, publicNav } from '@/data/navigation';
+import { isSubGroup, resolvePublicNav } from '@/data/navigation';
 import { useLanguage } from '@/hooks/use-language';
 import { translateNavItems } from '@/i18n/core';
 import { isActiveGroup, isActiveNav } from '@/lib/nav';
@@ -40,11 +40,13 @@ export default function MobileMenu({
     onOpenChange,
     url,
 }: MobileMenuProps) {
+    const { siteSettings, navStudyPrograms } = usePage().props;
     const { language, t } = useLanguage();
-    const localizedNav = translateNavItems(publicNav, language);
+    const resolvedNav = resolvePublicNav(siteSettings?.links, navStudyPrograms);
+    const localizedNav = translateNavItems(resolvedNav, language);
 
     const [openIndex, setOpenIndex] = useState<number | null>(() => {
-        const idx = publicNav.findIndex(
+        const idx = resolvedNav.findIndex(
             (item) => item.children && isActiveGroup(url, item.children),
         );
         return idx >= 0 ? idx : null;
@@ -54,11 +56,11 @@ export default function MobileMenu({
         if (!open) {
             return;
         }
-        const idx = publicNav.findIndex(
+        const idx = resolvedNav.findIndex(
             (item) => item.children && isActiveGroup(url, item.children),
         );
         setOpenIndex(idx >= 0 ? idx : null);
-    }, [open, url]);
+    }, [open, resolvedNav, url]);
 
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>

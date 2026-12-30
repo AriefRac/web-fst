@@ -8,7 +8,7 @@ import {
     ThemeToggleButton,
 } from '@/components/public/theme-toggle';
 import { Button } from '@/components/ui/button';
-import { publicNav } from '@/data/navigation';
+import { resolvePublicNav } from '@/data/navigation';
 import { useLanguage } from '@/hooks/use-language';
 import { useLiveVisitors } from '@/hooks/use-live-visitors';
 import { translateNavItems } from '@/i18n/core';
@@ -26,7 +26,10 @@ export function SiteHeader() {
         'heartbeat',
         props.onlineVisitors ?? 0,
     );
-    const localizedNav = translateNavItems(publicNav, language);
+    const localizedNav = translateNavItems(
+        resolvePublicNav(props.siteSettings?.links, props.navStudyPrograms),
+        language,
+    );
     const [scrolled, setScrolled] = useState(false);
     const [menuMounted, setMenuMounted] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);

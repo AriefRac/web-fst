@@ -4,7 +4,9 @@ namespace App\Http\Middleware;
 
 use App\Models\ActiveVisitor;
 use App\Models\SiteSetting;
+use App\Models\StudyProgram;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -62,6 +64,19 @@ class HandleInertiaRequests extends Middleware
                 'error' => fn (): ?string => $request->session()->get('error'),
             ],
             'siteSettings' => fn (): ?array => SiteSetting::current()?->toSharedArray(),
+            'navStudyPrograms' => fn (): array => Schema::hasTable('program_studi')
+                ? StudyProgram::query()
+                    ->where('is_active', true)
+                    ->orderBy('sort_order')
+                    ->orderBy('id')
+                    ->get(['name', 'slug', 'href'])
+                    ->map(fn (StudyProgram $program): array => [
+                        'name' => $program->name,
+                        'slug' => $program->slug,
+                        'href' => $program->href,
+                    ])
+                    ->all()
+                : [],
             'onlineVisitors' => fn (): int => ActiveVisitor::countOnline(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

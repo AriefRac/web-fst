@@ -172,7 +172,6 @@ class Batch3CmsTest extends TestCase
                 'maps_url' => 'https://maps.google.com/?q=FST+UIN+Banten',
                 'instagram_url' => 'https://instagram.com/fstuinbanten',
                 'pmb_url' => 'https://pmb.uinbanten.ac.id/',
-                'portal_akademik_url' => 'https://neosiakad.uinbanten.ac.id',
                 'ppid_url' => 'https://fsaintek-ppid.uinbanten.ac.id/',
                 'student_count' => 1450,
             ])
