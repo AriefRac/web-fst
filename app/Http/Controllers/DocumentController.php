@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -45,7 +46,14 @@ class DocumentController extends Controller
         if ($document->file_path && str_starts_with($document->file_path, '/storage/')) {
             $relative = ltrim(substr($document->file_path, strlen('/storage/')), '/');
             if (Storage::disk('public')->exists($relative)) {
-                return response()->download(Storage::disk('public')->path($relative));
+                $downloadName = $document->file_name;
+                if (! $downloadName) {
+                    $ext = pathinfo($relative, PATHINFO_EXTENSION);
+                    $slug = Str::slug($document->title) ?: 'dokumen';
+                    $downloadName = $ext !== '' ? "{$slug}.{$ext}" : $slug;
+                }
+
+                return response()->download(Storage::disk('public')->path($relative), $downloadName);
             }
         }
 
@@ -69,6 +77,8 @@ class DocumentController extends Controller
                 'category' => $doc->category,
                 'fileType' => $doc->file_type,
                 'fileSize' => $doc->file_size,
+                'fileName' => $doc->file_name ?: ($doc->file_path ? basename($doc->file_path) : null),
+                'uploadedFileUrl' => $doc->file_path ? $doc->resolvedFileUrl() : null,
                 'fileUrl' => $doc->resolvedFileUrl(),
                 'externalUrl' => $doc->external_url ?? '',
                 'downloadCount' => $doc->download_count,
@@ -91,13 +101,19 @@ class DocumentController extends Controller
         $validated = $this->validateRequest($request);
         $fileData = $this->handleUpload($request);
 
+        $hasUploadedFile = isset($fileData['file_path']);
+        $externalUrl = $hasUploadedFile ? null : (($validated['external_url'] ?? '') ?: null);
+
         Document::query()->create([
             'title' => $validated['title'],
             'category' => $validated['category'],
-            'file_type' => $fileData['file_type'] ?? $validated['file_type'],
-            'file_size' => $fileData['file_size'] ?? (($validated['file_size'] ?? '') ?: '—'),
+            'file_type' => $hasUploadedFile
+                ? $fileData['file_type']
+                : ($externalUrl !== null ? 'LINK' : (($validated['file_type'] ?? '') ?: 'PDF')),
+            'file_size' => $fileData['file_size'] ?? ($externalUrl !== null ? '—' : (($validated['file_size'] ?? '') ?: '—')),
             'file_path' => $fileData['file_path'] ?? null,
-            'external_url' => ($validated['external_url'] ?? '') ?: null,
+            'file_name' => $fileData['file_name'] ?? null,
+            'external_url' => $externalUrl,
             'description' => $validated['description'] ?? null,
             'published_at' => $validated['published_at'] ?? now()->toDateString(),
             'is_active' => (bool) ($validated['is_active'] ?? true),
@@ -110,20 +126,39 @@ class DocumentController extends Controller
     {
         $validated = $this->validateRequest($request);
 
+        $externalUrl = ($validated['external_url'] ?? '') ?: null;
+
         $data = [
             'title' => $validated['title'],
             'category' => $validated['category'],
-            'file_type' => $validated['file_type'],
+            'file_type' => ($validated['file_type'] ?? '') ?: $document->file_type,
             'file_size' => ($validated['file_size'] ?? '') ?: $document->file_size,
-            'external_url' => ($validated['external_url'] ?? '') ?: null,
+            'external_url' => $externalUrl,
             'description' => $validated['description'] ?? null,
             'published_at' => $validated['published_at'] ?? $document->published_at,
             'is_active' => (bool) ($validated['is_active'] ?? true),
         ];
 
-        if ($request->hasFile('document_file')) {
+        if ($request->boolean('remove_file')) {
             $this->deleteStoredFile($document->file_path);
-            $data = [...$data, ...$this->handleUpload($request)];
+            $data['file_path'] = null;
+            $data['file_name'] = null;
+            if (! $request->filled('file_size')) {
+                $data['file_size'] = '—';
+            }
+            if ($externalUrl !== null) {
+                $data['file_type'] = 'LINK';
+            }
+        } elseif ($request->hasFile('document_file')) {
+            $this->deleteStoredFile($document->file_path);
+            $data = [
+                ...$data,
+                ...$this->handleUpload($request),
+                'external_url' => null,
+            ];
+        } elseif ($document->file_path === null && $externalUrl !== null) {
+            $data['file_type'] = 'LINK';
+            $data['file_size'] = '—';
         }
 
         $document->update($data);
@@ -147,13 +182,14 @@ class DocumentController extends Controller
         return $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'category' => ['required', 'string', Rule::in(ContentCategory::namesFor('dokumen', Document::CATEGORIES))],
-            'file_type' => ['required', 'string', Rule::in(Document::FILE_TYPES)],
+            'file_type' => ['nullable', 'string', Rule::in(Document::FILE_TYPES)],
             'file_size' => ['nullable', 'string', 'max:40'],
             'external_url' => ['nullable', 'url', 'max:512'],
             'description' => ['nullable', 'string', 'max:1500'],
             'published_at' => ['nullable', 'date'],
             'is_active' => ['sometimes', 'boolean'],
             'document_file' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx', 'max:15360'],
+            'remove_file' => ['sometimes', 'boolean'],
         ], [
             'document_file.uploaded' => 'Gagal mengunggah dokumen. Pastikan ukuran berkas maksimal 15 MB.',
             'document_file.max' => 'Ukuran berkas dokumen maksimal 15 MB.',
@@ -184,6 +220,7 @@ class DocumentController extends Controller
 
         return [
             'file_path' => '/storage/'.$path,
+            'file_name' => $file->getClientOriginalName(),
             'file_type' => $fileType,
             'file_size' => $sizeLabel,
         ];

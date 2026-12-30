@@ -35,6 +35,7 @@ const navLabelEn: Record<string, string> = {
     Beasiswa: 'Scholarships',
     'Etika Mahasiswa': 'Student Ethics',
     'Portal Akademik': 'Academic Portal',
+    'Portal Akademik & Kemahasiswaan': 'Academic & Student Portals',
     'Penerimaan Mahasiswa Baru (PMB)': 'Admissions (PMB)',
     Penelitian: 'Research',
     Matematika: 'Mathematics',

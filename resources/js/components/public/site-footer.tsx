@@ -1,13 +1,15 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
+import { ExternalLink, Mail, MapPin, Phone, Users } from 'lucide-react';
 import { SiteLogo } from '@/components/public/site-logo';
 import { publicNavLinks } from '@/data/navigation';
 import { site } from '@/data/site';
 import { useLanguage } from '@/hooks/use-language';
+import { useLiveVisitors } from '@/hooks/use-live-visitors';
 import { getFacultyName, translateNavLinks } from '@/i18n/core';
 
 export function SiteFooter() {
-    const { siteSettings } = usePage().props;
+    const { siteSettings, onlineVisitors } = usePage().props;
+    const onlineCount = useLiveVisitors('poll', onlineVisitors ?? 0);
     const { language, t } = useLanguage();
     const facultyName = getFacultyName(language);
     const navLinks = translateNavLinks(publicNavLinks, language);
@@ -142,7 +144,9 @@ export function SiteFooter() {
                     </p>
                     <ul className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] leading-snug text-white/85 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-1.5 sm:text-xs md:text-sm">
                         {navLinks.map((item) => {
-                            const allowWrap = /PMB/i.test(item.label);
+                            const allowWrap = /PMB|Portal Akademik/i.test(
+                                item.label,
+                            );
                             const linkClasses = allowWrap
                                 ? 'transition-colors hover:text-brand-yellow'
                                 : 'whitespace-nowrap transition-colors hover:text-brand-yellow';
@@ -173,8 +177,23 @@ export function SiteFooter() {
                 </div>
             </div>
 
-            <div className="relative z-10 border-t border-white/15 px-5 py-3 text-center text-[8.5px] leading-tight text-white/75 sm:px-6 sm:py-4 sm:text-xs">
-                © {new Date().getFullYear()} {facultyName}, {site.university}
+            <div className="relative z-10 border-t border-white/15">
+                <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-5 py-3 text-center text-[10px] leading-tight text-white/80 sm:flex-row sm:px-6 sm:py-4 sm:text-left sm:text-xs">
+                    <span>
+                        © {new Date().getFullYear()} {facultyName},{' '}
+                        {site.university}
+                    </span>
+                    <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-sm lg:hidden">
+                        <span className="relative flex size-2">
+                            <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                            <span className="relative inline-flex size-2 rounded-full bg-emerald-400" />
+                        </span>
+                        <Users className="size-3.5 text-brand-yellow" />
+                        <span>
+                            {onlineCount.toLocaleString('id-ID')} Online
+                        </span>
+                    </span>
+                </div>
             </div>
         </footer>
     );

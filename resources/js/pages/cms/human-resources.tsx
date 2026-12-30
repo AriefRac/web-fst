@@ -8,6 +8,8 @@ import {
     Users,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { CurrentImagePreview } from '@/components/cms/current-asset-preview';
+import { StringListField } from '@/components/cms/string-list-field';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -25,6 +27,14 @@ import { Label } from '@/components/ui/label';
 import { dashboard } from '@/routes';
 import type { FormEvent } from 'react';
 
+const FUNCTIONAL_POSITIONS = [
+    'Tenaga Pengajar',
+    'Asisten Ahli',
+    'Lektor',
+    'Lektor Kepala',
+    'Guru Besar',
+] as const;
+
 type EducationEntry = {
     degree: string;
     field: string;
@@ -38,9 +48,47 @@ type PositionEntry = {
     period: string;
 };
 
+type PositionFormRow = {
+    role: string;
+    unit: string;
+    periodStart: string;
+    periodEnd: string;
+    isCurrent: boolean;
+};
+
+function parsePeriodRange(period: string): {
+    periodStart: string;
+    periodEnd: string;
+    isCurrent: boolean;
+} {
+    const trimmed = period.trim();
+    if (!trimmed) {
+        return { periodStart: '', periodEnd: '', isCurrent: false };
+    }
+    const parts = trimmed.split(/\s*[-–—]\s*/);
+    const start = parts[0]?.trim() ?? '';
+    const endRaw = parts.slice(1).join(' - ').trim();
+    if (/sekarang|present|kini/i.test(endRaw)) {
+        return { periodStart: start, periodEnd: '', isCurrent: true };
+    }
+    return { periodStart: start, periodEnd: endRaw, isCurrent: false };
+}
+
+function formatPositionPeriod(row: PositionFormRow): string {
+    const start = row.periodStart.trim();
+    const end = row.periodEnd.trim();
+    if (!start && !end && !row.isCurrent) return '';
+    if (row.isCurrent) {
+        return start ? `${start} - Sekarang` : 'Sekarang';
+    }
+    if (start && end) return `${start} - ${end}`;
+    return start || end;
+}
+
 type CmsLecturer = {
     id: number;
     name: string;
+    heldPositions: string[];
     studyProgram: string;
     functionalPosition: string;
     expertise: string[];
@@ -57,6 +105,7 @@ type CmsLecturer = {
 type CmsStaff = {
     id: number;
     name: string;
+    heldPositions: string[];
     position: string;
     unit: string;
     email: string;
@@ -70,6 +119,8 @@ type Props = {
     staffMembers: CmsStaff[];
     studyPrograms: string[];
 };
+
+const EDUCATION_DEGREES = ['S1', 'S2', 'S3', 'D3', 'D4', 'Profesi'] as const;
 
 const selectClass =
     'flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none';
@@ -96,15 +147,16 @@ export default function HumanResourcesCmsPage({
         name: '',
         study_program: studyPrograms[0] ?? 'Informatika',
         functional_position: 'Lektor',
-        expertise_text: '',
-        education_text: '',
-        positions_text: '',
+        expertise: [] as string[],
+        educations: [] as EducationEntry[],
+        positions: [] as PositionFormRow[],
         sinta_url: '',
         scholar_url: '',
         scopus_url: '',
         sort_order: 0,
         is_active: true,
         photo_file: null as File | null,
+        remove_photo: false,
     });
 
     // Modal Tendik
@@ -118,6 +170,7 @@ export default function HumanResourcesCmsPage({
         sort_order: 0,
         is_active: true,
         photo_file: null as File | null,
+        remove_photo: false,
     });
 
     // Hapus
@@ -125,6 +178,7 @@ export default function HumanResourcesCmsPage({
         url: string;
         label: string;
         title: string;
+        heldPositions: string[];
     } | null>(null);
     const [deleting, setDeleting] = useState(false);
 
@@ -157,15 +211,16 @@ export default function HumanResourcesCmsPage({
             name: '',
             study_program: studyPrograms[0] ?? 'Informatika',
             functional_position: 'Lektor',
-            expertise_text: '',
-            education_text: '',
-            positions_text: '',
+            expertise: [] as string[],
+            educations: [] as EducationEntry[],
+            positions: [] as PositionFormRow[],
             sinta_url: '',
             scholar_url: '',
             scopus_url: '',
             sort_order: lecturers.length + 1,
             is_active: true,
             photo_file: null,
+            remove_photo: false,
         });
         setLecturerModal(true);
     };
@@ -177,22 +232,25 @@ export default function HumanResourcesCmsPage({
             name: l.name,
             study_program: l.studyProgram,
             functional_position: l.functionalPosition,
-            expertise_text: l.expertise.join(', '),
-            education_text: l.educationHistory
-                .map(
-                    (e) =>
-                        `${e.degree} | ${e.field} | ${e.institution} | ${e.year}`,
-                )
-                .join('\n'),
-            positions_text: l.positionsHeld
-                .map((p) => `${p.role} | ${p.unit} | ${p.period}`)
-                .join('\n'),
+            expertise: l.expertise,
+            educations: l.educationHistory.map((e) => ({
+                degree: e.degree,
+                field: e.field,
+                institution: e.institution,
+                year: e.year,
+            })),
+            positions: l.positionsHeld.map((p) => ({
+                role: p.role,
+                unit: p.unit,
+                ...parsePeriodRange(p.period),
+            })),
             sinta_url: l.sintaUrl,
             scholar_url: l.scholarUrl,
             scopus_url: l.scopusUrl,
             sort_order: l.sortOrder,
             is_active: l.isActive,
             photo_file: null,
+            remove_photo: false,
         });
         setLecturerModal(true);
     };
@@ -206,9 +264,41 @@ export default function HumanResourcesCmsPage({
         data.append('name', lecturerState.name);
         data.append('study_program', lecturerState.study_program);
         data.append('functional_position', lecturerState.functional_position);
-        data.append('expertise_text', lecturerState.expertise_text);
-        data.append('education_text', lecturerState.education_text);
-        data.append('positions_text', lecturerState.positions_text);
+        const serializedPositions = lecturerState.positions
+            .filter(
+                (p) =>
+                    p.role.trim() !== '' ||
+                    p.unit.trim() !== '' ||
+                    formatPositionPeriod(p) !== '',
+            )
+            .map(
+                (p) =>
+                    `${p.role.trim()} | ${p.unit.trim()} | ${formatPositionPeriod(p)}`,
+            )
+            .join('\n');
+
+        const serializedEducations = lecturerState.educations
+            .filter(
+                (ed) =>
+                    ed.degree.trim() !== '' ||
+                    ed.field.trim() !== '' ||
+                    ed.institution.trim() !== '' ||
+                    ed.year.trim() !== '',
+            )
+            .map(
+                (ed) =>
+                    `${ed.degree.trim()} | ${ed.field.trim()} | ${ed.institution.trim()} | ${ed.year.trim()}`,
+            )
+            .join('\n');
+
+        const serializedExpertise = lecturerState.expertise
+            .map((item) => item.trim())
+            .filter(Boolean)
+            .join(', ');
+
+        data.append('expertise_text', serializedExpertise);
+        data.append('education_text', serializedEducations);
+        data.append('positions_text', serializedPositions);
         if (lecturerState.sinta_url.trim()) {
             data.append('sinta_url', lecturerState.sinta_url.trim());
         }
@@ -222,6 +312,9 @@ export default function HumanResourcesCmsPage({
         data.append('is_active', lecturerState.is_active ? '1' : '0');
         if (lecturerState.photo_file) {
             data.append('photo_file', lecturerState.photo_file);
+        }
+        if (lecturerState.remove_photo) {
+            data.append('remove_photo', '1');
         }
 
         const url = editingLecturer
@@ -251,6 +344,7 @@ export default function HumanResourcesCmsPage({
             sort_order: staffMembers.length + 1,
             is_active: true,
             photo_file: null,
+            remove_photo: false,
         });
         setStaffModal(true);
     };
@@ -266,6 +360,7 @@ export default function HumanResourcesCmsPage({
             sort_order: s.sortOrder,
             is_active: s.isActive,
             photo_file: null,
+            remove_photo: false,
         });
         setStaffModal(true);
     };
@@ -286,6 +381,9 @@ export default function HumanResourcesCmsPage({
         data.append('is_active', staffState.is_active ? '1' : '0');
         if (staffState.photo_file) {
             data.append('photo_file', staffState.photo_file);
+        }
+        if (staffState.remove_photo) {
+            data.append('remove_photo', '1');
         }
 
         const url = editingStaff
@@ -501,6 +599,8 @@ export default function HumanResourcesCmsPage({
                                                                 url: `/sdm/dosen/${l.id}`,
                                                                 label: 'Dosen',
                                                                 title: l.name,
+                                                                heldPositions:
+                                                                    l.heldPositions,
                                                             })
                                                         }
                                                         className="text-destructive hover:text-destructive"
@@ -593,6 +693,8 @@ export default function HumanResourcesCmsPage({
                                                                 url: `/sdm/tendik/${s.id}`,
                                                                 label: 'Tenaga Kependidikan',
                                                                 title: s.name,
+                                                                heldPositions:
+                                                                    s.heldPositions,
                                                             })
                                                         }
                                                         className="text-destructive hover:text-destructive"
@@ -665,7 +767,7 @@ export default function HumanResourcesCmsPage({
                                 <Label htmlFor="lec-pos">
                                     Jabatan Fungsional
                                 </Label>
-                                <Input
+                                <select
                                     id="lec-pos"
                                     value={lecturerState.functional_position}
                                     onChange={(e) =>
@@ -675,8 +777,28 @@ export default function HumanResourcesCmsPage({
                                         }))
                                     }
                                     required
-                                    placeholder="Guru Besar / Lektor Kepala / Lektor / Asisten Ahli"
-                                />
+                                    className={selectClass}
+                                >
+                                    {lecturerState.functional_position &&
+                                        !FUNCTIONAL_POSITIONS.includes(
+                                            lecturerState.functional_position as (typeof FUNCTIONAL_POSITIONS)[number],
+                                        ) && (
+                                            <option
+                                                value={
+                                                    lecturerState.functional_position
+                                                }
+                                            >
+                                                {
+                                                    lecturerState.functional_position
+                                                }
+                                            </option>
+                                        )}
+                                    {FUNCTIONAL_POSITIONS.map((pos) => (
+                                        <option key={pos} value={pos}>
+                                            {pos}
+                                        </option>
+                                    ))}
+                                </select>
                             </div>
                             <div className="grid gap-1.5">
                                 <Label htmlFor="lec-photo">
@@ -691,6 +813,22 @@ export default function HumanResourcesCmsPage({
                                             ...p,
                                             photo_file:
                                                 e.target.files?.[0] ?? null,
+                                            remove_photo: false,
+                                        }))
+                                    }
+                                />
+                                <CurrentImagePreview
+                                    imageUrl={editingLecturer?.photo}
+                                    pendingFile={lecturerState.photo_file}
+                                    alt={lecturerState.name || 'Foto dosen'}
+                                    label="Foto dosen tersimpan"
+                                    removeId="lec-rm-photo"
+                                    removeChecked={lecturerState.remove_photo}
+                                    removeLabel="Hapus foto saat ini"
+                                    onRemoveChange={(checked) =>
+                                        setLecturerState((p) => ({
+                                            ...p,
+                                            remove_photo: checked,
                                         }))
                                     }
                                 />
@@ -698,22 +836,19 @@ export default function HumanResourcesCmsPage({
                             </div>
                         </div>
 
-                        <div className="grid gap-1.5">
-                            <Label htmlFor="lec-exp">
-                                Bidang Keahlian (pisahkan dengan koma)
-                            </Label>
-                            <Input
-                                id="lec-exp"
-                                value={lecturerState.expertise_text}
-                                onChange={(e) =>
-                                    setLecturerState((p) => ({
-                                        ...p,
-                                        expertise_text: e.target.value,
-                                    }))
-                                }
-                                placeholder="Kecerdasan Buatan, Rekayasa Perangkat Lunak"
-                            />
-                        </div>
+                        <StringListField
+                            label="Bidang Keahlian"
+                            addLabel="Tambah Keahlian"
+                            items={lecturerState.expertise}
+                            onChange={(items) =>
+                                setLecturerState((p) => ({
+                                    ...p,
+                                    expertise: items,
+                                }))
+                            }
+                            placeholder="Contoh: Kecerdasan Buatan"
+                            emptyText='Belum ada bidang keahlian. Klik "Tambah Keahlian" untuk menambahkan.'
+                        />
 
                         <div className="grid gap-4 sm:grid-cols-3">
                             <div className="grid gap-1.5">
@@ -768,42 +903,459 @@ export default function HumanResourcesCmsPage({
                             </div>
                         </div>
 
-                        <div className="grid gap-1.5">
-                            <Label htmlFor="lec-edu">
-                                Riwayat Pendidikan (1 baris per jenjang: Jenjang
-                                | Bidang | Kampus | Tahun)
-                            </Label>
-                            <textarea
-                                id="lec-edu"
-                                value={lecturerState.education_text}
-                                onChange={(e) =>
-                                    setLecturerState((p) => ({
-                                        ...p,
-                                        education_text: e.target.value,
-                                    }))
-                                }
-                                className={textareaClass}
-                                placeholder="S3 | Ilmu Komputer | UI | 2021"
-                            />
+                        <div className="space-y-2.5 rounded-xl border border-border/80 bg-background/60 p-3.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <Label className="text-sm font-semibold">
+                                    Riwayat Pendidikan
+                                </Label>
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="outline"
+                                    className="gap-1.5"
+                                    onClick={() =>
+                                        setLecturerState((p) => ({
+                                            ...p,
+                                            educations: [
+                                                ...p.educations,
+                                                {
+                                                    degree: 'S2',
+                                                    field: '',
+                                                    institution: '',
+                                                    year: '',
+                                                },
+                                            ],
+                                        }))
+                                    }
+                                >
+                                    <Plus className="size-3.5" />
+                                    Tambah Pendidikan
+                                </Button>
+                            </div>
+
+                            {lecturerState.educations.length === 0 ? (
+                                <p className="rounded-lg border border-dashed border-border/80 px-3 py-3 text-center text-xs text-muted-foreground">
+                                    Belum ada riwayat pendidikan. Klik
+                                    &ldquo;Tambah Pendidikan&rdquo; untuk
+                                    menambahkan.
+                                </p>
+                            ) : (
+                                <div className="space-y-3">
+                                    {lecturerState.educations.map((ed, idx) => (
+                                        <div
+                                            key={idx}
+                                            className="space-y-2.5 rounded-lg border border-border bg-card p-3"
+                                        >
+                                            {/* Baris 1: Jenjang & Tahun */}
+                                            <div className="flex items-end gap-2">
+                                                <div className="grid w-28 shrink-0 gap-1">
+                                                    <Label
+                                                        htmlFor={`lec-edu-deg-${idx}`}
+                                                        className="text-xs text-muted-foreground"
+                                                    >
+                                                        Jenjang
+                                                    </Label>
+                                                    <select
+                                                        id={`lec-edu-deg-${idx}`}
+                                                        value={ed.degree}
+                                                        onChange={(e) => {
+                                                            const next = [
+                                                                ...lecturerState.educations,
+                                                            ];
+                                                            next[idx] = {
+                                                                ...next[idx],
+                                                                degree: e.target
+                                                                    .value,
+                                                            };
+                                                            setLecturerState(
+                                                                (p) => ({
+                                                                    ...p,
+                                                                    educations:
+                                                                        next,
+                                                                }),
+                                                            );
+                                                        }}
+                                                        className={selectClass}
+                                                    >
+                                                        {ed.degree &&
+                                                            !EDUCATION_DEGREES.includes(
+                                                                ed.degree as (typeof EDUCATION_DEGREES)[number],
+                                                            ) && (
+                                                                <option
+                                                                    value={
+                                                                        ed.degree
+                                                                    }
+                                                                >
+                                                                    {ed.degree}
+                                                                </option>
+                                                            )}
+                                                        {EDUCATION_DEGREES.map(
+                                                            (deg) => (
+                                                                <option
+                                                                    key={deg}
+                                                                    value={deg}
+                                                                >
+                                                                    {deg}
+                                                                </option>
+                                                            ),
+                                                        )}
+                                                    </select>
+                                                </div>
+                                                <div className="grid flex-1 gap-1">
+                                                    <Label
+                                                        htmlFor={`lec-edu-year-${idx}`}
+                                                        className="text-xs text-muted-foreground"
+                                                    >
+                                                        Tahun Lulus
+                                                    </Label>
+                                                    <Input
+                                                        id={`lec-edu-year-${idx}`}
+                                                        value={ed.year}
+                                                        onChange={(e) => {
+                                                            const next = [
+                                                                ...lecturerState.educations,
+                                                            ];
+                                                            next[idx] = {
+                                                                ...next[idx],
+                                                                year: e.target
+                                                                    .value,
+                                                            };
+                                                            setLecturerState(
+                                                                (p) => ({
+                                                                    ...p,
+                                                                    educations:
+                                                                        next,
+                                                                }),
+                                                            );
+                                                        }}
+                                                        placeholder="2021"
+                                                    />
+                                                </div>
+                                                <Button
+                                                    type="button"
+                                                    size="icon"
+                                                    variant="ghost"
+                                                    title="Hapus pendidikan"
+                                                    className="shrink-0 text-destructive hover:text-destructive"
+                                                    onClick={() =>
+                                                        setLecturerState(
+                                                            (p) => ({
+                                                                ...p,
+                                                                educations:
+                                                                    p.educations.filter(
+                                                                        (
+                                                                            _,
+                                                                            i,
+                                                                        ) =>
+                                                                            i !==
+                                                                            idx,
+                                                                    ),
+                                                            }),
+                                                        )
+                                                    }
+                                                >
+                                                    <Trash2 className="size-4" />
+                                                </Button>
+                                            </div>
+
+                                            {/* Baris 2: Bidang / Program Studi */}
+                                            <div className="grid gap-1">
+                                                <Label
+                                                    htmlFor={`lec-edu-field-${idx}`}
+                                                    className="text-xs text-muted-foreground"
+                                                >
+                                                    Bidang / Program Studi
+                                                </Label>
+                                                <Input
+                                                    id={`lec-edu-field-${idx}`}
+                                                    value={ed.field}
+                                                    onChange={(e) => {
+                                                        const next = [
+                                                            ...lecturerState.educations,
+                                                        ];
+                                                        next[idx] = {
+                                                            ...next[idx],
+                                                            field: e.target
+                                                                .value,
+                                                        };
+                                                        setLecturerState(
+                                                            (p) => ({
+                                                                ...p,
+                                                                educations:
+                                                                    next,
+                                                            }),
+                                                        );
+                                                    }}
+                                                    placeholder="Contoh: Ilmu Komputer"
+                                                />
+                                            </div>
+
+                                            {/* Baris 3: Kampus / Universitas */}
+                                            <div className="grid gap-1">
+                                                <Label
+                                                    htmlFor={`lec-edu-inst-${idx}`}
+                                                    className="text-xs text-muted-foreground"
+                                                >
+                                                    Kampus / Perguruan Tinggi
+                                                </Label>
+                                                <Input
+                                                    id={`lec-edu-inst-${idx}`}
+                                                    value={ed.institution}
+                                                    onChange={(e) => {
+                                                        const next = [
+                                                            ...lecturerState.educations,
+                                                        ];
+                                                        next[idx] = {
+                                                            ...next[idx],
+                                                            institution:
+                                                                e.target.value,
+                                                        };
+                                                        setLecturerState(
+                                                            (p) => ({
+                                                                ...p,
+                                                                educations:
+                                                                    next,
+                                                            }),
+                                                        );
+                                                    }}
+                                                    placeholder="Contoh: Universitas Indonesia"
+                                                />
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
                         </div>
 
-                        <div className="grid gap-1.5">
-                            <Label htmlFor="lec-roles">
-                                Riwayat Jabatan (1 baris: Jabatan | Unit |
-                                Periode)
-                            </Label>
-                            <textarea
-                                id="lec-roles"
-                                value={lecturerState.positions_text}
-                                onChange={(e) =>
-                                    setLecturerState((p) => ({
-                                        ...p,
-                                        positions_text: e.target.value,
-                                    }))
-                                }
-                                className={textareaClass}
-                                placeholder="Ketua Program Studi | Informatika | 2023–Sekarang"
-                            />
+                        <div className="space-y-2.5 rounded-xl border border-border/80 bg-background/60 p-3.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <Label className="text-sm font-semibold">
+                                    Riwayat Jabatan
+                                </Label>
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="outline"
+                                    className="gap-1.5"
+                                    onClick={() =>
+                                        setLecturerState((p) => ({
+                                            ...p,
+                                            positions: [
+                                                ...p.positions,
+                                                {
+                                                    role: '',
+                                                    unit: '',
+                                                    periodStart: '',
+                                                    periodEnd: '',
+                                                    isCurrent: false,
+                                                },
+                                            ],
+                                        }))
+                                    }
+                                >
+                                    <Plus className="size-3.5" />
+                                    Tambah Jabatan
+                                </Button>
+                            </div>
+
+                            {lecturerState.positions.length === 0 ? (
+                                <p className="rounded-lg border border-dashed border-border/80 px-3 py-3 text-center text-xs text-muted-foreground">
+                                    Belum ada riwayat jabatan. Klik &ldquo;Tambah
+                                    Jabatan&rdquo; untuk menambahkan.
+                                </p>
+                            ) : (
+                                <div className="space-y-3">
+                                    {lecturerState.positions.map((pos, idx) => (
+                                        <div
+                                            key={idx}
+                                            className="space-y-2.5 rounded-lg border border-border bg-card p-3"
+                                        >
+                                            {/* Baris 1: Jabatan */}
+                                            <div className="flex items-end gap-2">
+                                                <div className="grid flex-1 gap-1">
+                                                    <Label
+                                                        htmlFor={`lec-pos-role-${idx}`}
+                                                        className="text-xs text-muted-foreground"
+                                                    >
+                                                        Jabatan
+                                                    </Label>
+                                                    <Input
+                                                        id={`lec-pos-role-${idx}`}
+                                                        value={pos.role}
+                                                        onChange={(e) => {
+                                                            const next = [
+                                                                ...lecturerState.positions,
+                                                            ];
+                                                            next[idx] = {
+                                                                ...next[idx],
+                                                                role: e.target
+                                                                    .value,
+                                                            };
+                                                            setLecturerState(
+                                                                (p) => ({
+                                                                    ...p,
+                                                                    positions:
+                                                                        next,
+                                                                }),
+                                                            );
+                                                        }}
+                                                        placeholder="Contoh: Kepala Program Studi"
+                                                    />
+                                                </div>
+                                                <Button
+                                                    type="button"
+                                                    size="icon"
+                                                    variant="ghost"
+                                                    title="Hapus jabatan"
+                                                    className="shrink-0 text-destructive hover:text-destructive"
+                                                    onClick={() =>
+                                                        setLecturerState(
+                                                            (p) => ({
+                                                                ...p,
+                                                                positions:
+                                                                    p.positions.filter(
+                                                                        (
+                                                                            _,
+                                                                            i,
+                                                                        ) =>
+                                                                            i !==
+                                                                            idx,
+                                                                    ),
+                                                            }),
+                                                        )
+                                                    }
+                                                >
+                                                    <Trash2 className="size-4" />
+                                                </Button>
+                                            </div>
+
+                                            {/* Baris 2: Unit */}
+                                            <div className="grid gap-1">
+                                                <Label
+                                                    htmlFor={`lec-pos-unit-${idx}`}
+                                                    className="text-xs text-muted-foreground"
+                                                >
+                                                    Unit
+                                                </Label>
+                                                <Input
+                                                    id={`lec-pos-unit-${idx}`}
+                                                    value={pos.unit}
+                                                    onChange={(e) => {
+                                                        const next = [
+                                                            ...lecturerState.positions,
+                                                        ];
+                                                        next[idx] = {
+                                                            ...next[idx],
+                                                            unit: e.target
+                                                                .value,
+                                                        };
+                                                        setLecturerState(
+                                                            (p) => ({
+                                                                ...p,
+                                                                positions: next,
+                                                            }),
+                                                        );
+                                                    }}
+                                                    placeholder="Contoh: Informatika"
+                                                />
+                                            </div>
+
+                                            {/* Baris 3: Periode (rentang waktu) */}
+                                            <div className="grid gap-1">
+                                                <Label className="text-xs text-muted-foreground">
+                                                    Periode
+                                                </Label>
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <Input
+                                                        value={pos.periodStart}
+                                                        onChange={(e) => {
+                                                            const next = [
+                                                                ...lecturerState.positions,
+                                                            ];
+                                                            next[idx] = {
+                                                                ...next[idx],
+                                                                periodStart:
+                                                                    e.target
+                                                                        .value,
+                                                            };
+                                                            setLecturerState(
+                                                                (p) => ({
+                                                                    ...p,
+                                                                    positions:
+                                                                        next,
+                                                                }),
+                                                            );
+                                                        }}
+                                                        placeholder="Mulai (2025)"
+                                                        className="w-28"
+                                                    />
+                                                    <span className="text-xs font-medium text-muted-foreground">
+                                                        s.d.
+                                                    </span>
+                                                    <Input
+                                                        value={
+                                                            pos.isCurrent
+                                                                ? 'Sekarang'
+                                                                : pos.periodEnd
+                                                        }
+                                                        disabled={pos.isCurrent}
+                                                        onChange={(e) => {
+                                                            const next = [
+                                                                ...lecturerState.positions,
+                                                            ];
+                                                            next[idx] = {
+                                                                ...next[idx],
+                                                                periodEnd:
+                                                                    e.target
+                                                                        .value,
+                                                            };
+                                                            setLecturerState(
+                                                                (p) => ({
+                                                                    ...p,
+                                                                    positions:
+                                                                        next,
+                                                                }),
+                                                            );
+                                                        }}
+                                                        placeholder="Selesai (2029)"
+                                                        className="w-28"
+                                                    />
+                                                    <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-foreground">
+                                                        <Checkbox
+                                                            checked={
+                                                                pos.isCurrent
+                                                            }
+                                                            onCheckedChange={(
+                                                                checked,
+                                                            ) => {
+                                                                const next = [
+                                                                    ...lecturerState.positions,
+                                                                ];
+                                                                next[idx] = {
+                                                                    ...next[
+                                                                        idx
+                                                                    ],
+                                                                    isCurrent:
+                                                                        checked ===
+                                                                        true,
+                                                                };
+                                                                setLecturerState(
+                                                                    (p) => ({
+                                                                        ...p,
+                                                                        positions:
+                                                                            next,
+                                                                    }),
+                                                                );
+                                                            }}
+                                                        />
+                                                        <span>Sekarang</span>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
                         </div>
 
                         <div className="flex items-center gap-2">
@@ -933,6 +1485,22 @@ export default function HumanResourcesCmsPage({
                                             ...p,
                                             photo_file:
                                                 e.target.files?.[0] ?? null,
+                                            remove_photo: false,
+                                        }))
+                                    }
+                                />
+                                <CurrentImagePreview
+                                    imageUrl={editingStaff?.photo}
+                                    pendingFile={staffState.photo_file}
+                                    alt={staffState.name || 'Foto tendik'}
+                                    label="Foto tersimpan"
+                                    removeId="st-rm-photo"
+                                    removeChecked={staffState.remove_photo}
+                                    removeLabel="Hapus foto saat ini"
+                                    onRemoveChange={(checked) =>
+                                        setStaffState((p) => ({
+                                            ...p,
+                                            remove_photo: checked,
                                         }))
                                     }
                                 />
@@ -985,6 +1553,22 @@ export default function HumanResourcesCmsPage({
                             <strong>{deleteTarget?.title}</strong>?
                         </DialogDescription>
                     </DialogHeader>
+                    {deleteTarget && deleteTarget.heldPositions.length > 0 && (
+                        <div className="rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
+                            <p className="font-semibold">
+                                Orang ini sedang menjabat sebagai:
+                            </p>
+                            <ul className="mt-1 list-disc pl-5">
+                                {deleteTarget.heldPositions.map((title) => (
+                                    <li key={title}>{title}</li>
+                                ))}
+                            </ul>
+                            <p className="mt-1.5 text-xs">
+                                Jika dihapus, jabatan tersebut di Struktur
+                                Organisasi menjadi kosong.
+                            </p>
+                        </div>
+                    )}
                     <DialogFooter>
                         <Button
                             type="button"

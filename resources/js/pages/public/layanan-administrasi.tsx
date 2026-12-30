@@ -1,6 +1,5 @@
 import { Head } from '@inertiajs/react';
 import {
-    ArrowRight,
     Award,
     CheckCircle2,
     ChevronDown,
@@ -12,17 +11,11 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { Reveal } from '@/components/motion/reveal';
-import {
-    alurLayanan,
-    daftarLayanan,
-    portalTautan,
-    standarMutu,
-} from '@/data/layanan';
+import { alurLayanan, daftarLayanan, standarMutu } from '@/data/layanan';
 import { useLanguage } from '@/hooks/use-language';
 import {
     localizeAlurLayanan,
     localizeDaftarLayanan,
-    localizePortalTautan,
     localizeStandarMutu,
 } from '@/i18n/collections';
 import { parseGDriveUrl } from '@/lib/gdrive';
@@ -88,7 +81,6 @@ export type QualityStandardProp = {
 
 type Props = {
     initialTab?: TabType;
-    portals?: ServicePortalProp[] | null;
     flows?: ServiceFlowProp[] | null;
     services?: AdministrativeServiceProp[] | null;
     spmiProfile?: SpmiProfileProp | null;
@@ -97,7 +89,6 @@ type Props = {
 
 export default function LayananAdministrasi({
     initialTab = 'layanan',
-    portals,
     flows,
     services,
     spmiProfile,
@@ -114,26 +105,6 @@ export default function LayananAdministrasi({
             [id]: !prev[id],
         }));
     }
-
-    const localizedPortals = portals
-        ? portals.map((portal) => ({
-              id: portal.id,
-              name:
-                  language === 'en' && portal.nameEn
-                      ? portal.nameEn
-                      : portal.name,
-              description:
-                  language === 'en' && portal.descriptionEn
-                      ? portal.descriptionEn
-                      : portal.description,
-              url: portal.url,
-          }))
-        : localizePortalTautan(portalTautan, language).map((portal, idx) => ({
-              id: idx + 1,
-              name: portal.name,
-              description: portal.description,
-              url: portal.url,
-          }));
 
     const localizedAlur = flows
         ? flows.map((alur) => ({
@@ -321,58 +292,6 @@ export default function LayananAdministrasi({
                     {/* ============================================================== */}
                     {activeTab === 'layanan' && (
                         <div className="space-y-8 sm:space-y-10">
-                            {/* Portal Sistem Terintegrasi */}
-                            <section>
-                                <Reveal disableOnMobile>
-                                    <div className="mb-4 sm:mb-5">
-                                        <h2 className="text-xl leading-snug font-extrabold tracking-tight text-amber-600 sm:text-2xl md:text-3xl dark:text-brand-yellow">
-                                            {t(
-                                                'Portal Akademik & Kemahasiswaan',
-                                                'Academic & Student Portals',
-                                            )}
-                                        </h2>
-                                    </div>
-                                </Reveal>
-
-                                <div className="grid gap-3.5 sm:gap-6 md:grid-cols-3">
-                                    {localizedPortals.map((portal, idx) => (
-                                        <Reveal
-                                            disableOnMobile
-                                            key={portal.id}
-                                            delay={0.05 * idx}
-                                        >
-                                            <a
-                                                href={portal.url}
-                                                target="_blank"
-                                                rel="noreferrer"
-                                                className="group flex h-full flex-col justify-between rounded-2xl border border-border/80 bg-card p-4 shadow-sm transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10 sm:p-6"
-                                            >
-                                                <div>
-                                                    <div className="flex items-start justify-between gap-2">
-                                                        <h3 className="text-base font-bold text-foreground transition-colors group-hover:text-primary sm:text-lg">
-                                                            {portal.name}
-                                                        </h3>
-                                                        <ExternalLink className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" />
-                                                    </div>
-                                                    <p className="mt-1.5 text-[11px] leading-snug text-muted-foreground sm:mt-2 sm:text-xs sm:leading-relaxed">
-                                                        {portal.description}
-                                                    </p>
-                                                </div>
-                                                <div className="mt-5 flex items-center gap-1.5 text-xs font-bold text-primary">
-                                                    <span>
-                                                        {t(
-                                                            'Buka Portal',
-                                                            'Open Portal',
-                                                        )}
-                                                    </span>
-                                                    <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" />
-                                                </div>
-                                            </a>
-                                        </Reveal>
-                                    ))}
-                                </div>
-                            </section>
-
                             {/* Alur Prosedur Layanan 4 Langkah */}
                             <section>
                                 <Reveal disableOnMobile>

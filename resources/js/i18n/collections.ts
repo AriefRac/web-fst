@@ -1,6 +1,12 @@
-import type { AnnouncementItem } from '@/data/announcements';
-import type { DocumentItem } from '@/data/documents';
-import type { EventItem } from '@/data/events';
+import {
+    allAnnouncements as dummyAnnouncements,
+    type AnnouncementItem,
+} from '@/data/announcements';
+import {
+    allDocuments as dummyDocuments,
+    type DocumentItem,
+} from '@/data/documents';
+import { allEvents as dummyEvents, type EventItem } from '@/data/events';
 import type {
     alurLayanan,
     LayananItem,
@@ -8,8 +14,16 @@ import type {
     portalTautan,
     standarMutu,
 } from '@/data/layanan';
-import type { PostDetail } from '@/data/news';
+import { allPosts as dummyPosts, type PostDetail } from '@/data/news';
 import type { Language } from '@/hooks/use-language';
+
+function matchesDummyTitle(
+    list: readonly { id: number; title: string }[],
+    id: number,
+    title: string,
+): boolean {
+    return list.some((item) => item.id === id && item.title === title);
+}
 
 type PostEn = {
     title: string;
@@ -281,7 +295,11 @@ const postsEn: Record<number, PostEn> = {
 };
 
 export function hasStaticPostTranslation(post: PostDetail): boolean {
-    return Boolean((post.titleEn && post.contentEn) || postsEn[post.id]);
+    return Boolean(
+        (post.titleEn && post.contentEn) ||
+            (postsEn[post.id] &&
+                matchesDummyTitle(dummyPosts, post.id, post.title)),
+    );
 }
 
 export function localizePostDetail(
@@ -289,7 +307,9 @@ export function localizePostDetail(
     lang: Language,
 ): PostDetail {
     if (lang !== 'en') return post;
-    const tr = postsEn[post.id];
+    const tr = matchesDummyTitle(dummyPosts, post.id, post.title)
+        ? postsEn[post.id]
+        : undefined;
     return {
         ...post,
         title: post.titleEn || tr?.title || post.title,
@@ -381,7 +401,9 @@ export function hasStaticAnnouncementTranslation(
     item: AnnouncementItem,
 ): boolean {
     return Boolean(
-        (item.titleEn && item.contentEn) || announcementsEn[item.id],
+        (item.titleEn && item.contentEn) ||
+            (announcementsEn[item.id] &&
+                matchesDummyTitle(dummyAnnouncements, item.id, item.title)),
     );
 }
 
@@ -390,7 +412,9 @@ export function localizeAnnouncementItem(
     lang: Language,
 ): AnnouncementItem {
     if (lang !== 'en') return item;
-    const tr = announcementsEn[item.id];
+    const tr = matchesDummyTitle(dummyAnnouncements, item.id, item.title)
+        ? announcementsEn[item.id]
+        : undefined;
     return {
         ...item,
         title: item.titleEn || tr?.title || item.title,
@@ -457,12 +481,18 @@ const eventsEn: Record<number, EventEn> = {
 };
 
 export function hasStaticEventTranslation(item: EventItem): boolean {
-    return Boolean((item.titleEn && item.descriptionEn) || eventsEn[item.id]);
+    return Boolean(
+        (item.titleEn && item.descriptionEn) ||
+            (eventsEn[item.id] &&
+                matchesDummyTitle(dummyEvents, item.id, item.title)),
+    );
 }
 
 export function localizeEventItem(item: EventItem, lang: Language): EventItem {
     if (lang !== 'en') return item;
-    const tr = eventsEn[item.id];
+    const tr = matchesDummyTitle(dummyEvents, item.id, item.title)
+        ? eventsEn[item.id]
+        : undefined;
     return {
         ...item,
         title: item.titleEn || tr?.title || item.title,
@@ -523,7 +553,9 @@ const documentsEn: Record<number, { title: string; description: string }> = {
 
 export function hasStaticDocumentTranslation(item: DocumentItem): boolean {
     return Boolean(
-        (item.titleEn && item.descriptionEn) || documentsEn[item.id],
+        (item.titleEn && item.descriptionEn) ||
+            (documentsEn[item.id] &&
+                matchesDummyTitle(dummyDocuments, item.id, item.title)),
     );
 }
 
@@ -532,7 +564,9 @@ export function localizeDocumentItem(
     lang: Language,
 ): DocumentItem {
     if (lang !== 'en') return item;
-    const tr = documentsEn[item.id];
+    const tr = matchesDummyTitle(dummyDocuments, item.id, item.title)
+        ? documentsEn[item.id]
+        : undefined;
     return {
         ...item,
         title: item.titleEn || tr?.title || item.title,

@@ -14,6 +14,7 @@ use Illuminate\Support\Carbon;
  * @property string $file_type
  * @property string $file_size
  * @property string|null $file_path
+ * @property string|null $file_name
  * @property string|null $external_url
  * @property int $download_count
  * @property string|null $description
@@ -30,6 +31,7 @@ use Illuminate\Support\Carbon;
     'file_type',
     'file_size',
     'file_path',
+    'file_name',
     'external_url',
     'download_count',
     'description',
@@ -46,7 +48,7 @@ class Document extends Model
         'Akreditasi',
     ];
 
-    public const FILE_TYPES = ['PDF', 'DOCX', 'XLSX'];
+    public const FILE_TYPES = ['PDF', 'DOCX', 'XLSX', 'LINK'];
 
     protected $table = 'dokumen';
 
@@ -81,20 +83,24 @@ class Document extends Model
     public function toPublicArray(): array
     {
         $hasFile = $this->resolvedFileUrl() !== null;
+        $isExternal = $this->file_path === null && filled($this->external_url);
 
         return [
             'id' => $this->id,
             'title' => $this->title,
             'titleEn' => $this->title_en,
             'category' => $this->category,
-            'fileType' => in_array($this->file_type, self::FILE_TYPES, true) ? $this->file_type : 'PDF',
-            'fileSize' => $this->file_size ?: '—',
+            'fileType' => $isExternal
+                ? 'LINK'
+                : (in_array($this->file_type, self::FILE_TYPES, true) ? $this->file_type : 'PDF'),
+            'fileSize' => $isExternal ? '' : ($this->file_size ?: '—'),
             'downloadCount' => $this->download_count,
             'updatedAt' => ($this->published_at ?? $this->updated_at)?->format('Y-m-d') ?? now()->format('Y-m-d'),
             'description' => $this->description ?? '',
             'descriptionEn' => $this->description_en,
             'downloadUrl' => $hasFile ? route('dokumen.download', $this) : '',
             'hasFile' => $hasFile,
+            'isExternal' => $isExternal,
         ];
     }
 }

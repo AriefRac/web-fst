@@ -13,6 +13,10 @@ import {
     CategoryManagerDialog,
     type CmsCategoryItem,
 } from '@/components/cms/category-manager-dialog';
+import {
+    CurrentFileInfo,
+    CurrentImagePreview,
+} from '@/components/cms/current-asset-preview';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -45,6 +49,7 @@ type CmsAnnouncement = {
     attachmentName: string | null;
     attachmentSize: string | null;
     attachmentUrl: string | null;
+    thumbnail: string | null;
     isActive: boolean;
 };
 
@@ -82,10 +87,10 @@ export default function AnnouncementsCmsPage({
         is_pinned: false,
         published_at: '',
         valid_until: '',
-        summary: '',
         content: '',
         issuer: 'Dekanat FST',
         is_active: true,
+        thumbnail_file: null as File | null,
         attachment_file: null as File | null,
         remove_attachment: false,
     });
@@ -111,10 +116,10 @@ export default function AnnouncementsCmsPage({
             is_pinned: false,
             published_at: '',
             valid_until: '',
-            summary: '',
             content: '',
             issuer: 'Dekanat FST',
             is_active: true,
+            thumbnail_file: null,
             attachment_file: null,
             remove_attachment: false,
         });
@@ -131,10 +136,10 @@ export default function AnnouncementsCmsPage({
             is_pinned: item.isPinned,
             published_at: item.publishedAt,
             valid_until: item.validUntil,
-            summary: item.summary,
             content: item.content,
             issuer: item.issuer,
             is_active: item.isActive,
+            thumbnail_file: null,
             attachment_file: null,
             remove_attachment: false,
         });
@@ -157,10 +162,12 @@ export default function AnnouncementsCmsPage({
         if (formState.valid_until) {
             data.append('valid_until', formState.valid_until);
         }
-        data.append('summary', formState.summary);
         data.append('content', formState.content);
         data.append('issuer', formState.issuer);
         data.append('is_active', formState.is_active ? '1' : '0');
+        if (formState.thumbnail_file) {
+            data.append('thumbnail_file', formState.thumbnail_file);
+        }
         if (formState.attachment_file) {
             data.append('attachment_file', formState.attachment_file);
         }
@@ -260,16 +267,25 @@ export default function AnnouncementsCmsPage({
                                         className="transition-colors"
                                     >
                                         <td className="max-w-md px-4 py-3">
-                                            <p className="text-[15px] leading-snug font-semibold text-foreground">
-                                                {item.title}
-                                            </p>
-                                            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                                                {item.issuer}
-                                                {item.publishedAt
-                                                    ? ` · ${formatDate(item.publishedAt, 'id')}`
-                                                    : ''}
-                                            </p>
-                                            <div className="mt-1.5 flex flex-wrap gap-1.5">
+                                            <div className="flex items-start gap-3">
+                                                {item.thumbnail && (
+                                                    <img
+                                                        src={item.thumbnail}
+                                                        alt={item.title}
+                                                        className="size-11 shrink-0 rounded-lg border border-border object-cover"
+                                                    />
+                                                )}
+                                                <div className="min-w-0">
+                                                    <p className="text-[15px] leading-snug font-semibold text-foreground">
+                                                        {item.title}
+                                                    </p>
+                                                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                                                        {item.issuer}
+                                                        {item.publishedAt
+                                                            ? ` · ${formatDate(item.publishedAt, 'id')}`
+                                                            : ''}
+                                                    </p>
+                                                    <div className="mt-1.5 flex flex-wrap gap-1.5">
                                                 {item.isPinned && (
                                                     <Badge
                                                         variant="secondary"
@@ -288,6 +304,8 @@ export default function AnnouncementsCmsPage({
                                                         Penting
                                                     </Badge>
                                                 )}
+                                                    </div>
+                                                </div>
                                             </div>
                                         </td>
                                         <td className="px-4 py-3 text-muted-foreground">
@@ -489,20 +507,29 @@ export default function AnnouncementsCmsPage({
                         </div>
 
                         <div className="grid gap-1.5">
-                            <Label htmlFor="ann-summary">Ringkasan</Label>
-                            <textarea
-                                id="ann-summary"
-                                value={formState.summary}
+                            <Label htmlFor="ann-thumb">
+                                Gambar Thumbnail (wajib · JPG/PNG/WebP, maks. 5 MB)
+                            </Label>
+                            <Input
+                                id="ann-thumb"
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                required={!editing?.thumbnail}
                                 onChange={(e) =>
                                     setFormState((p) => ({
                                         ...p,
-                                        summary: e.target.value,
+                                        thumbnail_file:
+                                            e.target.files?.[0] ?? null,
                                     }))
                                 }
-                                required
-                                className={`${textareaClass} min-h-[72px]`}
                             />
-                            <InputError message={errors.summary} />
+                            <InputError message={errors.thumbnail_file} />
+                            <CurrentImagePreview
+                                imageUrl={editing?.thumbnail}
+                                pendingFile={formState.thumbnail_file}
+                                alt={formState.title || 'Thumbnail pengumuman'}
+                                label="Thumbnail tersimpan"
+                            />
                         </div>
 
                         <div className="grid gap-1.5">
@@ -542,28 +569,22 @@ export default function AnnouncementsCmsPage({
                                 }
                             />
                             <InputError message={errors.attachment_file} />
-                            {editing?.attachmentName && (
-                                <div className="mt-1 flex items-center gap-2">
-                                    <Checkbox
-                                        id="ann-rm-file"
-                                        checked={formState.remove_attachment}
-                                        onCheckedChange={(checked) =>
-                                            setFormState((p) => ({
-                                                ...p,
-                                                remove_attachment:
-                                                    checked === true,
-                                            }))
-                                        }
-                                    />
-                                    <Label
-                                        htmlFor="ann-rm-file"
-                                        className="text-xs font-normal"
-                                    >
-                                        Hapus lampiran saat ini (
-                                        {editing.attachmentName})
-                                    </Label>
-                                </div>
-                            )}
+                            <CurrentFileInfo
+                                fileUrl={editing?.attachmentUrl}
+                                fileName={editing?.attachmentName}
+                                fileSize={editing?.attachmentSize}
+                                pendingFile={formState.attachment_file}
+                                label="Lampiran tersimpan"
+                                removeId="ann-rm-file"
+                                removeChecked={formState.remove_attachment}
+                                removeLabel="Hapus lampiran saat ini"
+                                onRemoveChange={(checked) =>
+                                    setFormState((p) => ({
+                                        ...p,
+                                        remove_attachment: checked,
+                                    }))
+                                }
+                            />
                         </div>
 
                         <div className="flex flex-wrap gap-5">

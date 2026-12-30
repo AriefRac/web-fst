@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
     'description',
     'description_en',
     'document_path',
+    'document_name',
     'sort_order',
     'is_active',
 ])]

@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Clock, MapPin, Pin } from 'lucide-react';
+import { Bell, Clock, MapPin, Pin } from 'lucide-react';
 import { Reveal } from '@/components/motion/reveal';
 import { HeroSlider } from '@/components/public/hero-slider';
 import { PartnerMarquee } from '@/components/public/partner-marquee';
@@ -95,6 +95,19 @@ export default function Home({
         resolvedAnnouncements,
         language,
     );
+    const latestAnnouncement = localizedAnnouncements.reduce<
+        (typeof localizedAnnouncements)[number] | null
+    >((latest, item) => {
+        if (!latest) return item;
+        const itemTime = Date.parse(item.publishedAt) || 0;
+        const latestTime = Date.parse(latest.publishedAt) || 0;
+        if (itemTime > latestTime) return item;
+        if (itemTime === latestTime && Number(item.id) > Number(latest.id)) {
+            return item;
+        }
+        return latest;
+    }, null);
+    const latestAnnouncementId = latestAnnouncement?.id ?? null;
     const localizedEvents = useLocalizedEventSummaries(
         resolvedEvents,
         language,
@@ -236,41 +249,86 @@ export default function Home({
                     </Reveal>
                     <Reveal delay={0.08} y={16}>
                         <ul className="divide-y overflow-hidden rounded-2xl border">
-                            {localizedAnnouncements.map((item) => (
-                                <li key={item.id}>
-                                    <Link
-                                        href={`/pengumuman/${item.slug}`}
-                                        className="group flex items-start gap-2.5 border-l-[3px] border-transparent p-3 transition-colors hover:border-brand-yellow hover:bg-primary-soft/60 sm:gap-3 sm:p-4"
-                                    >
-                                        {item.isPinned ? (
-                                            <Pin className="mt-0.5 size-3.5 shrink-0 fill-brand-yellow text-brand-yellow sm:size-4" />
-                                        ) : (
-                                            <span className="size-3.5 shrink-0 sm:size-4" />
-                                        )}
-                                        <div className="min-w-0 flex-1">
-                                            <p className="text-xs leading-snug font-semibold transition-colors group-hover:text-primary sm:text-sm md:text-base">
-                                                {item.title}
-                                            </p>
-                                            <p className="mt-1 text-[10px] text-muted-foreground sm:text-xs">
-                                                {translateCategory(
-                                                    item.category,
-                                                    language,
-                                                )}{' '}
-                                                ·{' '}
-                                                {formatDate(
-                                                    item.publishedAt,
-                                                    language,
+                            {localizedAnnouncements.map((item) => {
+                                const isLatest =
+                                    item.id === latestAnnouncementId;
+
+                                return (
+                                    <li key={item.id}>
+                                        <Link
+                                            href={`/pengumuman/${item.slug}`}
+                                            className="group flex items-stretch border-l-[3px] border-transparent transition-colors hover:border-brand-yellow hover:bg-primary-soft/60"
+                                        >
+                                            <div className="flex min-w-0 flex-1 items-center gap-3 p-3 sm:gap-3.5 sm:p-4">
+                                                <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border/70 bg-primary-soft/60 sm:size-14">
+                                                    {item.thumbnail ? (
+                                                        <img
+                                                            src={item.thumbnail}
+                                                            alt={item.title}
+                                                            loading="lazy"
+                                                            className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                                        />
+                                                    ) : (
+                                                        <Bell className="size-5 text-primary/70" />
+                                                    )}
+                                                </div>
+                                                <div className="min-w-0 flex-1">
+                                                    <p className="text-xs leading-snug font-semibold transition-colors group-hover:text-primary sm:text-sm md:text-base">
+                                                        {item.title}
+                                                    </p>
+                                                    <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-muted-foreground sm:text-xs">
+                                                        {item.isPinned && (
+                                                            <Pin className="size-3 shrink-0 fill-brand-yellow text-brand-yellow" />
+                                                        )}
+                                                        <span>
+                                                            {translateCategory(
+                                                                item.category,
+                                                                language,
+                                                            )}{' '}
+                                                            ·{' '}
+                                                            {formatDate(
+                                                                item.publishedAt,
+                                                                language,
+                                                            )}
+                                                        </span>
+                                                    </p>
+                                                </div>
+                                                {item.priority ===
+                                                    'important' && (
+                                                    <Badge
+                                                        variant="destructive"
+                                                        className="shrink-0"
+                                                    >
+                                                        {t(
+                                                            'Penting',
+                                                            'Important',
+                                                        )}
+                                                    </Badge>
                                                 )}
-                                            </p>
-                                        </div>
-                                        {item.priority === 'important' && (
-                                            <Badge variant="destructive">
-                                                {t('Penting', 'Important')}
-                                            </Badge>
-                                        )}
-                                    </Link>
-                                </li>
-                            ))}
+                                            </div>
+                                            {isLatest && (
+                                                <div
+                                                    className="flex w-7 shrink-0 items-center justify-center bg-gradient-to-b from-amber-300 via-brand-yellow to-amber-500 px-1 py-1.5 shadow-inner sm:w-8"
+                                                    aria-label={t(
+                                                        'Terbaru',
+                                                        'Latest',
+                                                    )}
+                                                >
+                                                    <span
+                                                        className="text-[9px] font-extrabold tracking-[0.12em] text-amber-950 uppercase select-none sm:text-[10px]"
+                                                        style={{
+                                                            writingMode:
+                                                                'vertical-rl',
+                                                        }}
+                                                    >
+                                                        {t('TERBARU', 'LATEST')}
+                                                    </span>
+                                                </div>
+                                            )}
+                                        </Link>
+                                    </li>
+                                );
+                            })}
                         </ul>
                     </Reveal>
                 </div>

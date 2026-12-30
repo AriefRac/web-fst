@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ContentCategory;
 use App\Models\Facility;
+use App\Models\Lecturer;
 use App\Models\Partner;
 use App\Models\SiteSetting;
 use Illuminate\Http\RedirectResponse;
@@ -22,7 +23,7 @@ class FacultyProfileController extends Controller
 
         return Inertia::render('public/profil/sambutan-dekan', [
             'deanProfile' => $setting ? [
-                'name' => $setting->dean_name,
+                'name' => $setting->resolvedDeanName(),
                 'photo' => $setting->resolvedDeanPhotoUrl(),
                 'greeting' => $setting->dean_greeting ?? '',
                 'greetingEn' => $setting->dean_greeting_en ?? '',
@@ -41,6 +42,7 @@ class FacultyProfileController extends Controller
                 'missions' => $setting->about_mission ?? [],
                 'objectives' => $setting->about_objectives ?? [],
                 'timeline' => $setting->about_timeline ?? [],
+                'strategicTargets' => $setting->about_strategic_targets ?? [],
             ] : null,
         ]);
     }
@@ -103,6 +105,20 @@ class FacultyProfileController extends Controller
             ])
             ->all();
 
+        $lecturers = Schema::hasTable('dosen')
+            ? Lecturer::query()
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->get(['id', 'name', 'study_program', 'photo_path'])
+                ->map(fn (Lecturer $item): array => [
+                    'id' => $item->id,
+                    'name' => $item->name,
+                    'studyProgram' => $item->study_program,
+                    'photo' => $item->resolvedPhotoUrl(),
+                ])
+                ->all()
+            : [];
+
         return Inertia::render('cms/faculty-profile', [
             'settings' => [
                 'address' => $setting->address,
@@ -118,7 +134,8 @@ class FacultyProfileController extends Controller
                 'portalAkademikUrl' => $setting->portal_akademik_url,
                 'ppidUrl' => $setting->ppid_url,
                 'studentCount' => $setting->student_count,
-                'deanName' => $setting->dean_name,
+                'deanLecturerId' => $setting->dean_lecturer_id,
+                'deanName' => $setting->resolvedDeanName(),
                 'deanPhoto' => $setting->resolvedDeanPhotoUrl(),
                 'deanGreeting' => $setting->dean_greeting ?? '',
                 'profileVideoYoutubeId' => $setting->profile_video_youtube_id,
@@ -127,7 +144,9 @@ class FacultyProfileController extends Controller
                 'aboutMission' => $setting->about_mission ?? [],
                 'aboutObjectives' => $setting->about_objectives ?? [],
                 'aboutTimeline' => $setting->about_timeline ?? [],
+                'aboutStrategicTargets' => $setting->about_strategic_targets ?? [],
             ],
+            'lecturers' => $lecturers,
             'partners' => $partners,
             'facilities' => $facilities,
             'facilityCategories' => ContentCategory::keyedFor('fasilitas', Facility::CATEGORIES),
@@ -162,34 +181,26 @@ class FacultyProfileController extends Controller
     public function updateDeanProfile(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'dean_name' => ['required', 'string', 'max:200'],
+            'dean_lecturer_id' => ['required', 'integer', 'exists:dosen,id'],
             'dean_greeting' => ['required', 'string', 'max:8000'],
             'profile_video_youtube_id' => ['required', 'string', 'max:120'],
-            'dean_photo_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'remove_dean_photo' => ['sometimes', 'boolean'],
         ], [
-            'dean_photo_file.uploaded' => 'Gagal mengunggah foto dekan. Pastikan ukuran gambar maksimal 5 MB.',
-            'dean_photo_file.max' => 'Ukuran foto dekan maksimal 5 MB.',
+            'dean_lecturer_id.required' => 'Pilih Dekan dari data SDM terlebih dahulu.',
         ]);
 
         $setting = SiteSetting::query()->firstOrCreate([]);
+        $lecturer = Lecturer::query()->findOrFail($validated['dean_lecturer_id']);
         $youtubeId = $this->extractYoutubeId($validated['profile_video_youtube_id']);
 
-        $data = [
-            'dean_name' => $validated['dean_name'],
+        $this->deleteStoredFile($setting->dean_photo_path);
+
+        $setting->update([
+            'dean_lecturer_id' => $lecturer->id,
+            'dean_name' => $lecturer->name,
+            'dean_photo_path' => null,
             'dean_greeting' => $validated['dean_greeting'],
             'profile_video_youtube_id' => $youtubeId,
-        ];
-
-        if ($request->boolean('remove_dean_photo')) {
-            $this->deleteStoredFile($setting->dean_photo_path);
-            $data['dean_photo_path'] = null;
-        } elseif ($request->hasFile('dean_photo_file')) {
-            $this->deleteStoredFile($setting->dean_photo_path);
-            $data['dean_photo_path'] = '/storage/'.$request->file('dean_photo_file')->store('profil', 'public');
-        }
-
-        $setting->update($data);
+        ]);
 
         return back()->with('success', 'Sambutan Dekan dan video profil berhasil diperbarui.');
     }
@@ -199,19 +210,66 @@ class FacultyProfileController extends Controller
         $validated = $request->validate([
             'about_history' => ['required', 'string', 'max:10000'],
             'about_vision' => ['required', 'string', 'max:2000'],
+            'about_mission' => ['nullable', 'array'],
+            'about_mission.*' => ['nullable', 'string', 'max:1000'],
+            'about_objectives' => ['nullable', 'array'],
+            'about_objectives.*' => ['nullable', 'string', 'max:1000'],
+            'about_strategic_targets' => ['nullable', 'array'],
+            'about_strategic_targets.*' => ['nullable', 'string', 'max:1500'],
+            'about_timeline' => ['nullable', 'array'],
+            'about_timeline.*.year' => ['nullable', 'string', 'max:50'],
+            'about_timeline.*.title' => ['nullable', 'string', 'max:500'],
+            'about_timeline.*.description' => ['nullable', 'string', 'max:1000'],
             'about_mission_text' => ['nullable', 'string', 'max:5000'],
             'about_objectives_text' => ['nullable', 'string', 'max:5000'],
             'about_timeline_text' => ['nullable', 'string', 'max:5000'],
         ]);
 
+        $missions = $request->has('about_mission')
+            ? array_values(array_filter(array_map(fn ($v) => trim((string) $v), $validated['about_mission'] ?? []), fn ($v) => $v !== ''))
+            : $this->parseBulletLines($validated['about_mission_text'] ?? '');
+
+        $objectives = $request->has('about_objectives')
+            ? array_values(array_filter(array_map(fn ($v) => trim((string) $v), $validated['about_objectives'] ?? []), fn ($v) => $v !== ''))
+            : $this->parseBulletLines($validated['about_objectives_text'] ?? '');
+
+        $strategicTargets = $request->has('about_strategic_targets')
+            ? array_values(array_filter(array_map(fn ($v) => trim((string) $v), $validated['about_strategic_targets'] ?? []), fn ($v) => $v !== ''))
+            : null;
+
+        if ($request->has('about_timeline')) {
+            $timeline = [];
+            foreach ($validated['about_timeline'] ?? [] as $row) {
+                $year = trim((string) ($row['year'] ?? ''));
+                $title = trim((string) ($row['title'] ?? ''));
+                $description = trim((string) ($row['description'] ?? ''));
+                if ($year === '' && $title === '' && $description === '') {
+                    continue;
+                }
+                $timeline[] = [
+                    'year' => $year !== '' ? $year : '-',
+                    'title' => $title,
+                    'description' => $description,
+                ];
+            }
+        } else {
+            $timeline = $this->parseTimelineLines($validated['about_timeline_text'] ?? '');
+        }
+
         $setting = SiteSetting::query()->firstOrCreate([]);
-        $setting->update([
+        $payload = [
             'about_history' => $validated['about_history'],
             'about_vision' => $validated['about_vision'],
-            'about_mission' => $this->parseBulletLines($validated['about_mission_text'] ?? ''),
-            'about_objectives' => $this->parseBulletLines($validated['about_objectives_text'] ?? ''),
-            'about_timeline' => $this->parseTimelineLines($validated['about_timeline_text'] ?? ''),
-        ]);
+            'about_mission' => $missions,
+            'about_objectives' => $objectives,
+            'about_timeline' => $timeline,
+        ];
+
+        if ($strategicTargets !== null) {
+            $payload['about_strategic_targets'] = $strategicTargets;
+        }
+
+        $setting->update($payload);
 
         return back()->with('success', 'Informasi Sekilas FST berhasil diperbarui.');
     }
@@ -274,7 +332,8 @@ class FacultyProfileController extends Controller
         if ($request->hasFile('logo_file')) {
             $this->deleteStoredFile($partner->logo_path);
             $data['logo_path'] = '/storage/'.$request->file('logo_file')->store('mitra', 'public');
-        } elseif (! empty($validated['logo_path'])) {
+        } elseif (! empty($validated['logo_path']) && $validated['logo_path'] !== $partner->logo_path) {
+            $this->deleteStoredFile($partner->logo_path);
             $data['logo_path'] = $validated['logo_path'];
         }
 
@@ -327,7 +386,8 @@ class FacultyProfileController extends Controller
         if ($request->hasFile('image_file')) {
             $this->deleteStoredFile($facility->image_path);
             $data['image_path'] = '/storage/'.$request->file('image_file')->store('fasilitas', 'public');
-        } elseif (! empty($validated['image_path'])) {
+        } elseif (! empty($validated['image_path']) && $validated['image_path'] !== $facility->image_path) {
+            $this->deleteStoredFile($facility->image_path);
             $data['image_path'] = $validated['image_path'];
         }
 

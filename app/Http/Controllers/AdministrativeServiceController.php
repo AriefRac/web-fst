@@ -18,6 +18,32 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class AdministrativeServiceController extends Controller
 {
+    public function portals(): Response
+    {
+        $portals = null;
+
+        if (Schema::hasTable('portal_layanan')) {
+            $portals = ServicePortal::query()
+                ->where('is_active', true)
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get()
+                ->map(fn (ServicePortal $portal): array => [
+                    'id' => $portal->id,
+                    'name' => $portal->name,
+                    'nameEn' => $portal->name_en,
+                    'description' => $portal->description,
+                    'descriptionEn' => $portal->description_en,
+                    'url' => $portal->url,
+                ])
+                ->all();
+        }
+
+        return Inertia::render('public/portal-akademik', [
+            'portals' => $portals,
+        ]);
+    }
+
     public function index(Request $request): Response
     {
         $initialTab = $request->query('tab') === 'mutu' ? 'mutu' : 'layanan';
@@ -128,7 +154,6 @@ class AdministrativeServiceController extends Controller
 
         return Inertia::render('public/layanan-administrasi', [
             'initialTab' => $initialTab,
-            'portals' => $portals,
             'flows' => $flows,
             'services' => $services,
             'spmiProfile' => $spmiProfile,
@@ -136,7 +161,7 @@ class AdministrativeServiceController extends Controller
         ]);
     }
 
-    public function adminIndex(): Response
+    public function adminPortals(): Response
     {
         $portals = ServicePortal::query()
             ->orderBy('sort_order')
@@ -152,6 +177,13 @@ class AdministrativeServiceController extends Controller
             ])
             ->all();
 
+        return Inertia::render('cms/academic-portals', [
+            'portals' => $portals,
+        ]);
+    }
+
+    public function adminIndex(): Response
+    {
         $flows = ServiceFlow::query()
             ->orderBy('sort_order')
             ->orderBy('step')
@@ -204,6 +236,7 @@ class AdministrativeServiceController extends Controller
                 'title' => $st->title,
                 'description' => $st->description,
                 'documentPath' => $st->document_path ?? '',
+                'documentName' => $st->document_name ?: ($st->document_path && ! Str::startsWith($st->document_path, ['http://', 'https://', '/']) ? basename($st->document_path) : null),
                 'documentUrl' => $this->resolveDocumentUrl($st->document_path),
                 'sortOrder' => $st->sort_order,
                 'isActive' => $st->is_active,
@@ -211,7 +244,6 @@ class AdministrativeServiceController extends Controller
             ->all();
 
         return Inertia::render('cms/administrative-services', [
-            'portals' => $portals,
             'flows' => $flows,
             'services' => $services,
             'spmiProfile' => $spmiProfile,
@@ -442,9 +474,12 @@ class AdministrativeServiceController extends Controller
         ]);
 
         $documentPath = null;
+        $documentName = null;
 
         if ($request->hasFile('document_file')) {
-            $documentPath = $request->file('document_file')->store('quality-standards', 'public');
+            $file = $request->file('document_file');
+            $documentPath = $file->store('quality-standards', 'public');
+            $documentName = $file->getClientOriginalName();
         } elseif (! empty($validated['document_url'])) {
             $documentPath = trim((string) $validated['document_url']);
         }
@@ -455,6 +490,7 @@ class AdministrativeServiceController extends Controller
             'description' => $validated['description'],
             'description_en' => $validated['description_en'] ?? null,
             'document_path' => $documentPath,
+            'document_name' => $documentName,
             'sort_order' => $validated['sort_order'] ?? 0,
             'is_active' => $validated['is_active'] ?? true,
         ]);
@@ -477,25 +513,34 @@ class AdministrativeServiceController extends Controller
         ]);
 
         $documentPath = $qualityStandard->document_path;
+        $documentName = $qualityStandard->document_name;
 
         if ($request->boolean('remove_document')) {
             $this->deleteStoredDocument($documentPath);
             $documentPath = null;
+            $documentName = null;
         } elseif ($request->hasFile('document_file')) {
             $this->deleteStoredDocument($documentPath);
-            $documentPath = $request->file('document_file')->store('quality-standards', 'public');
+            $file = $request->file('document_file');
+            $documentPath = $file->store('quality-standards', 'public');
+            $documentName = $file->getClientOriginalName();
         } elseif (array_key_exists('document_url', $validated)) {
             $url = trim((string) ($validated['document_url'] ?? ''));
             if ($url !== '' && $url !== $documentPath) {
                 $this->deleteStoredDocument($documentPath);
                 $documentPath = $url;
+                $documentName = null;
             } elseif ($url === '' && $request->has('document_url')) {
                 $this->deleteStoredDocument($documentPath);
                 $documentPath = null;
+                $documentName = null;
             }
         }
 
-        $payload = ['document_path' => $documentPath];
+        $payload = [
+            'document_path' => $documentPath,
+            'document_name' => $documentName,
+        ];
 
         foreach (['title', 'title_en', 'description', 'description_en', 'sort_order', 'is_active'] as $field) {
             if (array_key_exists($field, $validated)) {

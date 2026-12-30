@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Lecturer;
 use App\Models\OrgDivision;
 use App\Models\OrgPositionSlot;
+use App\Models\SiteSetting;
 use App\Models\StaffMember;
 use App\Support\SortOrderShift;
 use Illuminate\Http\RedirectResponse;
@@ -61,6 +62,7 @@ class OrganizationStructureController extends Controller
             'dbDivisions' => $divisions,
             'dbSlots' => $slots,
             'dbLecturers' => $lecturers,
+            'chartImage' => SiteSetting::current()?->resolvedOrgChartImageUrl(),
         ]);
     }
 
@@ -75,10 +77,6 @@ class OrganizationStructureController extends Controller
                 'code' => $item->code,
                 'name' => $item->name,
                 'taskDescription' => $item->task_description ?? '',
-                'tierLevel' => $item->tier_level,
-                'parentDivisionCode' => $item->parent_division_code ?? '',
-                'parentSlotCode' => $item->parent_slot_code ?? '',
-                'themeColor' => $item->theme_color ?? 'blue',
                 'sortOrder' => $item->sort_order,
                 'isActive' => $item->is_active,
             ])
@@ -99,10 +97,7 @@ class OrganizationStructureController extends Controller
                     'id' => $item->id,
                     'slotCode' => $item->slot_code,
                     'title' => $item->title,
-                    'shortTitle' => $item->short_title ?? '',
-                    'tierLevel' => $item->tier_level,
                     'divisionCode' => $item->division_code,
-                    'branch' => $item->branch,
                     'parentSlotCode' => $item->parent_slot_code ?? '',
                     'studyProgram' => $item->study_program ?? '',
                     'prodiRole' => $item->prodi_role ?? '',
@@ -145,9 +140,8 @@ class OrganizationStructureController extends Controller
         return Inertia::render('cms/org-structure', [
             'divisions' => $divisions,
             'slots' => $slots,
-            'branches' => OrgPositionSlot::BRANCHES,
-            'themeColors' => OrgDivision::THEME_COLORS,
             'studyPrograms' => Lecturer::STUDY_PROGRAMS,
+            'chartImage' => SiteSetting::current()?->resolvedOrgChartImageUrl(),
             'personnel' => [
                 'lecturers' => $lecturers,
                 'staffMembers' => $staffMembers,
@@ -155,12 +149,42 @@ class OrganizationStructureController extends Controller
         ]);
     }
 
+    public function updateChartImage(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'chart_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            'remove_chart_image' => ['sometimes', 'boolean'],
+        ], [
+            'chart_image.uploaded' => 'Gagal mengunggah gambar bagan. Pastikan ukuran gambar maksimal 10 MB.',
+            'chart_image.max' => 'Ukuran gambar bagan maksimal 10 MB.',
+        ]);
+
+        $setting = SiteSetting::query()->firstOrCreate([]);
+
+        if ($request->boolean('remove_chart_image')) {
+            $this->deleteStoredFile($setting->org_chart_image_path);
+            $setting->update(['org_chart_image_path' => null]);
+
+            return back()->with('success', 'Gambar bagan struktur organisasi berhasil dihapus.');
+        }
+
+        if ($request->hasFile('chart_image')) {
+            $this->deleteStoredFile($setting->org_chart_image_path);
+            $path = '/storage/'.$request->file('chart_image')->store('struktur/bagan', 'public');
+            $setting->update(['org_chart_image_path' => $path]);
+
+            return back()->with('success', 'Gambar bagan struktur organisasi berhasil diperbarui.');
+        }
+
+        return back();
+    }
+
     public function storeDivision(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:160'],
             'task_description' => ['nullable', 'string', 'max:1000'],
-            'tier_level' => ['required', 'integer', 'min:1', 'max:5'],
+            'tier_level' => ['nullable', 'integer', 'min:1', 'max:5'],
             'parent_division_code' => ['nullable', 'string', 'max:80'],
             'parent_slot_code' => ['nullable', 'string', 'max:80'],
             'theme_color' => ['nullable', 'string', Rule::in(OrgDivision::THEME_COLORS)],
@@ -178,7 +202,7 @@ class OrganizationStructureController extends Controller
                 'code' => $code,
                 'name' => $validated['name'],
                 'task_description' => ($validated['task_description'] ?? '') ?: null,
-                'tier_level' => (int) $validated['tier_level'],
+                'tier_level' => (int) ($validated['tier_level'] ?? 2),
                 'parent_division_code' => ($validated['parent_division_code'] ?? '') ?: null,
                 'parent_slot_code' => ($validated['parent_slot_code'] ?? '') ?: null,
                 'theme_color' => ($validated['theme_color'] ?? '') ?: 'blue',
@@ -195,7 +219,7 @@ class OrganizationStructureController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:160'],
             'task_description' => ['nullable', 'string', 'max:1000'],
-            'tier_level' => ['required', 'integer', 'min:1', 'max:5'],
+            'tier_level' => ['nullable', 'integer', 'min:1', 'max:5'],
             'parent_division_code' => ['nullable', 'string', 'max:80'],
             'parent_slot_code' => ['nullable', 'string', 'max:80'],
             'theme_color' => ['nullable', 'string', Rule::in(OrgDivision::THEME_COLORS)],
@@ -211,10 +235,14 @@ class OrganizationStructureController extends Controller
             $orgDivision->update([
                 'name' => $validated['name'],
                 'task_description' => ($validated['task_description'] ?? '') ?: null,
-                'tier_level' => (int) $validated['tier_level'],
-                'parent_division_code' => ($validated['parent_division_code'] ?? '') ?: null,
-                'parent_slot_code' => ($validated['parent_slot_code'] ?? '') ?: null,
-                'theme_color' => ($validated['theme_color'] ?? '') ?: 'blue',
+                'tier_level' => (int) ($validated['tier_level'] ?? $orgDivision->tier_level),
+                'parent_division_code' => array_key_exists('parent_division_code', $validated)
+                    ? (($validated['parent_division_code'] ?? '') ?: null)
+                    : $orgDivision->parent_division_code,
+                'parent_slot_code' => array_key_exists('parent_slot_code', $validated)
+                    ? (($validated['parent_slot_code'] ?? '') ?: null)
+                    : $orgDivision->parent_slot_code,
+                'theme_color' => ($validated['theme_color'] ?? '') ?: ($orgDivision->theme_color ?? 'blue'),
                 'sort_order' => $resolvedOrder,
                 'is_active' => (bool) ($validated['is_active'] ?? true),
             ]);
@@ -238,18 +266,22 @@ class OrganizationStructureController extends Controller
         $validated = $this->validateSlot($request);
         $holderData = $this->resolveHolderColumns($validated['holder_key'] ?? null);
         $requestedOrder = (int) ($validated['sort_order'] ?? 0);
+        $parentSlotCode = ($validated['parent_slot_code'] ?? '') ?: null;
+        $tierLevel = isset($validated['tier_level'])
+            ? (int) $validated['tier_level']
+            : ($parentSlotCode !== null ? 2 : 1);
 
-        DB::transaction(function () use ($validated, $holderData, $requestedOrder): void {
+        DB::transaction(function () use ($validated, $holderData, $requestedOrder, $parentSlotCode, $tierLevel): void {
             $resolvedOrder = SortOrderShift::reserve(OrgPositionSlot::query(), $requestedOrder);
 
             OrgPositionSlot::query()->create([
                 'slot_code' => $this->uniqueSlotCode($validated['title']),
                 'title' => $validated['title'],
                 'short_title' => ($validated['short_title'] ?? '') ?: null,
-                'tier_level' => (int) $validated['tier_level'],
+                'tier_level' => $tierLevel,
                 'division_code' => $validated['division_code'],
-                'branch' => $validated['branch'],
-                'parent_slot_code' => ($validated['parent_slot_code'] ?? '') ?: null,
+                'branch' => $this->resolveBranch($validated),
+                'parent_slot_code' => $parentSlotCode,
                 'study_program' => ($validated['study_program'] ?? '') ?: null,
                 'prodi_role' => ($validated['prodi_role'] ?? '') ?: null,
                 ...$holderData,
@@ -267,13 +299,20 @@ class OrganizationStructureController extends Controller
         $holderData = $this->resolveHolderColumns($validated['holder_key'] ?? null);
         $this->deleteStoredFile($orgPositionSlot->holder_photo_path);
 
+        $parentSlotCode = ($validated['parent_slot_code'] ?? '') ?: null;
+        $tierLevel = isset($validated['tier_level'])
+            ? (int) $validated['tier_level']
+            : ($parentSlotCode !== null ? 2 : 1);
+
         $data = [
             'title' => $validated['title'],
-            'short_title' => ($validated['short_title'] ?? '') ?: null,
-            'tier_level' => (int) $validated['tier_level'],
+            'short_title' => array_key_exists('short_title', $validated)
+                ? (($validated['short_title'] ?? '') ?: null)
+                : $orgPositionSlot->short_title,
+            'tier_level' => $tierLevel,
             'division_code' => $validated['division_code'],
-            'branch' => $validated['branch'],
-            'parent_slot_code' => ($validated['parent_slot_code'] ?? '') ?: null,
+            'branch' => $this->resolveBranch($validated, $orgPositionSlot->branch),
+            'parent_slot_code' => $parentSlotCode,
             'study_program' => ($validated['study_program'] ?? '') ?: null,
             'prodi_role' => ($validated['prodi_role'] ?? '') ?: null,
             ...$holderData,
@@ -311,9 +350,9 @@ class OrganizationStructureController extends Controller
         return $request->validate([
             'title' => ['required', 'string', 'max:200'],
             'short_title' => ['nullable', 'string', 'max:100'],
-            'tier_level' => ['required', 'integer', 'min:1', 'max:5'],
+            'tier_level' => ['nullable', 'integer', 'min:1', 'max:5'],
             'division_code' => ['required', 'string', 'max:80'],
-            'branch' => ['required', 'string', Rule::in(array_keys(OrgPositionSlot::BRANCHES))],
+            'branch' => ['nullable', 'string', Rule::in(array_keys(OrgPositionSlot::BRANCHES))],
             'parent_slot_code' => ['nullable', 'string', 'max:80'],
             'study_program' => ['nullable', 'string', 'max:100'],
             'prodi_role' => ['nullable', 'string', Rule::in(['Ketua', 'Sekretaris'])],
@@ -323,6 +362,30 @@ class OrganizationStructureController extends Controller
         ], [
             'holder_key.regex' => 'Pilihan pejabat SDM tidak valid.',
         ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     */
+    private function resolveBranch(array $validated, ?string $fallback = null): string
+    {
+        $explicit = (string) ($validated['branch'] ?? '');
+        if ($explicit !== '') {
+            return $explicit;
+        }
+
+        if ($fallback !== null && $fallback !== '') {
+            return $fallback;
+        }
+
+        return match ($validated['division_code'] ?? '') {
+            'dekanat' => 'dekan',
+            'program-studi' => 'prodi',
+            'laboratorium' => 'laboratorium',
+            'tata-usaha' => 'tata-usaha',
+            'jabatan-fungsional' => 'fungsional',
+            default => 'prodi',
+        };
     }
 
     /**

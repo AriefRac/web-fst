@@ -26,7 +26,6 @@ import { localizeLecturer } from '@/i18n/dummy-content';
 import {
     DEFAULT_AVATAR_SILHOUETTE as DEFAULT_LECTURER_PHOTO,
     programBadgeClasses,
-    programPhotoBgClasses,
 } from '@/lib/program-theme';
 import { cn } from '@/lib/utils';
 
@@ -221,12 +220,7 @@ export function DosenDirectorySection({
                                                 `Lihat detail ${lecturer.name}`,
                                                 `View details for ${lecturer.name}`,
                                             )}
-                                            className={cn(
-                                                'relative block aspect-square w-full cursor-pointer overflow-hidden text-left focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none focus-visible:ring-inset',
-                                                programPhotoBgClasses[
-                                                lecturer.studyProgram
-                                                ] ?? 'bg-primary-soft',
-                                            )}
+                                            className="relative block aspect-square w-full cursor-pointer overflow-hidden bg-gradient-to-b from-white to-primary-soft text-left focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none focus-visible:ring-inset dark:from-neutral-900 dark:to-primary/25"
                                         >
                                             <img
                                                 src={
@@ -319,14 +313,7 @@ export function DosenDirectorySection({
                         <div>
                             {/* Header profil dalam modal */}
                             <div className="flex flex-col gap-5 border-b-2 border-neutral-200 bg-muted/30 p-6 sm:flex-row sm:items-center dark:border-neutral-800 dark:bg-neutral-900/60">
-                                <div
-                                    className={cn(
-                                        'w-28 shrink-0 overflow-hidden rounded-xl border-2 border-neutral-300 sm:w-32 dark:border-neutral-700',
-                                        programPhotoBgClasses[
-                                        selectedLecturer.studyProgram
-                                        ] ?? 'bg-primary-soft',
-                                    )}
-                                >
+                                <div className="w-28 shrink-0 overflow-hidden rounded-xl border-2 border-neutral-300 bg-gradient-to-b from-white to-primary-soft sm:w-32 dark:border-neutral-700 dark:from-neutral-900 dark:to-primary/25">
                                     <img
                                         src={
                                             selectedLecturer.photo ||

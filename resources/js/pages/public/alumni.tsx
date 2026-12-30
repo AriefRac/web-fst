@@ -1,9 +1,13 @@
 import { Head } from '@inertiajs/react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { AnimatedTestimonials } from '@/components/public/animated-testimonials';
 import { PageHeader } from '@/components/public/page-header';
 import { alumniTestimonials as dummyAlumni } from '@/data/dummy';
 import { site } from '@/data/site';
+import {
+    useAutoTranslateEntries,
+    type AutoTranslateEntry,
+} from '@/hooks/use-auto-translate';
 import { useLanguage } from '@/hooks/use-language';
 import { translateStudyProgram } from '@/i18n/core';
 import { cn } from '@/lib/utils';
@@ -23,9 +27,28 @@ export default function Alumni({
 }: {
     testimonials?: AlumniTestimonial[] | null;
 }) {
-    const alumniTestimonials =
+    const sourceTestimonials =
         testimonials && testimonials.length > 0 ? testimonials : dummyAlumni;
     const { language, t } = useLanguage();
+    const pendingEntries = useMemo<AutoTranslateEntry[]>(() => {
+        if (language !== 'en') return [];
+        return sourceTestimonials.map((item) => ({
+            key: `alumni:${item.id}:msg`,
+            text: item.message,
+        }));
+    }, [language, sourceTestimonials]);
+    const autoMap = useAutoTranslateEntries(pendingEntries, language);
+    const alumniTestimonials = useMemo(
+        () =>
+            sourceTestimonials.map((item) => ({
+                ...item,
+                message:
+                    language === 'en'
+                        ? (autoMap[`alumni:${item.id}:msg`] ?? item.message)
+                        : item.message,
+            })),
+        [autoMap, language, sourceTestimonials],
+    );
     const [activeProdi, setActiveProdi] = useState<string>('Semua');
     const [activeIndex, setActiveIndex] = useState(0);
 

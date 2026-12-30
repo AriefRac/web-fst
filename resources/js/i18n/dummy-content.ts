@@ -1,3 +1,9 @@
+import {
+    announcements as dummyAnnouncements,
+    latestPosts as dummyLatestPosts,
+    scholarships as dummyScholarships,
+    upcomingEvents as dummyUpcomingEvents,
+} from '@/data/dummy';
 import type { Language } from '@/hooks/use-language';
 import {
     translateAccreditation,
@@ -81,8 +87,20 @@ const postSummaryEn: Record<number, { title: string; excerpt: string }> = {
     },
 };
 
+function matchesDummyTitle(
+    list: readonly { id: number; title: string }[],
+    id: number,
+    title: string,
+): boolean {
+    return list.some((item) => item.id === id && item.title === title);
+}
+
 export function hasStaticPostSummaryTranslation(post: PostSummary): boolean {
-    return Boolean(post.titleEn || postSummaryEn[post.id]);
+    return Boolean(
+        post.titleEn ||
+            (postSummaryEn[post.id] &&
+                matchesDummyTitle(dummyLatestPosts, post.id, post.title)),
+    );
 }
 
 export function localizePostSummary(
@@ -90,7 +108,9 @@ export function localizePostSummary(
     lang: Language,
 ): PostSummary {
     if (lang !== 'en') return post;
-    const tr = postSummaryEn[post.id];
+    const tr = matchesDummyTitle(dummyLatestPosts, post.id, post.title)
+        ? postSummaryEn[post.id]
+        : undefined;
     return {
         ...post,
         title: post.titleEn || tr?.title || post.title,
@@ -108,7 +128,11 @@ const announcementSummaryEn: Record<number, string> = {
 export function hasStaticAnnouncementSummaryTranslation(
     item: AnnouncementSummary,
 ): boolean {
-    return Boolean(item.titleEn || announcementSummaryEn[item.id]);
+    return Boolean(
+        item.titleEn ||
+            (announcementSummaryEn[item.id] &&
+                matchesDummyTitle(dummyAnnouncements, item.id, item.title)),
+    );
 }
 
 export function localizeAnnouncementSummary(
@@ -116,9 +140,12 @@ export function localizeAnnouncementSummary(
     lang: Language,
 ): AnnouncementSummary {
     if (lang !== 'en') return item;
+    const tr = matchesDummyTitle(dummyAnnouncements, item.id, item.title)
+        ? announcementSummaryEn[item.id]
+        : undefined;
     return {
         ...item,
-        title: item.titleEn || announcementSummaryEn[item.id] || item.title,
+        title: item.titleEn || tr || item.title,
     };
 }
 
@@ -138,7 +165,11 @@ const eventSummaryEn: Record<number, { title: string; venue?: string }> = {
 };
 
 export function hasStaticEventSummaryTranslation(event: EventSummary): boolean {
-    return Boolean(event.titleEn || eventSummaryEn[event.id]);
+    return Boolean(
+        event.titleEn ||
+            (eventSummaryEn[event.id] &&
+                matchesDummyTitle(dummyUpcomingEvents, event.id, event.title)),
+    );
 }
 
 export function localizeEventSummary(
@@ -146,7 +177,9 @@ export function localizeEventSummary(
     lang: Language,
 ): EventSummary {
     if (lang !== 'en') return event;
-    const tr = eventSummaryEn[event.id];
+    const tr = matchesDummyTitle(dummyUpcomingEvents, event.id, event.title)
+        ? eventSummaryEn[event.id]
+        : undefined;
     return {
         ...event,
         title: event.titleEn || tr?.title || event.title,
@@ -226,7 +259,11 @@ const scholarshipEn: Record<
 export function hasStaticScholarshipTranslation(
     item: ScholarshipSummary,
 ): boolean {
-    return Boolean(item.titleEn || scholarshipEn[item.id]);
+    return Boolean(
+        item.titleEn ||
+            (scholarshipEn[item.id] &&
+                matchesDummyTitle(dummyScholarships, item.id, item.title)),
+    );
 }
 
 export function localizeScholarship(
@@ -234,7 +271,9 @@ export function localizeScholarship(
     lang: Language,
 ): ScholarshipSummary {
     if (lang !== 'en') return item;
-    const tr = scholarshipEn[item.id];
+    const tr = matchesDummyTitle(dummyScholarships, item.id, item.title)
+        ? scholarshipEn[item.id]
+        : undefined;
     return {
         ...item,
         title: item.titleEn || tr?.title || item.title,

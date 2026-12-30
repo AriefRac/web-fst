@@ -75,7 +75,10 @@ export const publicNav: NavItem[] = [
             { label: 'Kalender Akademik', href: '/kalender' },
             { label: 'Panduan Akademik', href: '/panduan-akademik' },
             { label: 'Beasiswa', href: '/beasiswa' },
-            { label: 'Portal Akademik', href: site.links.portalAkademik },
+            {
+                label: 'Portal Akademik & Kemahasiswaan',
+                href: '/portal-akademik',
+            },
             {
                 label: 'Penerimaan Mahasiswa Baru (PMB)',
                 href: site.links.pmb,

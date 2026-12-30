@@ -117,7 +117,7 @@ export default function SumberDayaManusia({
                                         key={staff.id}
                                         className="overflow-hidden rounded-2xl border border-border bg-card shadow-xs"
                                     >
-                                        <div className="aspect-[4/4.3] bg-primary-soft/60">
+                                        <div className="aspect-[4/4.3] bg-gradient-to-b from-white to-primary-soft dark:from-neutral-900 dark:to-primary/25">
                                             <img
                                                 src={
                                                     staff.photo ||

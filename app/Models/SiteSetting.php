@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -22,6 +23,7 @@ use Illuminate\Support\Facades\Schema;
  * @property string $ppid_url
  * @property int $student_count
  * @property string $dean_name
+ * @property int|null $dean_lecturer_id
  * @property string|null $dean_photo_path
  * @property string|null $dean_greeting
  * @property string|null $dean_greeting_en
@@ -31,6 +33,8 @@ use Illuminate\Support\Facades\Schema;
  * @property list<string>|null $about_mission
  * @property list<string>|null $about_objectives
  * @property list<array{year: string, title: string, description: string}>|null $about_timeline
+ * @property list<string>|null $about_strategic_targets
+ * @property string|null $org_chart_image_path
  */
 #[Fillable([
     'address',
@@ -47,6 +51,7 @@ use Illuminate\Support\Facades\Schema;
     'ppid_url',
     'student_count',
     'dean_name',
+    'dean_lecturer_id',
     'dean_photo_path',
     'dean_greeting',
     'dean_greeting_en',
@@ -56,6 +61,8 @@ use Illuminate\Support\Facades\Schema;
     'about_mission',
     'about_objectives',
     'about_timeline',
+    'about_strategic_targets',
+    'org_chart_image_path',
 ])]
 class SiteSetting extends Model
 {
@@ -71,6 +78,7 @@ class SiteSetting extends Model
             'about_mission' => 'array',
             'about_objectives' => 'array',
             'about_timeline' => 'array',
+            'about_strategic_targets' => 'array',
         ];
     }
 
@@ -83,13 +91,45 @@ class SiteSetting extends Model
         return self::query()->first();
     }
 
-    public function resolvedDeanPhotoUrl(): ?string
+    public function deanLecturer(): BelongsTo
     {
-        if (! $this->dean_photo_path) {
-            return null;
+        return $this->belongsTo(Lecturer::class, 'dean_lecturer_id');
+    }
+
+    public function resolvedDeanName(): string
+    {
+        if ($this->dean_lecturer_id !== null) {
+            $this->loadMissing('deanLecturer');
+            if ($this->deanLecturer !== null) {
+                return $this->deanLecturer->name;
+            }
         }
 
-        $path = $this->dean_photo_path;
+        return $this->dean_name;
+    }
+
+    public function resolvedDeanPhotoUrl(): ?string
+    {
+        if ($this->dean_lecturer_id !== null) {
+            $this->loadMissing('deanLecturer');
+            if ($this->deanLecturer !== null) {
+                return $this->deanLecturer->resolvedPhotoUrl();
+            }
+        }
+
+        return $this->resolvePublicAssetUrl($this->dean_photo_path);
+    }
+
+    public function resolvedOrgChartImageUrl(): ?string
+    {
+        return $this->resolvePublicAssetUrl($this->org_chart_image_path);
+    }
+
+    private function resolvePublicAssetUrl(?string $path): ?string
+    {
+        if (! $path) {
+            return null;
+        }
 
         if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '/')) {
             return $path;
@@ -128,7 +168,7 @@ class SiteSetting extends Model
             ],
             'studentCount' => $this->student_count,
             'dean' => [
-                'name' => $this->dean_name,
+                'name' => $this->resolvedDeanName(),
                 'photo' => $this->resolvedDeanPhotoUrl(),
                 'greeting' => $this->dean_greeting ?? '',
                 'greetingEn' => $this->dean_greeting_en ?? '',

@@ -2,12 +2,43 @@ import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { XIcon } from "lucide-react"
 import * as React from "react"
 
+import { useUnsavedChanges } from "@/components/cms/unsaved-changes-guard"
 import { cn } from "@/lib/utils"
 
+const DialogContentRefContext =
+  React.createContext<React.MutableRefObject<HTMLDivElement | null> | null>(null)
+
 function Dialog({
+  open,
+  onOpenChange,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Root>) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+  const contentElRef = React.useRef<HTMLDivElement | null>(null)
+  const unsavedChanges = useUnsavedChanges()
+
+  const handleOpenChange = React.useCallback(
+    (nextOpen: boolean) => {
+      if (!nextOpen && open && unsavedChanges) {
+        unsavedChanges.confirmCloseDialog(contentElRef.current, () => {
+          onOpenChange?.(false)
+        })
+        return
+      }
+      onOpenChange?.(nextOpen)
+    },
+    [open, onOpenChange, unsavedChanges]
+  )
+
+  return (
+    <DialogContentRefContext.Provider value={contentElRef}>
+      <DialogPrimitive.Root
+        data-slot="dialog"
+        open={open}
+        onOpenChange={onOpenChange ? handleOpenChange : undefined}
+        {...props}
+      />
+    </DialogContentRefContext.Provider>
+  )
 }
 
 function DialogTrigger({
@@ -49,10 +80,17 @@ function DialogContent({
   children,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content>) {
+  const contentElRef = React.useContext(DialogContentRefContext)
+
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
       <DialogPrimitive.Content
+        ref={(node) => {
+          if (contentElRef) {
+            contentElRef.current = node
+          }
+        }}
         data-slot="dialog-content"
         className={cn(
           "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border p-6 shadow-lg duration-200 sm:max-w-lg",

@@ -72,36 +72,6 @@ return new class extends Migration
             }
         }
 
-        if (Schema::hasTable('tenaga_kependidikan') && DB::table('tenaga_kependidikan')->count() === 0) {
-            $staffSeed = [
-                ['name' => 'Lilis, S.E.', 'position' => 'Kepala Subbagian Tata Usaha & Umum', 'unit' => 'Subbagian Tata Usaha'],
-                ['name' => 'M. Dzaky Alfawwaz, S.Si.', 'position' => 'Pranata Laboratorium Pendidikan', 'unit' => 'Unit Laboratorium'],
-                ['name' => 'Mardianto, S.E.', 'position' => 'Penelaah Teknis Kebijakan', 'unit' => 'Subbagian Tata Usaha'],
-                ['name' => 'Hendra Gunawan, S.Sos., M.Si.', 'position' => 'Penata Layanan Operasional', 'unit' => 'Subbagian Tata Usaha'],
-                ['name' => 'Maman Suherman, S.E., M.Ap.', 'position' => 'Pengolah Data dan Informasi', 'unit' => 'Subbagian Tata Usaha'],
-                ['name' => 'Dian Hardiyanti, S.A.P.', 'position' => 'Pranata Humas', 'unit' => 'Subbagian Tata Usaha'],
-                ['name' => 'Triningsih Yuniarti, S.Kom.', 'position' => 'Pranata Komputer', 'unit' => 'Subbagian Tata Usaha'],
-                ['name' => 'Sadikin', 'position' => 'Operator Layanan Operasional', 'unit' => 'Subbagian Tata Usaha'],
-            ];
-
-            $staffRows = [];
-            foreach ($staffSeed as $idx => $staff) {
-                $staffRows[] = [
-                    'name' => $staff['name'],
-                    'position' => $staff['position'],
-                    'unit' => $staff['unit'],
-                    'email' => null,
-                    'photo_path' => null,
-                    'sort_order' => $idx + 1,
-                    'is_active' => true,
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ];
-            }
-
-            DB::table('tenaga_kependidikan')->insert($staffRows);
-        }
-
         if (Schema::hasTable('jabatan_organisasi') && Schema::hasTable('dosen') && Schema::hasTable('tenaga_kependidikan')) {
             $normalize = static function (string $name): string {
                 $cleaned = preg_replace('/\b(prof|dr|drs|dra|ir|h|hj)\b\.?/iu', '', $name) ?? $name;

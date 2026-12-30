@@ -27,17 +27,26 @@ import { dateBadge, formatDate, formatTime } from '@/lib/format';
 
 type AgendaProps = {
     events?: EventItem[] | null;
+    initialSlug?: string | null;
 };
 
-export default function Agenda({ events }: AgendaProps) {
+export default function Agenda({ events, initialSlug }: AgendaProps) {
     const resolvedEvents = events ?? allEvents;
+    const matchedInitialEvent = initialSlug
+        ? (resolvedEvents.find((ev) => ev.slug === initialSlug) ?? null)
+        : null;
     const { language, t } = useLanguage();
     const facultyName = getFacultyName(language);
     const [search, setSearch] = useState('');
-    const [activeTab, setActiveTab] = useState<'mendatang' | 'selesai'>(
-        'mendatang',
+    const [activeTab, setActiveTab] = useState<'mendatang' | 'selesai'>(() => {
+        if (matchedInitialEvent && new Date(matchedInitialEvent.endsAt) < new Date()) {
+            return 'selesai';
+        }
+        return 'mendatang';
+    });
+    const [selectedEventId, setSelectedEventId] = useState<number | null>(
+        matchedInitialEvent?.id ?? null,
     );
-    const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
 
     const localizedList = useLocalizedEvents(resolvedEvents, language);
 

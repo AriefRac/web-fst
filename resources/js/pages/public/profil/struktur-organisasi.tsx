@@ -4,12 +4,10 @@ import {
     BookOpen,
     Briefcase,
     CornerDownRight,
-    GitFork,
+    ExternalLink,
     GraduationCap,
-    LayoutGrid,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { OrgChartView } from '@/components/public/org-chart-view';
 import { OrgProdiCard, OrgSlotCard } from '@/components/public/org-slot-card';
 import { PageHeader } from '@/components/public/page-header';
 import { Button } from '@/components/ui/button';
@@ -35,7 +33,6 @@ import {
 } from '@/i18n/dummy-content';
 import {
     buildDynamicDirectorySections,
-    buildDynamicOrgTree,
     findLinkedLecturer,
     resolveSlotVisual,
     type OrgDirectorySection,
@@ -47,8 +44,6 @@ import type {
     OrgDivision,
     OrgPositionSlot,
 } from '@/types/content';
-
-type ViewMode = 'direktori' | 'bagan';
 
 function scrollToSection(hash: string) {
     const target = document.querySelector(hash);
@@ -123,7 +118,7 @@ function SubordinateSection({
     );
 }
 
-/** Merender 1 section divisi secara dinamis pada Versi Direktori. */
+/** Merender 1 section divisi secara dinamis pada Direktori Struktur Organisasi. */
 function DirectoryDivisionSection({
     section,
     onSelectSlot,
@@ -267,12 +262,14 @@ type StrukturOrganisasiProps = {
     dbDivisions?: OrgDivision[] | null;
     dbSlots?: OrgPositionSlot[] | null;
     dbLecturers?: LecturerSummary[] | null;
+    chartImage?: string | null;
 };
 
 export default function StrukturOrganisasi({
     dbDivisions,
     dbSlots,
     dbLecturers,
+    chartImage,
 }: StrukturOrganisasiProps) {
     const resolvedDivisions =
         dbDivisions && dbDivisions.length > 0 ? dbDivisions : orgDivisions;
@@ -282,7 +279,6 @@ export default function StrukturOrganisasi({
         dbLecturers && dbLecturers.length > 0 ? dbLecturers : lecturers;
     const { language, t } = useLanguage();
     const facultyName = getFacultyName(language);
-    const [viewMode, setViewMode] = useState<ViewMode>('direktori');
     const [selectedSlotCode, setSelectedSlotCode] = useState<string | null>(
         null,
     );
@@ -302,10 +298,6 @@ export default function StrukturOrganisasi({
 
     const { divisionsByCode, sections: directorySections } = useMemo(
         () => buildDynamicDirectorySections(localizedSlots, localizedDivisions),
-        [localizedDivisions, localizedSlots],
-    );
-    const chartTree = useMemo(
-        () => buildDynamicOrgTree(localizedSlots, localizedDivisions),
         [localizedDivisions, localizedSlots],
     );
 
@@ -339,7 +331,6 @@ export default function StrukturOrganisasi({
                 title={t('Struktur Organisasi', 'Organizational Structure')}
             />
 
-            {/* Tajuk halaman */}
             <PageHeader
                 eyebrow={t('Profil Fakultas', 'Faculty Profile')}
                 title={t('Struktur Organisasi', 'Organizational Structure')}
@@ -349,102 +340,94 @@ export default function StrukturOrganisasi({
                 )}
                 decoration="building"
             >
-                {viewMode === 'direktori' && (
-                    <nav
-                        aria-label={t(
-                            'Navigasi bagian Struktur Organisasi',
-                            'Organizational structure section navigation',
-                        )}
-                        className="mt-6 flex max-w-xl flex-wrap gap-2"
-                    >
-                        {directorySections.map((section) => (
-                            <a
-                                key={section.division.code}
-                                href={`#div-${section.division.code}`}
-                                onClick={(e) => {
-                                    e.preventDefault();
-                                    scrollToSection(
-                                        `#div-${section.division.code}`,
-                                    );
-                                }}
-                                className="inline-flex items-center rounded-full border border-neutral-300/90 bg-card px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-primary hover:text-primary-foreground dark:border-neutral-700"
-                            >
-                                {section.division.name}
-                            </a>
-                        ))}
-                    </nav>
-                )}
+                <nav
+                    aria-label={t(
+                        'Navigasi bagian Struktur Organisasi',
+                        'Organizational structure section navigation',
+                    )}
+                    className="mt-6 flex max-w-2xl flex-wrap gap-2"
+                >
+                    {chartImage && (
+                        <a
+                            href="#bagan-struktur"
+                            onClick={(e) => {
+                                e.preventDefault();
+                                scrollToSection('#bagan-struktur');
+                            }}
+                            className="inline-flex items-center rounded-full border border-primary/40 bg-primary-soft px-3.5 py-1.5 text-xs font-semibold text-primary shadow-xs transition-colors hover:bg-primary hover:text-primary-foreground"
+                        >
+                            {t('Bagan Struktur', 'Organization Chart')}
+                        </a>
+                    )}
+                    {directorySections.map((section) => (
+                        <a
+                            key={section.division.code}
+                            href={`#div-${section.division.code}`}
+                            onClick={(e) => {
+                                e.preventDefault();
+                                scrollToSection(`#div-${section.division.code}`);
+                            }}
+                            className="inline-flex items-center rounded-full border border-neutral-300/90 bg-card px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-primary hover:text-primary-foreground dark:border-neutral-700"
+                        >
+                            {section.division.name}
+                        </a>
+                    ))}
+                </nav>
             </PageHeader>
 
-            {/* Konten Struktur Organisasi */}
             <section className="py-7 sm:py-10 md:py-12">
                 <div className="mx-auto max-w-7xl px-4 md:px-6">
-                    {/* Bar Pengalih Mode Tampilan */}
-                    <div className="mb-7 flex flex-col gap-4 rounded-xl border bg-muted/25 p-4 sm:mb-9 sm:flex-row sm:items-center sm:justify-between dark:bg-neutral-900/40">
-                        <p className="text-sm font-bold text-foreground">
-                            {t(
-                                'Tampilan Struktur Organisasi',
-                                'Organizational Structure View',
-                            )}
-                        </p>
+                    <div className="space-y-16 md:space-y-20">
+                        {chartImage && (
+                            <div
+                                id="bagan-struktur"
+                                className="scroll-mt-24"
+                            >
+                                <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                    <h2 className="text-2xl font-bold tracking-tight text-amber-600 md:text-3xl dark:text-brand-yellow">
+                                        {t(
+                                            'Bagan Struktur Organisasi',
+                                            'Organizational Structure Chart',
+                                        )}
+                                    </h2>
+                                    <Button
+                                        asChild
+                                        variant="outline"
+                                        size="sm"
+                                        className="w-fit gap-1.5"
+                                    >
+                                        <a
+                                            href={chartImage}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
+                                            <ExternalLink className="size-3.5" />
+                                            {t('Buka Gambar', 'Open Image')}
+                                        </a>
+                                    </Button>
+                                </div>
 
-                        <div
-                            role="tablist"
-                            aria-label={t(
-                                'Pilih versi tampilan struktur organisasi',
-                                'Select organizational structure view mode',
-                            )}
-                            className="inline-flex self-start rounded-lg border bg-card p-1 shadow-xs sm:self-auto"
-                        >
-                            <button
-                                type="button"
-                                role="tab"
-                                aria-selected={viewMode === 'direktori'}
-                                onClick={() => setViewMode('direktori')}
-                                className={cn(
-                                    'inline-flex items-center gap-2 rounded-md px-3.5 py-2 text-xs font-semibold transition-colors md:text-sm',
-                                    viewMode === 'direktori'
-                                        ? 'bg-primary text-primary-foreground shadow-xs'
-                                        : 'text-muted-foreground hover:text-foreground',
-                                )}
-                            >
-                                <LayoutGrid className="size-4" />
-                                {t('Versi Direktori', 'Directory View')}
-                            </button>
-                            <button
-                                type="button"
-                                role="tab"
-                                aria-selected={viewMode === 'bagan'}
-                                onClick={() => setViewMode('bagan')}
-                                className={cn(
-                                    'inline-flex items-center gap-2 rounded-md px-3.5 py-2 text-xs font-semibold transition-colors md:text-sm',
-                                    viewMode === 'bagan'
-                                        ? 'bg-primary text-primary-foreground shadow-xs'
-                                        : 'text-muted-foreground hover:text-foreground',
-                                )}
-                            >
-                                <GitFork className="size-4" />
-                                {t('Versi Bagan', 'Chart View')}
-                            </button>
-                        </div>
+                                <div className="overflow-hidden rounded-2xl border border-border/80 bg-card p-3 shadow-xs sm:p-5">
+                                    <img
+                                        src={chartImage}
+                                        alt={t(
+                                            `Bagan Struktur Organisasi ${facultyName}`,
+                                            `${facultyName} Organizational Structure Chart`,
+                                        )}
+                                        className="mx-auto max-h-[760px] w-full rounded-xl object-contain"
+                                    />
+                                </div>
+                            </div>
+                        )}
+
+                        {directorySections.map((section) => (
+                            <DirectoryDivisionSection
+                                key={section.division.code}
+                                section={section}
+                                onSelectSlot={handleSelectSlot}
+                            />
+                        ))}
                     </div>
-
-                    {viewMode === 'bagan' ? (
-                        <OrgChartView
-                            treeNodes={chartTree}
-                            onSelectSlot={handleSelectSlot}
-                        />
-                    ) : (
-                        <div className="space-y-16 md:space-y-20">
-                            {directorySections.map((section) => (
-                                <DirectoryDivisionSection
-                                    key={section.division.code}
-                                    section={section}
-                                    onSelectSlot={handleSelectSlot}
-                                />
-                            ))}
-                        </div>
-                    )}
                 </div>
             </section>
 
@@ -514,24 +497,6 @@ export default function StrukturOrganisasi({
                                                 language,
                                             )}
                                         </span>
-                                    </div>
-                                )}
-
-                                {selectedSlot.slotCode ===
-                                    'pranata-lab-pendidikan' && (
-                                    <div className="rounded-xl border border-primary/20 bg-primary-soft/40 p-3.5 text-xs leading-relaxed text-foreground">
-                                        <p className="font-bold text-primary">
-                                            {t(
-                                                'Kedudukan & Tugas (PermenPANRB No. 7 Tahun 2019)',
-                                                'Role & Duties (PermenPANRB No. 7 of 2019)',
-                                            )}
-                                        </p>
-                                        <p className="mt-1 text-muted-foreground">
-                                            {t(
-                                                'Berkedudukan sebagai pelaksana teknis fungsional pengelolaan laboratorium pendidikan di bawah koordinasi Kepala Laboratorium dan Pimpinan Fakultas, meliputi perencanaan, pengoperasian peralatan & bahan, pemeliharaan, evaluasi sistem kerja, serta pengembangan kegiatan laboratorium.',
-                                                'Serves as a functional technical officer managing educational laboratories under the coordination of the Head of Laboratory and Faculty Leadership, covering planning, operation of equipment and materials, maintenance, system evaluation, and development of laboratory activities.',
-                                            )}
-                                        </p>
                                     </div>
                                 )}
 

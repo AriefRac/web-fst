@@ -16,7 +16,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AnnouncementController extends Controller
 {
-    public function index(): Response
+    public function index(?string $slug = null): Response
     {
         $announcements = null;
 
@@ -33,6 +33,7 @@ class AnnouncementController extends Controller
 
         return Inertia::render('public/pengumuman', [
             'announcements' => $announcements,
+            'initialSlug' => $slug,
         ]);
     }
 
@@ -79,6 +80,7 @@ class AnnouncementController extends Controller
                 'attachmentName' => $item->attachment_name,
                 'attachmentSize' => $item->attachment_size,
                 'attachmentUrl' => $item->attachmentUrl(),
+                'thumbnail' => $item->resolvedThumbnailUrl(),
                 'isActive' => $item->is_active,
             ])
             ->all();
@@ -94,6 +96,11 @@ class AnnouncementController extends Controller
     {
         $validated = $this->validateRequest($request);
         $attachment = $this->handleAttachment($request);
+        $thumbnailPath = $this->handleThumbnail($request);
+        $summary = trim((string) ($validated['summary'] ?? ''));
+        if ($summary === '') {
+            $summary = Str::limit(trim(strip_tags($validated['content'])), 200) ?: $validated['title'];
+        }
 
         Announcement::query()->create([
             'title' => $validated['title'],
@@ -103,9 +110,10 @@ class AnnouncementController extends Controller
             'is_pinned' => (bool) ($validated['is_pinned'] ?? false),
             'published_at' => $validated['published_at'] ?? now(),
             'valid_until' => $validated['valid_until'] ?? null,
-            'summary' => $validated['summary'],
+            'summary' => $summary,
             'content' => $validated['content'],
             'issuer' => $validated['issuer'],
+            'thumbnail_path' => $thumbnailPath,
             'is_active' => (bool) ($validated['is_active'] ?? true),
             'created_by' => $request->user()?->id,
             ...$attachment,
@@ -116,7 +124,11 @@ class AnnouncementController extends Controller
 
     public function update(Request $request, Announcement $announcement): RedirectResponse
     {
-        $validated = $this->validateRequest($request);
+        $validated = $this->validateRequest($request, $announcement);
+        $summary = trim((string) ($validated['summary'] ?? ''));
+        if ($summary === '') {
+            $summary = Str::limit(trim(strip_tags($validated['content'])), 200) ?: $validated['title'];
+        }
 
         $data = [
             'title' => $validated['title'],
@@ -125,11 +137,16 @@ class AnnouncementController extends Controller
             'is_pinned' => (bool) ($validated['is_pinned'] ?? false),
             'published_at' => $validated['published_at'] ?? $announcement->published_at ?? now(),
             'valid_until' => $validated['valid_until'] ?? null,
-            'summary' => $validated['summary'],
+            'summary' => $summary,
             'content' => $validated['content'],
             'issuer' => $validated['issuer'],
             'is_active' => (bool) ($validated['is_active'] ?? true),
         ];
+
+        if ($request->hasFile('thumbnail_file')) {
+            $this->deleteStoredFile($announcement->thumbnail_path);
+            $data['thumbnail_path'] = $this->handleThumbnail($request);
+        }
 
         if ($request->boolean('remove_attachment')) {
             $this->deleteStoredFile($announcement->attachment_path);
@@ -148,6 +165,7 @@ class AnnouncementController extends Controller
 
     public function destroy(Announcement $announcement): RedirectResponse
     {
+        $this->deleteStoredFile($announcement->thumbnail_path);
         $this->deleteStoredFile($announcement->attachment_path);
         $announcement->delete();
 
@@ -157,8 +175,10 @@ class AnnouncementController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function validateRequest(Request $request): array
+    private function validateRequest(Request $request, ?Announcement $announcement = null): array
     {
+        $needsThumbnail = $announcement === null || ! $announcement->thumbnail_path;
+
         return $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'category' => ['required', 'string', Rule::in(ContentCategory::namesFor('pengumuman', Announcement::CATEGORIES))],
@@ -166,16 +186,30 @@ class AnnouncementController extends Controller
             'is_pinned' => ['sometimes', 'boolean'],
             'published_at' => ['nullable', 'date'],
             'valid_until' => ['nullable', 'date'],
-            'summary' => ['required', 'string', 'max:1000'],
+            'summary' => ['nullable', 'string', 'max:1000'],
             'content' => ['required', 'string'],
             'issuer' => ['required', 'string', 'max:150'],
             'is_active' => ['sometimes', 'boolean'],
+            'thumbnail_file' => [Rule::requiredIf($needsThumbnail), 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'attachment_file' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:10240'],
             'remove_attachment' => ['sometimes', 'boolean'],
         ], [
+            'thumbnail_file.required' => 'Gambar thumbnail pengumuman wajib diunggah.',
+            'thumbnail_file.image' => 'Thumbnail pengumuman harus berupa berkas gambar (JPG, PNG, WebP).',
+            'thumbnail_file.uploaded' => 'Gagal mengunggah thumbnail. Pastikan ukuran gambar maksimal 5 MB.',
+            'thumbnail_file.max' => 'Ukuran gambar thumbnail maksimal 5 MB.',
             'attachment_file.uploaded' => 'Gagal mengunggah lampiran. Pastikan ukuran berkas maksimal 10 MB.',
             'attachment_file.max' => 'Ukuran berkas lampiran maksimal 10 MB.',
         ]);
+    }
+
+    private function handleThumbnail(Request $request): ?string
+    {
+        if (! $request->hasFile('thumbnail_file')) {
+            return null;
+        }
+
+        return '/storage/'.$request->file('thumbnail_file')->store('pengumuman/thumbnails', 'public');
     }
 
     /**

@@ -46,6 +46,7 @@ declare module '@inertiajs/core' {
                 error?: string | null;
             };
             siteSettings?: SiteSettingsShared | null;
+            onlineVisitors?: number;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

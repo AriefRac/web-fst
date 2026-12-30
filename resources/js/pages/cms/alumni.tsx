@@ -1,6 +1,7 @@
 import { Head, router } from '@inertiajs/react';
 import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { CurrentImagePreview } from '@/components/cms/current-asset-preview';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -370,26 +371,21 @@ export default function AlumniCmsPage({ testimonials, studyPrograms }: Props) {
                                 }
                             />
                             <InputError message={errors.photo_file} />
-                            {editing?.photo && (
-                                <div className="mt-1 flex items-center gap-2">
-                                    <Checkbox
-                                        id="al-rm-photo"
-                                        checked={formState.remove_photo}
-                                        onCheckedChange={(checked) =>
-                                            setFormState((p) => ({
-                                                ...p,
-                                                remove_photo: checked === true,
-                                            }))
-                                        }
-                                    />
-                                    <Label
-                                        htmlFor="al-rm-photo"
-                                        className="text-xs font-normal"
-                                    >
-                                        Hapus foto saat ini
-                                    </Label>
-                                </div>
-                            )}
+                            <CurrentImagePreview
+                                imageUrl={editing?.photo}
+                                pendingFile={formState.photo_file}
+                                alt={formState.name || 'Foto alumni'}
+                                label="Foto tersimpan saat ini"
+                                removeId="al-rm-photo"
+                                removeChecked={formState.remove_photo}
+                                removeLabel="Hapus foto saat ini"
+                                onRemoveChange={(checked) =>
+                                    setFormState((p) => ({
+                                        ...p,
+                                        remove_photo: checked,
+                                    }))
+                                }
+                            />
                         </div>
 
                         <div className="flex items-center gap-2">

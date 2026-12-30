@@ -7,13 +7,14 @@ export type DocumentItem = {
         | 'Panduan & Pedoman'
         | 'SK & Peraturan'
         | 'Akreditasi';
-    fileType: 'PDF' | 'DOCX' | 'XLSX';
+    fileType: 'PDF' | 'DOCX' | 'XLSX' | 'LINK';
     fileSize: string;
     downloadCount: number;
     updatedAt: string;
     description: string;
     descriptionEn?: string | null;
     downloadUrl: string;
+    isExternal?: boolean;
 };
 
 export const allDocuments: DocumentItem[] = [

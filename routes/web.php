@@ -22,6 +22,7 @@ use App\Http\Controllers\ResearchManagementController;
 use App\Http\Controllers\ScholarshipController;
 use App\Http\Controllers\StudyProgramController;
 use App\Http\Controllers\TranslationController;
+use App\Http\Controllers\VisitorController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -61,6 +62,7 @@ Route::get('/program-studi', [StudyProgramController::class, 'index'])->name('pr
 Route::get('/beasiswa', [ScholarshipController::class, 'index'])->name('beasiswa.index');
 Route::get('/panduan-akademik', [AcademicGuideController::class, 'show'])->name('panduan-akademik.index');
 Route::get('/kalender', [AcademicCalendarController::class, 'show'])->name('kalender.index');
+Route::get('/portal-akademik', [AdministrativeServiceController::class, 'portals'])->name('portal-akademik.index');
 Route::middleware(['auth', 'role:super_admin'])->group(function () {
     Route::put('/panduan-akademik', [AcademicGuideController::class, 'upsert'])->name('panduan-akademik.upsert');
     Route::delete('/panduan-akademik', [AcademicGuideController::class, 'destroy'])->name('panduan-akademik.destroy');
@@ -84,7 +86,9 @@ Route::post('/kritik-saran', [ComplaintController::class, 'store'])->middleware(
 
 // Halaman Informasi & Layanan: Agenda, Pengumuman, Dokumen
 Route::get('/agenda', [EventController::class, 'index'])->name('agenda.index');
+Route::get('/agenda/{slug}', [EventController::class, 'index'])->name('agenda.show');
 Route::get('/pengumuman', [AnnouncementController::class, 'index'])->name('pengumuman.index');
+Route::get('/pengumuman/{slug}', [AnnouncementController::class, 'index'])->name('pengumuman.show');
 Route::get('/pengumuman/{announcement}/unduh', [AnnouncementController::class, 'download'])->name('pengumuman.download');
 Route::get('/dokumen', [DocumentController::class, 'index'])->name('dokumen.index');
 Route::get('/dokumen/{document}/unduh', [DocumentController::class, 'download'])->name('dokumen.download');
@@ -110,6 +114,14 @@ foreach ($placeholders as $path => $title) {
 Route::post('/api/translate-batch', TranslationController::class)
     ->middleware('throttle:60,1')
     ->name('api.translate-batch');
+
+Route::post('/api/visitors/heartbeat', [VisitorController::class, 'heartbeat'])
+    ->middleware('throttle:120,1')
+    ->name('api.visitors.heartbeat');
+
+Route::get('/api/visitors/online', [VisitorController::class, 'online'])
+    ->middleware('throttle:120,1')
+    ->name('api.visitors.online');
 
 Route::middleware(['auth', 'role:super_admin,admin_humas,admin_prodi'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -158,6 +170,8 @@ Route::middleware(['auth', 'role:super_admin,admin_prodi'])->group(function () {
 
 Route::middleware(['auth', 'role:super_admin'])->group(function () {
     Route::get('/cms/pengguna', [UserManagementController::class, 'index'])->name('cms.users.index');
+    Route::post('/program-studi', [StudyProgramController::class, 'store'])->name('program-studi.store');
+    Route::delete('/program-studi/{studyProgram}', [StudyProgramController::class, 'destroy'])->name('program-studi.destroy');
     Route::post('/admin/pengguna', [UserManagementController::class, 'store'])->name('admin.users.store');
     Route::put('/admin/pengguna/{user}', [UserManagementController::class, 'update'])->name('admin.users.update');
     Route::delete('/admin/pengguna/{user}', [UserManagementController::class, 'destroy'])->name('admin.users.destroy');
@@ -172,6 +186,7 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
     Route::put('/zona-integritas/pilar/{pillar}', [IntegrityZoneController::class, 'updatePillar'])->name('zona-integritas.pillars.update');
     Route::delete('/zona-integritas/pilar/{pillar}', [IntegrityZoneController::class, 'destroyPillar'])->name('zona-integritas.pillars.destroy');
     Route::get('/cms/layanan-administrasi', [AdministrativeServiceController::class, 'adminIndex'])->name('cms.administrative-services.index');
+    Route::get('/cms/portal-akademik', [AdministrativeServiceController::class, 'adminPortals'])->name('cms.academic-portals.index');
     Route::post('/layanan-administrasi/portal', [AdministrativeServiceController::class, 'storePortal'])->name('layanan-administrasi.portals.store');
     Route::put('/layanan-administrasi/portal/{servicePortal}', [AdministrativeServiceController::class, 'updatePortal'])->name('layanan-administrasi.portals.update');
     Route::delete('/layanan-administrasi/portal/{servicePortal}', [AdministrativeServiceController::class, 'destroyPortal'])->name('layanan-administrasi.portals.destroy');
@@ -205,6 +220,7 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
     Route::put('/profil-fakultas/fasilitas/{facility}', [FacultyProfileController::class, 'updateFacility'])->name('profil-fakultas.facilities.update');
     Route::delete('/profil-fakultas/fasilitas/{facility}', [FacultyProfileController::class, 'destroyFacility'])->name('profil-fakultas.facilities.destroy');
     Route::get('/cms/struktur-organisasi', [OrganizationStructureController::class, 'adminIndex'])->name('cms.org-structure.index');
+    Route::post('/struktur-organisasi/bagan-gambar', [OrganizationStructureController::class, 'updateChartImage'])->name('org-structure.chart-image.update');
     Route::post('/struktur-organisasi/divisi', [OrganizationStructureController::class, 'storeDivision'])->name('org-structure.divisions.store');
     Route::put('/struktur-organisasi/divisi/{orgDivision}', [OrganizationStructureController::class, 'updateDivision'])->name('org-structure.divisions.update');
     Route::delete('/struktur-organisasi/divisi/{orgDivision}', [OrganizationStructureController::class, 'destroyDivision'])->name('org-structure.divisions.destroy');

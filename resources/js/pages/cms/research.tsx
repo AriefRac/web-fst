@@ -9,6 +9,7 @@ import {
     Trash2,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { StringListField } from '@/components/cms/string-list-field';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -167,14 +168,14 @@ export default function ResearchCmsPage({
         publisher: 'Fakultas Sains dan Teknologi UIN SMH Banten',
         ojs_url: '',
         submission_url: '',
-        indexing_text: '',
+        extra_indexing: [] as string[],
         chief_editor: '',
     });
 
     const pubForm = useForm({
         study_program_id: String(studyPrograms[0]?.id ?? ''),
         title: '',
-        authors_text: '',
+        authors: [''] as string[],
         journal_name: '',
         year: String(new Date().getFullYear()),
         volume: '',
@@ -233,7 +234,7 @@ export default function ResearchCmsPage({
             publisher: 'Fakultas Sains dan Teknologi UIN SMH Banten',
             ojs_url: '',
             submission_url: '',
-            indexing_text: '',
+            extra_indexing: [],
             chief_editor: '',
         });
         setJournalModal(true);
@@ -258,7 +259,7 @@ export default function ResearchCmsPage({
             publisher: j.publisher,
             ojs_url: j.ojsUrl,
             submission_url: j.submissionUrl,
-            indexing_text: extraIndexing.join(', '),
+            extra_indexing: extraIndexing,
             chief_editor: j.chiefEditor,
         });
         setSelectedJournalIndexing(
@@ -272,8 +273,7 @@ export default function ResearchCmsPage({
     const submitJournal = (e: FormEvent) => {
         e.preventDefault();
         journalForm.transform((data) => {
-            const extra = data.indexing_text
-                .split(',')
+            const extra = data.extra_indexing
                 .map((s) => s.trim())
                 .filter(Boolean);
             const combined = Array.from(
@@ -317,7 +317,7 @@ export default function ResearchCmsPage({
         pubForm.setData({
             study_program_id: String(studyPrograms[0]?.id ?? ''),
             title: '',
-            authors_text: '',
+            authors: [''],
             journal_name: '',
             year: String(new Date().getFullYear()),
             volume: '',
@@ -341,7 +341,7 @@ export default function ResearchCmsPage({
         pubForm.setData({
             study_program_id: String(p.studyProgramId),
             title: p.title,
-            authors_text: p.authors.join(', '),
+            authors: p.authors.length > 0 ? p.authors : [''],
             journal_name: p.journalName,
             year: String(p.year),
             volume: p.volume,
@@ -370,10 +370,7 @@ export default function ResearchCmsPage({
             return {
                 study_program_id: Number(data.study_program_id),
                 title: data.title,
-                authors: data.authors_text
-                    .split(',')
-                    .map((s) => s.trim())
-                    .filter(Boolean),
+                authors: data.authors.map((s) => s.trim()).filter(Boolean),
                 journal_name: data.journal_name,
                 year: Number(data.year),
                 volume: data.volume.trim() || null,
@@ -912,37 +909,30 @@ export default function ResearchCmsPage({
                             </div>
                         </div>
 
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="grid gap-1.5">
-                                <Label htmlFor="j-editor">Pemimpin Redaksi</Label>
-                                <Input
-                                    id="j-editor"
-                                    value={journalForm.data.chief_editor}
-                                    onChange={(e) =>
-                                        journalForm.setData(
-                                            'chief_editor',
-                                            e.target.value,
-                                        )
-                                    }
-                                />
-                            </div>
-                            <div className="grid gap-1.5">
-                                <Label htmlFor="j-index-extra">
-                                    Pengindeks Tambahan (opsional)
-                                </Label>
-                                <Input
-                                    id="j-index-extra"
-                                    value={journalForm.data.indexing_text}
-                                    onChange={(e) =>
-                                        journalForm.setData(
-                                            'indexing_text',
-                                            e.target.value,
-                                        )
-                                    }
-                                    placeholder="Pisahkan dengan koma"
-                                />
-                            </div>
+                        <div className="grid gap-1.5">
+                            <Label htmlFor="j-editor">Pemimpin Redaksi</Label>
+                            <Input
+                                id="j-editor"
+                                value={journalForm.data.chief_editor}
+                                onChange={(e) =>
+                                    journalForm.setData(
+                                        'chief_editor',
+                                        e.target.value,
+                                    )
+                                }
+                            />
                         </div>
+
+                        <StringListField
+                            label="Pengindeks Tambahan (opsional)"
+                            addLabel="Tambah Pengindeks"
+                            items={journalForm.data.extra_indexing}
+                            onChange={(items) =>
+                                journalForm.setData('extra_indexing', items)
+                            }
+                            placeholder="Contoh: EBSCO / Copernicus"
+                            emptyText='Belum ada pengindeks tambahan. Klik "Tambah Pengindeks" bila diperlukan.'
+                        />
 
                         <div className="grid gap-2">
                             <Label>Indeksasi Jurnal</Label>
@@ -1042,33 +1032,24 @@ export default function ResearchCmsPage({
                             <InputError message={pubForm.errors.title} />
                         </div>
 
-                        <div className="grid gap-1.5">
-                            <Label htmlFor="p-authors">
-                                Penulis (pisahkan dengan koma)
-                            </Label>
-                            <Input
-                                id="p-authors"
-                                value={pubForm.data.authors_text}
-                                onChange={(e) =>
-                                    pubForm.setData(
-                                        'authors_text',
-                                        e.target.value,
-                                    )
-                                }
-                                required
-                                placeholder="Dr. Budi Santoso, Siti Aminah"
-                            />
-                            <InputError
-                                message={
-                                    (
-                                        pubForm.errors as Record<
-                                            string,
-                                            string | undefined
-                                        >
-                                    ).authors
-                                }
-                            />
-                        </div>
+                        <StringListField
+                            label="Penulis"
+                            addLabel="Tambah Penulis"
+                            items={pubForm.data.authors}
+                            onChange={(items) => pubForm.setData('authors', items)}
+                            placeholder="Contoh: Dr. Budi Santoso"
+                            emptyText='Belum ada penulis. Klik "Tambah Penulis" untuk menambahkan.'
+                            numbered
+                            minItems={1}
+                            error={
+                                (
+                                    pubForm.errors as Record<
+                                        string,
+                                        string | undefined
+                                    >
+                                ).authors
+                            }
+                        />
 
                         <div className="grid gap-4 sm:grid-cols-3">
                             <div className="grid gap-1.5 sm:col-span-2">

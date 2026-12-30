@@ -12,6 +12,8 @@ use App\Models\SiteSetting;
 use App\Models\StaffMember;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class Batch3CmsTest extends TestCase
@@ -26,15 +28,18 @@ class Batch3CmsTest extends TestCase
             ->get('/cms/pengumuman')
             ->assertOk();
 
+        Storage::fake('public');
+        $tinyPng = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+
         $this->actingAs($humas)
             ->post('/pengumuman', [
                 'title' => 'Pengumuman Libur Nasional',
                 'category' => 'Umum',
                 'priority' => 'important',
                 'is_pinned' => true,
-                'summary' => 'Ringkasan pengumuman libur.',
-                'content' => '<p>Isi lengkap pengumuman.</p>',
+                'content' => '<p>Isi lengkap pengumuman libur fakultas.</p>',
                 'issuer' => 'Dekanat FST',
+                'thumbnail_file' => UploadedFile::fake()->createWithContent('thumb-libur.png', $tinyPng),
                 'is_active' => true,
             ])
             ->assertRedirect();
@@ -43,6 +48,16 @@ class Batch3CmsTest extends TestCase
             'title' => 'Pengumuman Libur Nasional',
             'is_pinned' => true,
         ]);
+
+        $createdAnnouncement = Announcement::query()
+            ->where('title', 'Pengumuman Libur Nasional')
+            ->firstOrFail();
+
+        $oldThumb = ltrim(str_replace('/storage/', '', (string) $createdAnnouncement->thumbnail_path), '/');
+        Storage::disk('public')->assertExists($oldThumb);
+
+        $this->get("/pengumuman/{$createdAnnouncement->slug}")->assertOk();
+        $this->get('/agenda/kuliah-umum-ai-2026')->assertOk();
 
         $this->actingAs($humas)
             ->get('/cms/dokumen')
@@ -102,6 +117,37 @@ class Batch3CmsTest extends TestCase
             'name' => 'Dr. Contoh Dosen, M.Kom.',
             'sinta_url' => 'https://sinta.kemdikbud.go.id/authors/profile/123',
         ]);
+
+        Storage::fake('public');
+        $lecturer = Lecturer::query()->where('name', 'Dr. Contoh Dosen, M.Kom.')->firstOrFail();
+        $tinyPng = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+
+        $this->actingAs($admin)
+            ->put("/sdm/dosen/{$lecturer->id}", [
+                'name' => $lecturer->name,
+                'study_program' => $lecturer->study_program,
+                'functional_position' => $lecturer->functional_position,
+                'photo_file' => UploadedFile::fake()->createWithContent('dosen-lama.png', $tinyPng),
+                'is_active' => true,
+            ])
+            ->assertRedirect();
+
+        $oldPhoto = ltrim(str_replace('/storage/', '', (string) $lecturer->fresh()->photo_path), '/');
+        Storage::disk('public')->assertExists($oldPhoto);
+
+        $this->actingAs($admin)
+            ->put("/sdm/dosen/{$lecturer->id}", [
+                'name' => $lecturer->name,
+                'study_program' => $lecturer->study_program,
+                'functional_position' => $lecturer->functional_position,
+                'photo_file' => UploadedFile::fake()->createWithContent('dosen-baru.png', $tinyPng),
+                'is_active' => true,
+            ])
+            ->assertRedirect();
+
+        $newPhoto = ltrim(str_replace('/storage/', '', (string) $lecturer->fresh()->photo_path), '/');
+        Storage::disk('public')->assertMissing($oldPhoto);
+        Storage::disk('public')->assertExists($newPhoto);
 
         $this->actingAs($admin)
             ->post('/sdm/tendik', [
@@ -180,5 +226,45 @@ class Batch3CmsTest extends TestCase
         $this->assertTrue(Partner::query()->exists());
         $this->assertTrue(Facility::query()->exists());
         $this->assertTrue(SiteSetting::query()->exists());
+
+        // Unggah dokumen dan pastikan unduhan memakai nama file asli
+        $this->actingAs($admin)
+            ->post('/dokumen', [
+                'title' => 'Template Proposal Magang BRIN',
+                'category' => 'Panduan & Pedoman',
+                'file_type' => 'DOCX',
+                'document_file' => UploadedFile::fake()->create('Template Proposal Magang BRIN.docx', 120, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'),
+                'is_active' => true,
+            ])
+            ->assertRedirect();
+
+        $uploadedDoc = Document::query()->where('title', 'Template Proposal Magang BRIN')->firstOrFail();
+        $this->assertSame('Template Proposal Magang BRIN.docx', $uploadedDoc->file_name);
+
+        $downloadResponse = $this->get(route('dokumen.download', $uploadedDoc));
+        $downloadResponse->assertOk();
+        $this->assertStringContainsString(
+            'Template Proposal Magang BRIN.docx',
+            (string) $downloadResponse->headers->get('content-disposition'),
+        );
+
+        // Mengganti ke Tautan Google Drive via remove_file menghapus berkas lama
+        $docRelative = ltrim(str_replace('/storage/', '', (string) $uploadedDoc->file_path), '/');
+        Storage::disk('public')->assertExists($docRelative);
+
+        $this->actingAs($admin)
+            ->put("/dokumen/{$uploadedDoc->id}", [
+                'title' => $uploadedDoc->title,
+                'category' => $uploadedDoc->category,
+                'external_url' => 'https://drive.google.com/file/d/1DocTest/view',
+                'remove_file' => true,
+                'is_active' => true,
+            ])
+            ->assertRedirect();
+
+        Storage::disk('public')->assertMissing($docRelative);
+        $this->assertNull($uploadedDoc->fresh()->file_path);
+        $this->assertSame('LINK', $uploadedDoc->fresh()->file_type);
+        $this->assertSame('https://drive.google.com/file/d/1DocTest/view', $uploadedDoc->fresh()->external_url);
     }
 }

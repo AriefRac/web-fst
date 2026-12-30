@@ -10,6 +10,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { publicNav } from '@/data/navigation';
 import { useLanguage } from '@/hooks/use-language';
+import { useLiveVisitors } from '@/hooks/use-live-visitors';
 import { translateNavItems } from '@/i18n/core';
 import { isActiveNav as isActive } from '@/lib/nav';
 import { cn } from '@/lib/utils';
@@ -19,8 +20,12 @@ const loadMobileMenu = () => import('@/components/public/mobile-menu');
 const MobileMenu = lazy(loadMobileMenu);
 
 export function SiteHeader() {
-    const { url } = usePage();
+    const { url, props } = usePage();
     const { language, t } = useLanguage();
+    const onlineCount = useLiveVisitors(
+        'heartbeat',
+        props.onlineVisitors ?? 0,
+    );
     const localizedNav = translateNavItems(publicNav, language);
     const [scrolled, setScrolled] = useState(false);
     const [menuMounted, setMenuMounted] = useState(false);
@@ -96,6 +101,21 @@ export function SiteHeader() {
                         })}
                     </nav>
                     <div className="ml-2 flex items-center gap-1.5">
+                        <span
+                            className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-xs font-semibold text-white"
+                            title={t(
+                                'Pengunjung online saat ini',
+                                'Current online visitors',
+                            )}
+                        >
+                            <span className="relative flex size-2">
+                                <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                                <span className="relative inline-flex size-2 rounded-full bg-emerald-400" />
+                            </span>
+                            <span>
+                                {onlineCount.toLocaleString('id-ID')} Online
+                            </span>
+                        </span>
                         <ThemeToggleButton />
                         <LanguageToggleButton />
                     </div>

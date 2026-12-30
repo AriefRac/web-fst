@@ -8,8 +8,10 @@ import {
     MessageSquareWarning,
     Newspaper,
     UserCheck,
+    Users,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { useLiveVisitors } from '@/hooks/use-live-visitors';
 import { formatDate } from '@/lib/format';
 import { dashboard } from '@/routes';
 
@@ -91,7 +93,8 @@ export default function Dashboard({
     upcomingEvents = [],
     recentComplaints = [],
 }: DashboardProps) {
-    const { auth } = usePage().props;
+    const { auth, onlineVisitors } = usePage().props;
+    const onlineCount = useLiveVisitors('poll', onlineVisitors ?? 0);
     const isSuperAdmin = auth.user?.role === 'super_admin';
 
     const primaryCards = [
@@ -147,7 +150,7 @@ export default function Dashboard({
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 {/* Header ringkas */}
-                <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-[26px]">
                             Ringkasan
@@ -155,6 +158,17 @@ export default function Dashboard({
                         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                             {auth.user?.name}
                         </p>
+                    </div>
+                    <div className="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/90 px-3.5 py-1.5 text-xs font-semibold text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-950/50 dark:text-emerald-200">
+                        <span className="relative flex size-2">
+                            <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-75" />
+                            <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+                        </span>
+                        <Users className="size-3.5" />
+                        <span>
+                            {onlineCount.toLocaleString('id-ID')} Pengunjung
+                            Online
+                        </span>
                     </div>
                 </div>
 

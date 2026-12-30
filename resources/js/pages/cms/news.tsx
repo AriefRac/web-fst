@@ -17,6 +17,7 @@ import {
     CategoryManagerDialog,
     type CmsCategoryItem,
 } from '@/components/cms/category-manager-dialog';
+import { CurrentImagePreview } from '@/components/cms/current-asset-preview';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -241,7 +242,6 @@ export default function NewsCmsPage({
         category: categories[0] ?? 'Kegiatan',
         excerpt: '',
         content: '',
-        thumbnail: '',
         thumbnail_file: null as File | null,
         author_name: '',
         program_studi_id: '',
@@ -285,7 +285,6 @@ export default function NewsCmsPage({
             category: categories[0] ?? 'Kegiatan',
             excerpt: '',
             content: '',
-            thumbnail: '',
             thumbnail_file: null,
             author_name: '',
             program_studi_id: '',
@@ -304,7 +303,6 @@ export default function NewsCmsPage({
             category: post.category,
             excerpt: post.excerpt,
             content: post.content,
-            thumbnail: post.thumbnail,
             thumbnail_file: null,
             author_name: post.authorName,
             program_studi_id: post.programStudiId
@@ -333,8 +331,6 @@ export default function NewsCmsPage({
         }
         if (formState.thumbnail_file) {
             data.append('thumbnail_file', formState.thumbnail_file);
-        } else if (formState.thumbnail.trim() !== '') {
-            data.append('thumbnail', formState.thumbnail.trim());
         }
         if (formState.program_studi_id) {
             data.append('program_studi_id', formState.program_studi_id);
@@ -802,44 +798,29 @@ export default function NewsCmsPage({
                             <InputError message={formErrors.content} />
                         </div>
 
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="grid gap-1.5">
-                                <Label htmlFor="news-thumb-file">
-                                    Unggah Gambar Sampul
-                                </Label>
-                                <Input
-                                    id="news-thumb-file"
-                                    type="file"
-                                    accept="image/jpeg,image/png,image/webp"
-                                    onChange={(e) =>
-                                        setFormState((prev) => ({
-                                            ...prev,
-                                            thumbnail_file:
-                                                e.target.files?.[0] ?? null,
-                                        }))
-                                    }
-                                />
-                                <InputError
-                                    message={formErrors.thumbnail_file}
-                                />
-                            </div>
-                            <div className="grid gap-1.5">
-                                <Label htmlFor="news-thumb-url">
-                                    Atau Tautan Gambar
-                                </Label>
-                                <Input
-                                    id="news-thumb-url"
-                                    value={formState.thumbnail}
-                                    onChange={(e) =>
-                                        setFormState((prev) => ({
-                                            ...prev,
-                                            thumbnail: e.target.value,
-                                        }))
-                                    }
-                                    placeholder="https://..."
-                                />
-                                <InputError message={formErrors.thumbnail} />
-                            </div>
+                        <div className="grid gap-1.5">
+                            <Label htmlFor="news-thumb-file">
+                                Gambar Sampul (JPG/PNG/WebP, maks. 5 MB)
+                            </Label>
+                            <Input
+                                id="news-thumb-file"
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                onChange={(e) =>
+                                    setFormState((prev) => ({
+                                        ...prev,
+                                        thumbnail_file:
+                                            e.target.files?.[0] ?? null,
+                                    }))
+                                }
+                            />
+                            <InputError message={formErrors.thumbnail_file} />
+                            <CurrentImagePreview
+                                imageUrl={editingPost?.thumbnail || null}
+                                pendingFile={formState.thumbnail_file}
+                                alt={formState.title || 'Sampul berita'}
+                                label="Gambar sampul tersimpan"
+                            />
                         </div>
 
                         <div className="grid gap-4 sm:grid-cols-2">

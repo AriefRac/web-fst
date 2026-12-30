@@ -190,6 +190,11 @@ function getSectionsForRole(role?: UserRole): SidebarSection[] {
                     href: '/cms/panduan-kalender',
                     icon: BookOpen,
                 },
+                {
+                    title: 'Portal Akademik',
+                    href: '/cms/portal-akademik',
+                    icon: Globe,
+                },
             ],
         },
         {

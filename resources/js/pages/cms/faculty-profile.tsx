@@ -1,10 +1,16 @@
 import { Head, router, useForm } from '@inertiajs/react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import {
     CategoryManagerDialog,
     type CmsCategoryItem,
 } from '@/components/cms/category-manager-dialog';
+import {
+    AssetSourceSwitch,
+    CurrentImagePreview,
+    initialAssetSourceMode,
+    type AssetSourceMode,
+} from '@/components/cms/current-asset-preview';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -42,6 +48,7 @@ type SiteSettingsFormProps = {
     portalAkademikUrl: string;
     ppidUrl: string;
     studentCount: number;
+    deanLecturerId: number | null;
     deanName: string;
     deanPhoto: string | null;
     deanGreeting: string;
@@ -51,6 +58,7 @@ type SiteSettingsFormProps = {
     aboutMission: string[];
     aboutObjectives: string[];
     aboutTimeline: TimelineEntry[];
+    aboutStrategicTargets?: string[];
 };
 
 type CmsPartner = {
@@ -74,8 +82,16 @@ type CmsFacility = {
     isActive: boolean;
 };
 
+type CmsDeanCandidate = {
+    id: number;
+    name: string;
+    studyProgram: string;
+    photo: string | null;
+};
+
 type Props = {
     settings: SiteSettingsFormProps;
+    lecturers: CmsDeanCandidate[];
     partners: CmsPartner[];
     facilities: CmsFacility[];
     facilityCategories: Record<string, string>;
@@ -92,6 +108,7 @@ const textareaClass =
 
 export default function FacultyProfileCmsPage({
     settings,
+    lecturers,
     partners,
     facilities,
     facilityCategories,
@@ -117,26 +134,45 @@ export default function FacultyProfileCmsPage({
     });
 
     // Tab 3: Sambutan Dekan & Video
-    const [deanState, setDeanState] = useState({
-        dean_name: settings.deanName,
+    const deanForm = useForm({
+        dean_lecturer_id: settings.deanLecturerId
+            ? String(settings.deanLecturerId)
+            : '',
         dean_greeting: settings.deanGreeting,
         profile_video_youtube_id: settings.profileVideoYoutubeId,
-        dean_photo_file: null as File | null,
-        remove_dean_photo: false,
     });
-    const [deanSubmitting, setDeanSubmitting] = useState(false);
-    const [deanErrors, setDeanErrors] = useState<Record<string, string>>({});
+    const selectedDean =
+        lecturers.find((l) => String(l.id) === deanForm.data.dean_lecturer_id) ??
+        null;
 
     // Tab 4: Sekilas FST
     const aboutForm = useForm({
         about_history: settings.aboutHistory,
         about_vision: settings.aboutVision,
-        about_mission_text: settings.aboutMission.join('\n'),
-        about_objectives_text: settings.aboutObjectives.join('\n'),
-        about_timeline_text: settings.aboutTimeline
-            .map((t) => `${t.year} | ${t.title} | ${t.description}`)
-            .join('\n'),
+        about_mission:
+            settings.aboutMission.length > 0 ? settings.aboutMission : [''],
+        about_objectives:
+            settings.aboutObjectives.length > 0
+                ? settings.aboutObjectives
+                : [''],
+        about_strategic_targets:
+            settings.aboutStrategicTargets &&
+            settings.aboutStrategicTargets.length > 0
+                ? settings.aboutStrategicTargets
+                : [''],
+        about_timeline:
+            settings.aboutTimeline.length > 0
+                ? settings.aboutTimeline
+                : [{ year: '', title: '', description: '' }],
     });
+
+    const moveListItem = <T,>(items: T[], from: number, to: number): T[] => {
+        if (to < 0 || to >= items.length) return items;
+        const copy = [...items];
+        const [moved] = copy.splice(from, 1);
+        copy.splice(to, 0, moved);
+        return copy;
+    };
 
     // Tab 2: Mitra Kerja Sama
     const [partnerModal, setPartnerModal] = useState(false);
@@ -155,6 +191,8 @@ export default function FacultyProfileCmsPage({
     const [partnerErrors, setPartnerErrors] = useState<Record<string, string>>(
         {},
     );
+    const [partnerLogoMode, setPartnerLogoMode] =
+        useState<AssetSourceMode>('upload');
 
     // Tab 5: Fasilitas
     const [facilityModal, setFacilityModal] = useState(false);
@@ -174,6 +212,8 @@ export default function FacultyProfileCmsPage({
     const [facilityErrors, setFacilityErrors] = useState<
         Record<string, string>
     >({});
+    const [facilityImageMode, setFacilityImageMode] =
+        useState<AssetSourceMode>('upload');
 
     // Hapus
     const [deleteTarget, setDeleteTarget] = useState<{
@@ -192,28 +232,7 @@ export default function FacultyProfileCmsPage({
 
     const submitDean = (e: FormEvent) => {
         e.preventDefault();
-        setDeanSubmitting(true);
-        setDeanErrors({});
-        const data = new FormData();
-        data.append('_method', 'put');
-        data.append('dean_name', deanState.dean_name);
-        data.append('dean_greeting', deanState.dean_greeting);
-        data.append(
-            'profile_video_youtube_id',
-            deanState.profile_video_youtube_id,
-        );
-        if (deanState.dean_photo_file) {
-            data.append('dean_photo_file', deanState.dean_photo_file);
-        }
-        if (deanState.remove_dean_photo) {
-            data.append('remove_dean_photo', '1');
-        }
-        router.post('/profil-fakultas/dekan', data, {
-            forceFormData: true,
-            preserveScroll: true,
-            onError: (err) => setDeanErrors(err),
-            onFinish: () => setDeanSubmitting(false),
-        });
+        deanForm.put('/profil-fakultas/dekan', { preserveScroll: true });
     };
 
     const submitAbout = (e: FormEvent) => {
@@ -224,6 +243,7 @@ export default function FacultyProfileCmsPage({
     const openCreatePartner = () => {
         setEditingPartner(null);
         setPartnerErrors({});
+        setPartnerLogoMode('upload');
         setPartnerState({
             name: '',
             website_url: '',
@@ -238,10 +258,12 @@ export default function FacultyProfileCmsPage({
     const openEditPartner = (p: CmsPartner) => {
         setEditingPartner(p);
         setPartnerErrors({});
+        const initialMode = initialAssetSourceMode(p.logoPath);
+        setPartnerLogoMode(initialMode);
         setPartnerState({
             name: p.name,
             website_url: p.websiteUrl,
-            logo_path: p.logoPath,
+            logo_path: initialMode === 'url' ? p.logoPath : '',
             logo_file: null,
             sort_order: p.sortOrder,
             is_active: p.isActive,
@@ -259,11 +281,12 @@ export default function FacultyProfileCmsPage({
         if (partnerState.website_url.trim()) {
             data.append('website_url', partnerState.website_url.trim());
         }
-        if (partnerState.logo_path.trim()) {
+        if (partnerLogoMode === 'upload') {
+            if (partnerState.logo_file) {
+                data.append('logo_file', partnerState.logo_file);
+            }
+        } else if (partnerState.logo_path.trim()) {
             data.append('logo_path', partnerState.logo_path.trim());
-        }
-        if (partnerState.logo_file) {
-            data.append('logo_file', partnerState.logo_file);
         }
         data.append('sort_order', String(partnerState.sort_order));
         data.append('is_active', partnerState.is_active ? '1' : '0');
@@ -287,6 +310,7 @@ export default function FacultyProfileCmsPage({
     const openCreateFacility = () => {
         setEditingFacility(null);
         setFacilityErrors({});
+        setFacilityImageMode('upload');
         setFacilityState({
             name: '',
             description: '',
@@ -302,11 +326,13 @@ export default function FacultyProfileCmsPage({
     const openEditFacility = (f: CmsFacility) => {
         setEditingFacility(f);
         setFacilityErrors({});
+        const initialMode = initialAssetSourceMode(f.imagePath);
+        setFacilityImageMode(initialMode);
         setFacilityState({
             name: f.name,
             description: f.description,
             category: f.category,
-            image_path: f.imagePath,
+            image_path: initialMode === 'url' ? f.imagePath : '',
             image_file: null,
             sort_order: f.sortOrder,
             is_active: f.isActive,
@@ -323,11 +349,12 @@ export default function FacultyProfileCmsPage({
         data.append('name', facilityState.name);
         data.append('description', facilityState.description);
         data.append('category', facilityState.category);
-        if (facilityState.image_path.trim()) {
+        if (facilityImageMode === 'upload') {
+            if (facilityState.image_file) {
+                data.append('image_file', facilityState.image_file);
+            }
+        } else if (facilityState.image_path.trim()) {
             data.append('image_path', facilityState.image_path.trim());
-        }
-        if (facilityState.image_file) {
-            data.append('image_file', facilityState.image_file);
         }
         data.append('sort_order', String(facilityState.sort_order));
         data.append('is_active', facilityState.is_active ? '1' : '0');
@@ -816,21 +843,38 @@ export default function FacultyProfileCmsPage({
                         <form onSubmit={submitDean} className="space-y-4 p-5">
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <div className="grid gap-1.5">
-                                    <Label htmlFor="dn-name">
-                                        Nama &amp; Gelar Dekan
+                                    <Label htmlFor="dn-lecturer">
+                                        Pilih Dekan (dari Data SDM)
                                     </Label>
-                                    <Input
-                                        id="dn-name"
-                                        value={deanState.dean_name}
+                                    <select
+                                        id="dn-lecturer"
+                                        value={deanForm.data.dean_lecturer_id}
                                         onChange={(e) =>
-                                            setDeanState((p) => ({
-                                                ...p,
-                                                dean_name: e.target.value,
-                                            }))
+                                            deanForm.setData(
+                                                'dean_lecturer_id',
+                                                e.target.value,
+                                            )
                                         }
                                         required
+                                        className={selectClass}
+                                    >
+                                        <option value="">
+                                            — Pilih Pejabat Dekan dari SDM —
+                                        </option>
+                                        {lecturers.map((l) => (
+                                            <option
+                                                key={l.id}
+                                                value={String(l.id)}
+                                            >
+                                                {l.name} — {l.studyProgram}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <InputError
+                                        message={
+                                            deanForm.errors.dean_lecturer_id
+                                        }
                                     />
-                                    <InputError message={deanErrors.dean_name} />
                                 </div>
                                 <div className="grid gap-1.5">
                                     <Label htmlFor="dn-yt">
@@ -839,26 +883,40 @@ export default function FacultyProfileCmsPage({
                                     <Input
                                         id="dn-yt"
                                         value={
-                                            deanState.profile_video_youtube_id
+                                            deanForm.data
+                                                .profile_video_youtube_id
                                         }
                                         onChange={(e) =>
-                                            setDeanState((p) => ({
-                                                ...p,
-                                                profile_video_youtube_id:
-                                                    e.target.value,
-                                            }))
+                                            deanForm.setData(
+                                                'profile_video_youtube_id',
+                                                e.target.value,
+                                            )
                                         }
                                         required
+                                    />
+                                    <InputError
+                                        message={
+                                            deanForm.errors
+                                                .profile_video_youtube_id
+                                        }
                                     />
                                 </div>
                             </div>
 
-                            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                                <div className="flex h-28 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-border bg-white shadow-xs">
-                                    {settings.deanPhoto ? (
+                            <div className="flex flex-col gap-4 rounded-xl border border-border/80 bg-background/60 p-3.5 sm:flex-row sm:items-center">
+                                <div className="flex h-24 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-white shadow-xs">
+                                    {(selectedDean?.photo ??
+                                    settings.deanPhoto) ? (
                                         <img
-                                            src={settings.deanPhoto}
-                                            alt={deanState.dean_name}
+                                            src={
+                                                selectedDean?.photo ??
+                                                settings.deanPhoto ??
+                                                ''
+                                            }
+                                            alt={
+                                                selectedDean?.name ??
+                                                settings.deanName
+                                            }
                                             className="size-full object-cover object-top"
                                         />
                                     ) : (
@@ -867,55 +925,18 @@ export default function FacultyProfileCmsPage({
                                         </span>
                                     )}
                                 </div>
-                                <div className="grid flex-1 gap-1.5">
-                                    <Label htmlFor="dn-photo">
-                                        Foto Dekan Saat Ini / Unggah Baru
-                                        (opsional, maks. 5 MB)
-                                    </Label>
-                                    <Input
-                                        id="dn-photo"
-                                        type="file"
-                                        accept="image/jpeg,image/png,image/webp"
-                                        onChange={(e) =>
-                                            setDeanState((p) => ({
-                                                ...p,
-                                                dean_photo_file:
-                                                    e.target.files?.[0] ?? null,
-                                                remove_dean_photo: false,
-                                            }))
-                                        }
-                                    />
-                                    {settings.deanPhoto ? (
-                                        <div className="mt-1 flex items-center gap-2">
-                                            <Checkbox
-                                                id="dn-rm-photo"
-                                                checked={
-                                                    deanState.remove_dean_photo
-                                                }
-                                                onCheckedChange={(checked) =>
-                                                    setDeanState((p) => ({
-                                                        ...p,
-                                                        remove_dean_photo:
-                                                            checked === true,
-                                                    }))
-                                                }
-                                            />
-                                            <Label
-                                                htmlFor="dn-rm-photo"
-                                                className="text-xs font-normal"
-                                            >
-                                                Hapus foto dekan saat ini
-                                            </Label>
-                                        </div>
-                                    ) : (
-                                        <p className="text-xs text-muted-foreground">
-                                            Belum ada foto dekan yang
-                                            ditampilkan.
-                                        </p>
-                                    )}
-                                    <InputError
-                                        message={deanErrors.dean_photo_file}
-                                    />
+                                <div className="min-w-0 flex-1">
+                                    <p className="text-sm font-semibold text-foreground">
+                                        {selectedDean?.name ||
+                                            settings.deanName ||
+                                            'Belum dipilih'}
+                                    </p>
+                                    <p className="mt-1 text-xs text-muted-foreground">
+                                        Nama dan foto otomatis diambil dari data
+                                        SDM (Single Source of Truth). Untuk
+                                        mengubah nama atau foto, ubah melalui
+                                        menu Sumber Daya Manusia.
+                                    </p>
                                 </div>
                             </div>
 
@@ -926,23 +947,26 @@ export default function FacultyProfileCmsPage({
                                 </Label>
                                 <textarea
                                     id="dn-msg"
-                                    value={deanState.dean_greeting}
+                                    value={deanForm.data.dean_greeting}
                                     onChange={(e) =>
-                                        setDeanState((p) => ({
-                                            ...p,
-                                            dean_greeting: e.target.value,
-                                        }))
+                                        deanForm.setData(
+                                            'dean_greeting',
+                                            e.target.value,
+                                        )
                                     }
                                     required
                                     className={`${textareaClass} min-h-[180px]`}
                                 />
                                 <InputError
-                                    message={deanErrors.dean_greeting}
+                                    message={deanForm.errors.dean_greeting}
                                 />
                             </div>
 
                             <div className="flex justify-end">
-                                <Button type="submit" disabled={deanSubmitting}>
+                                <Button
+                                    type="submit"
+                                    disabled={deanForm.processing}
+                                >
                                     Simpan Sambutan Dekan
                                 </Button>
                             </div>
@@ -958,7 +982,7 @@ export default function FacultyProfileCmsPage({
                                 Sejarah, Visi-Misi, Tujuan &amp; Timeline FST
                             </h2>
                         </div>
-                        <form onSubmit={submitAbout} className="space-y-4 p-5">
+                        <form onSubmit={submitAbout} className="space-y-6 p-5">
                             <div className="grid gap-1.5">
                                 <Label htmlFor="ab-hist">
                                     Sejarah Singkat FST (pisahkan paragraf
@@ -974,7 +998,7 @@ export default function FacultyProfileCmsPage({
                                         )
                                     }
                                     required
-                                    className={`${textareaClass} min-h-[140px]`}
+                                    className={`${textareaClass} min-h-[150px]`}
                                 />
                             </div>
 
@@ -994,61 +1018,634 @@ export default function FacultyProfileCmsPage({
                                 />
                             </div>
 
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                <div className="grid gap-1.5">
-                                    <Label htmlFor="ab-mis">
-                                        Misi Fakultas (1 baris per poin)
-                                    </Label>
-                                    <textarea
-                                        id="ab-mis"
-                                        value={
-                                            aboutForm.data.about_mission_text
+                            {/* Misi Fakultas (daftar bernomor otomatis) */}
+                            <div className="space-y-2.5 rounded-xl border border-border/80 bg-background/60 p-4">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <Label className="text-sm font-semibold">
+                                            Misi Fakultas
+                                        </Label>
+                                        <p className="text-xs text-muted-foreground">
+                                            Penomoran otomatis (01, 02, ...)
+                                            tampil sesuai urutan di bawah. Tidak
+                                            perlu mengetik angka manual.
+                                        </p>
+                                    </div>
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        className="gap-1.5"
+                                        onClick={() =>
+                                            aboutForm.setData('about_mission', [
+                                                ...aboutForm.data.about_mission,
+                                                '',
+                                            ])
                                         }
-                                        onChange={(e) =>
-                                            aboutForm.setData(
-                                                'about_mission_text',
-                                                e.target.value,
-                                            )
-                                        }
-                                        className={`${textareaClass} min-h-[130px]`}
-                                    />
+                                    >
+                                        <Plus className="size-3.5" />
+                                        Tambah Misi
+                                    </Button>
                                 </div>
-                                <div className="grid gap-1.5">
-                                    <Label htmlFor="ab-obj">
-                                        Tujuan Fakultas (1 baris per poin)
-                                    </Label>
-                                    <textarea
-                                        id="ab-obj"
-                                        value={
-                                            aboutForm.data.about_objectives_text
-                                        }
-                                        onChange={(e) =>
-                                            aboutForm.setData(
-                                                'about_objectives_text',
-                                                e.target.value,
-                                            )
-                                        }
-                                        className={`${textareaClass} min-h-[130px]`}
-                                    />
+                                <div className="space-y-2">
+                                    {aboutForm.data.about_mission.map(
+                                        (item, idx) => (
+                                            <div
+                                                key={idx}
+                                                className="flex items-start gap-2"
+                                            >
+                                                <span className="mt-2 inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-xs font-extrabold text-primary tabular-nums">
+                                                    {String(idx + 1).padStart(
+                                                        2,
+                                                        '0',
+                                                    )}
+                                                </span>
+                                                <textarea
+                                                    value={item}
+                                                    onChange={(e) => {
+                                                        const next = [
+                                                            ...aboutForm.data
+                                                                .about_mission,
+                                                        ];
+                                                        next[idx] =
+                                                            e.target.value;
+                                                        aboutForm.setData(
+                                                            'about_mission',
+                                                            next,
+                                                        );
+                                                    }}
+                                                    placeholder={`Poin misi ke-${idx + 1}`}
+                                                    className={`${textareaClass} min-h-[58px] flex-1`}
+                                                />
+                                                <div className="flex shrink-0 flex-col gap-1 sm:flex-row">
+                                                    <Button
+                                                        type="button"
+                                                        size="icon"
+                                                        variant="ghost"
+                                                        disabled={idx === 0}
+                                                        title="Naikkan urutan"
+                                                        onClick={() =>
+                                                            aboutForm.setData(
+                                                                'about_mission',
+                                                                moveListItem(
+                                                                    aboutForm
+                                                                        .data
+                                                                        .about_mission,
+                                                                    idx,
+                                                                    idx - 1,
+                                                                ),
+                                                            )
+                                                        }
+                                                    >
+                                                        <ArrowUp className="size-3.5" />
+                                                    </Button>
+                                                    <Button
+                                                        type="button"
+                                                        size="icon"
+                                                        variant="ghost"
+                                                        disabled={
+                                                            idx ===
+                                                            aboutForm.data
+                                                                .about_mission
+                                                                .length -
+                                                                1
+                                                        }
+                                                        title="Turunkan urutan"
+                                                        onClick={() =>
+                                                            aboutForm.setData(
+                                                                'about_mission',
+                                                                moveListItem(
+                                                                    aboutForm
+                                                                        .data
+                                                                        .about_mission,
+                                                                    idx,
+                                                                    idx + 1,
+                                                                ),
+                                                            )
+                                                        }
+                                                    >
+                                                        <ArrowDown className="size-3.5" />
+                                                    </Button>
+                                                    <Button
+                                                        type="button"
+                                                        size="icon"
+                                                        variant="ghost"
+                                                        disabled={
+                                                            aboutForm.data
+                                                                .about_mission
+                                                                .length <= 1
+                                                        }
+                                                        title="Hapus poin"
+                                                        className="text-destructive hover:text-destructive"
+                                                        onClick={() =>
+                                                            aboutForm.setData(
+                                                                'about_mission',
+                                                                aboutForm.data.about_mission.filter(
+                                                                    (_, i) =>
+                                                                        i !==
+                                                                        idx,
+                                                                ),
+                                                            )
+                                                        }
+                                                    >
+                                                        <Trash2 className="size-3.5" />
+                                                    </Button>
+                                                </div>
+                                            </div>
+                                        ),
+                                    )}
                                 </div>
                             </div>
 
-                            <div className="grid gap-1.5">
-                                <Label htmlFor="ab-time">
-                                    Timeline Sejarah (1 baris: Tahun | Judul |
-                                    Keterangan)
-                                </Label>
-                                <textarea
-                                    id="ab-time"
-                                    value={aboutForm.data.about_timeline_text}
-                                    onChange={(e) =>
-                                        aboutForm.setData(
-                                            'about_timeline_text',
-                                            e.target.value,
-                                        )
-                                    }
-                                    className={`${textareaClass} min-h-[110px]`}
-                                />
+                            {/* Tujuan FST (daftar bernomor otomatis) */}
+                            <div className="space-y-2.5 rounded-xl border border-border/80 bg-background/60 p-4">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <Label className="text-sm font-semibold">
+                                            Tujuan Fakultas
+                                        </Label>
+                                        <p className="text-xs text-muted-foreground">
+                                            Penomoran otomatis (01, 02, ...)
+                                            tampil sesuai urutan di bawah.
+                                        </p>
+                                    </div>
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        className="gap-1.5"
+                                        onClick={() =>
+                                            aboutForm.setData(
+                                                'about_objectives',
+                                                [
+                                                    ...aboutForm.data
+                                                        .about_objectives,
+                                                    '',
+                                                ],
+                                            )
+                                        }
+                                    >
+                                        <Plus className="size-3.5" />
+                                        Tambah Tujuan
+                                    </Button>
+                                </div>
+                                <div className="space-y-2">
+                                    {aboutForm.data.about_objectives.map(
+                                        (item, idx) => (
+                                            <div
+                                                key={idx}
+                                                className="flex items-start gap-2"
+                                            >
+                                                <span className="mt-2 inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-xs font-extrabold text-primary tabular-nums">
+                                                    {String(idx + 1).padStart(
+                                                        2,
+                                                        '0',
+                                                    )}
+                                                </span>
+                                                <textarea
+                                                    value={item}
+                                                    onChange={(e) => {
+                                                        const next = [
+                                                            ...aboutForm.data
+                                                                .about_objectives,
+                                                        ];
+                                                        next[idx] =
+                                                            e.target.value;
+                                                        aboutForm.setData(
+                                                            'about_objectives',
+                                                            next,
+                                                        );
+                                                    }}
+                                                    placeholder={`Poin tujuan ke-${idx + 1}`}
+                                                    className={`${textareaClass} min-h-[58px] flex-1`}
+                                                />
+                                                <div className="flex shrink-0 flex-col gap-1 sm:flex-row">
+                                                    <Button
+                                                        type="button"
+                                                        size="icon"
+                                                        variant="ghost"
+                                                        disabled={idx === 0}
+                                                        title="Naikkan urutan"
+                                                        onClick={() =>
+                                                            aboutForm.setData(
+                                                                'about_objectives',
+                                                                moveListItem(
+                                                                    aboutForm
+                                                                        .data
+                                                                        .about_objectives,
+                                                                    idx,
+                                                                    idx - 1,
+                                                                ),
+                                                            )
+                                                        }
+                                                    >
+                                                        <ArrowUp className="size-3.5" />
+                                                    </Button>
+                                                    <Button
+                                                        type="button"
+                                                        size="icon"
+                                                        variant="ghost"
+                                                        disabled={
+                                                            idx ===
+                                                            aboutForm.data
+                                                                .about_objectives
+                                                                .length -
+                                                                1
+                                                        }
+                                                        title="Turunkan urutan"
+                                                        onClick={() =>
+                                                            aboutForm.setData(
+                                                                'about_objectives',
+                                                                moveListItem(
+                                                                    aboutForm
+                                                                        .data
+                                                                        .about_objectives,
+                                                                    idx,
+                                                                    idx + 1,
+                                                                ),
+                                                            )
+                                                        }
+                                                    >
+                                                        <ArrowDown className="size-3.5" />
+                                                    </Button>
+                                                    <Button
+                                                        type="button"
+                                                        size="icon"
+                                                        variant="ghost"
+                                                        disabled={
+                                                            aboutForm.data
+                                                                .about_objectives
+                                                                .length <= 1
+                                                        }
+                                                        title="Hapus poin"
+                                                        className="text-destructive hover:text-destructive"
+                                                        onClick={() =>
+                                                            aboutForm.setData(
+                                                                'about_objectives',
+                                                                aboutForm.data.about_objectives.filter(
+                                                                    (_, i) =>
+                                                                        i !==
+                                                                        idx,
+                                                                ),
+                                                            )
+                                                        }
+                                                    >
+                                                        <Trash2 className="size-3.5" />
+                                                    </Button>
+                                                </div>
+                                            </div>
+                                        ),
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Sasaran Strategis FST (daftar bernomor otomatis) */}
+                            <div className="space-y-2.5 rounded-xl border border-border/80 bg-background/60 p-4">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <Label className="text-sm font-semibold">
+                                            Sasaran Strategis FST
+                                        </Label>
+                                        <p className="text-xs text-muted-foreground">
+                                            Penomoran otomatis (01, 02, ...)
+                                            tampil sesuai urutan di bawah.
+                                        </p>
+                                    </div>
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        className="gap-1.5"
+                                        onClick={() =>
+                                            aboutForm.setData(
+                                                'about_strategic_targets',
+                                                [
+                                                    ...aboutForm.data
+                                                        .about_strategic_targets,
+                                                    '',
+                                                ],
+                                            )
+                                        }
+                                    >
+                                        <Plus className="size-3.5" />
+                                        Tambah Sasaran
+                                    </Button>
+                                </div>
+                                <div className="space-y-2">
+                                    {aboutForm.data.about_strategic_targets.map(
+                                        (item, idx) => (
+                                            <div
+                                                key={idx}
+                                                className="flex items-start gap-2"
+                                            >
+                                                <span className="mt-2 inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-xs font-extrabold text-primary tabular-nums">
+                                                    {String(idx + 1).padStart(
+                                                        2,
+                                                        '0',
+                                                    )}
+                                                </span>
+                                                <textarea
+                                                    value={item}
+                                                    onChange={(e) => {
+                                                        const next = [
+                                                            ...aboutForm.data
+                                                                .about_strategic_targets,
+                                                        ];
+                                                        next[idx] =
+                                                            e.target.value;
+                                                        aboutForm.setData(
+                                                            'about_strategic_targets',
+                                                            next,
+                                                        );
+                                                    }}
+                                                    placeholder={`Sasaran strategis ke-${idx + 1}`}
+                                                    className={`${textareaClass} min-h-[58px] flex-1`}
+                                                />
+                                                <div className="flex shrink-0 flex-col gap-1 sm:flex-row">
+                                                    <Button
+                                                        type="button"
+                                                        size="icon"
+                                                        variant="ghost"
+                                                        disabled={idx === 0}
+                                                        title="Naikkan urutan"
+                                                        onClick={() =>
+                                                            aboutForm.setData(
+                                                                'about_strategic_targets',
+                                                                moveListItem(
+                                                                    aboutForm
+                                                                        .data
+                                                                        .about_strategic_targets,
+                                                                    idx,
+                                                                    idx - 1,
+                                                                ),
+                                                            )
+                                                        }
+                                                    >
+                                                        <ArrowUp className="size-3.5" />
+                                                    </Button>
+                                                    <Button
+                                                        type="button"
+                                                        size="icon"
+                                                        variant="ghost"
+                                                        disabled={
+                                                            idx ===
+                                                            aboutForm.data
+                                                                .about_strategic_targets
+                                                                .length -
+                                                                1
+                                                        }
+                                                        title="Turunkan urutan"
+                                                        onClick={() =>
+                                                            aboutForm.setData(
+                                                                'about_strategic_targets',
+                                                                moveListItem(
+                                                                    aboutForm
+                                                                        .data
+                                                                        .about_strategic_targets,
+                                                                    idx,
+                                                                    idx + 1,
+                                                                ),
+                                                            )
+                                                        }
+                                                    >
+                                                        <ArrowDown className="size-3.5" />
+                                                    </Button>
+                                                    <Button
+                                                        type="button"
+                                                        size="icon"
+                                                        variant="ghost"
+                                                        disabled={
+                                                            aboutForm.data
+                                                                .about_strategic_targets
+                                                                .length <= 1
+                                                        }
+                                                        title="Hapus poin"
+                                                        className="text-destructive hover:text-destructive"
+                                                        onClick={() =>
+                                                            aboutForm.setData(
+                                                                'about_strategic_targets',
+                                                                aboutForm.data.about_strategic_targets.filter(
+                                                                    (_, i) =>
+                                                                        i !==
+                                                                        idx,
+                                                                ),
+                                                            )
+                                                        }
+                                                    >
+                                                        <Trash2 className="size-3.5" />
+                                                    </Button>
+                                                </div>
+                                            </div>
+                                        ),
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Timeline Sejarah FST (kolom Tahun, Judul, Keterangan) */}
+                            <div className="space-y-2.5 rounded-xl border border-border/80 bg-background/60 p-4">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <Label className="text-sm font-semibold">
+                                            Timeline Sejarah FST
+                                        </Label>
+                                        <p className="text-xs text-muted-foreground">
+                                            Isi tahun tonggak sejarah dan
+                                            peristiwanya secara terpisah.
+                                            Gunakan tombol panah untuk mengurutkan.
+                                        </p>
+                                    </div>
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        className="gap-1.5"
+                                        onClick={() =>
+                                            aboutForm.setData(
+                                                'about_timeline',
+                                                [
+                                                    ...aboutForm.data
+                                                        .about_timeline,
+                                                    {
+                                                        year: '',
+                                                        title: '',
+                                                        description: '',
+                                                    },
+                                                ],
+                                            )
+                                        }
+                                    >
+                                        <Plus className="size-3.5" />
+                                        Tambah Tonggak
+                                    </Button>
+                                </div>
+
+                                <div className="space-y-2.5">
+                                    {aboutForm.data.about_timeline.map(
+                                        (entry, idx) => (
+                                            <div
+                                                key={idx}
+                                                className="flex flex-col gap-2 rounded-lg border border-border/70 bg-card p-3 sm:flex-row sm:items-start"
+                                            >
+                                                <div className="w-full sm:w-28 sm:shrink-0">
+                                                    <Label className="mb-1 block text-[11px] text-muted-foreground">
+                                                        Tahun
+                                                    </Label>
+                                                    <Input
+                                                        value={entry.year}
+                                                        onChange={(e) => {
+                                                            const next = [
+                                                                ...aboutForm
+                                                                    .data
+                                                                    .about_timeline,
+                                                            ];
+                                                            next[idx] = {
+                                                                ...next[idx],
+                                                                year: e.target
+                                                                    .value,
+                                                            };
+                                                            aboutForm.setData(
+                                                                'about_timeline',
+                                                                next,
+                                                            );
+                                                        }}
+                                                        placeholder="2026"
+                                                    />
+                                                </div>
+                                                <div className="min-w-0 flex-1 space-y-2">
+                                                    <div>
+                                                        <Label className="mb-1 block text-[11px] text-muted-foreground">
+                                                            Judul / Peristiwa
+                                                        </Label>
+                                                        <Input
+                                                            value={entry.title}
+                                                            onChange={(e) => {
+                                                                const next = [
+                                                                    ...aboutForm
+                                                                        .data
+                                                                        .about_timeline,
+                                                                ];
+                                                                next[idx] = {
+                                                                    ...next[idx],
+                                                                    title: e
+                                                                        .target
+                                                                        .value,
+                                                                };
+                                                                aboutForm.setData(
+                                                                    'about_timeline',
+                                                                    next,
+                                                                );
+                                                            }}
+                                                            placeholder="Contoh: Perubahan nomenklatur menjadi FST"
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <Label className="mb-1 block text-[11px] text-muted-foreground">
+                                                            Keterangan
+                                                            (opsional)
+                                                        </Label>
+                                                        <Input
+                                                            value={
+                                                                entry.description
+                                                            }
+                                                            onChange={(e) => {
+                                                                const next = [
+                                                                    ...aboutForm
+                                                                        .data
+                                                                        .about_timeline,
+                                                                ];
+                                                                next[idx] = {
+                                                                    ...next[idx],
+                                                                    description:
+                                                                        e.target
+                                                                            .value,
+                                                                };
+                                                                aboutForm.setData(
+                                                                    'about_timeline',
+                                                                    next,
+                                                                );
+                                                            }}
+                                                            placeholder="Ringkasan tambahan (boleh dikosongkan)"
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <div className="flex shrink-0 gap-1 sm:pt-5">
+                                                    <Button
+                                                        type="button"
+                                                        size="icon"
+                                                        variant="ghost"
+                                                        disabled={idx === 0}
+                                                        title="Naikkan urutan"
+                                                        onClick={() =>
+                                                            aboutForm.setData(
+                                                                'about_timeline',
+                                                                moveListItem(
+                                                                    aboutForm
+                                                                        .data
+                                                                        .about_timeline,
+                                                                    idx,
+                                                                    idx - 1,
+                                                                ),
+                                                            )
+                                                        }
+                                                    >
+                                                        <ArrowUp className="size-3.5" />
+                                                    </Button>
+                                                    <Button
+                                                        type="button"
+                                                        size="icon"
+                                                        variant="ghost"
+                                                        disabled={
+                                                            idx ===
+                                                            aboutForm.data
+                                                                .about_timeline
+                                                                .length -
+                                                                1
+                                                        }
+                                                        title="Turunkan urutan"
+                                                        onClick={() =>
+                                                            aboutForm.setData(
+                                                                'about_timeline',
+                                                                moveListItem(
+                                                                    aboutForm
+                                                                        .data
+                                                                        .about_timeline,
+                                                                    idx,
+                                                                    idx + 1,
+                                                                ),
+                                                            )
+                                                        }
+                                                    >
+                                                        <ArrowDown className="size-3.5" />
+                                                    </Button>
+                                                    <Button
+                                                        type="button"
+                                                        size="icon"
+                                                        variant="ghost"
+                                                        disabled={
+                                                            aboutForm.data
+                                                                .about_timeline
+                                                                .length <= 1
+                                                        }
+                                                        title="Hapus tonggak"
+                                                        className="text-destructive hover:text-destructive"
+                                                        onClick={() =>
+                                                            aboutForm.setData(
+                                                                'about_timeline',
+                                                                aboutForm.data.about_timeline.filter(
+                                                                    (_, i) =>
+                                                                        i !==
+                                                                        idx,
+                                                                ),
+                                                            )
+                                                        }
+                                                    >
+                                                        <Trash2 className="size-3.5" />
+                                                    </Button>
+                                                </div>
+                                            </div>
+                                        ),
+                                    )}
+                                </div>
                             </div>
 
                             <div className="flex justify-end">
@@ -1194,41 +1791,74 @@ export default function FacultyProfileCmsPage({
                             <InputError message={partnerErrors.name} />
                         </div>
 
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="grid gap-1.5">
-                                <Label htmlFor="pt-file">
-                                    Unggah Logo (PNG/WebP/SVG)
-                                </Label>
-                                <Input
-                                    id="pt-file"
-                                    type="file"
-                                    accept=".svg,image/png,image/jpeg,image/webp"
-                                    onChange={(e) =>
+                        <div className="grid gap-2">
+                            <Label>Logo Mitra</Label>
+                            <AssetSourceSwitch
+                                mode={partnerLogoMode}
+                                onChange={(nextMode) => {
+                                    setPartnerLogoMode(nextMode);
+                                    if (nextMode === 'url') {
                                         setPartnerState((p) => ({
                                             ...p,
-                                            logo_file:
-                                                e.target.files?.[0] ?? null,
-                                        }))
+                                            logo_file: null,
+                                        }));
                                     }
-                                />
-                                <InputError message={partnerErrors.logo_file} />
-                            </div>
-                            <div className="grid gap-1.5">
-                                <Label htmlFor="pt-logo-path">
-                                    Atau Tautan Logo
-                                </Label>
-                                <Input
-                                    id="pt-logo-path"
-                                    value={partnerState.logo_path}
-                                    onChange={(e) =>
-                                        setPartnerState((p) => ({
-                                            ...p,
-                                            logo_path: e.target.value,
-                                        }))
-                                    }
-                                    placeholder="/images/partners/..."
-                                />
-                            </div>
+                                }}
+                                uploadLabel="Unggah Logo"
+                                urlLabel="Tautan URL"
+                            />
+                            {partnerLogoMode === 'upload' ? (
+                                <div className="grid gap-1.5">
+                                    <Input
+                                        id="pt-file"
+                                        type="file"
+                                        accept=".svg,image/png,image/jpeg,image/webp"
+                                        onChange={(e) =>
+                                            setPartnerState((p) => ({
+                                                ...p,
+                                                logo_file:
+                                                    e.target.files?.[0] ?? null,
+                                            }))
+                                        }
+                                    />
+                                    <InputError
+                                        message={partnerErrors.logo_file}
+                                    />
+                                    <CurrentImagePreview
+                                        imageUrl={
+                                            initialAssetSourceMode(
+                                                editingPartner?.logoPath,
+                                            ) === 'upload'
+                                                ? editingPartner?.logo
+                                                : null
+                                        }
+                                        pendingFile={partnerState.logo_file}
+                                        alt={partnerState.name || 'Logo mitra'}
+                                        label="Logo mitra tersimpan"
+                                    />
+                                </div>
+                            ) : (
+                                <div className="grid gap-1.5">
+                                    <Input
+                                        id="pt-logo-path"
+                                        value={partnerState.logo_path}
+                                        onChange={(e) =>
+                                            setPartnerState((p) => ({
+                                                ...p,
+                                                logo_path: e.target.value,
+                                            }))
+                                        }
+                                        placeholder="https://... atau /images/partners/..."
+                                    />
+                                    <CurrentImagePreview
+                                        imageUrl={
+                                            partnerState.logo_path || null
+                                        }
+                                        alt={partnerState.name || 'Logo mitra'}
+                                        label="Pratinjau tautan logo"
+                                    />
+                                </div>
+                            )}
                         </div>
 
                         <div className="grid gap-1.5">
@@ -1360,43 +1990,81 @@ export default function FacultyProfileCmsPage({
                             <InputError message={facilityErrors.description} />
                         </div>
 
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="grid gap-1.5">
-                                <Label htmlFor="fc-file">
-                                    Unggah Foto (maks. 5 MB)
-                                </Label>
-                                <Input
-                                    id="fc-file"
-                                    type="file"
-                                    accept="image/jpeg,image/png,image/webp"
-                                    onChange={(e) =>
+                        <div className="grid gap-2">
+                            <Label>Foto Fasilitas</Label>
+                            <AssetSourceSwitch
+                                mode={facilityImageMode}
+                                onChange={(nextMode) => {
+                                    setFacilityImageMode(nextMode);
+                                    if (nextMode === 'url') {
                                         setFacilityState((p) => ({
                                             ...p,
-                                            image_file:
-                                                e.target.files?.[0] ?? null,
-                                        }))
+                                            image_file: null,
+                                        }));
                                     }
-                                />
-                                <InputError
-                                    message={facilityErrors.image_file}
-                                />
-                            </div>
-                            <div className="grid gap-1.5">
-                                <Label htmlFor="fc-img-url">
-                                    Atau Tautan Gambar
-                                </Label>
-                                <Input
-                                    id="fc-img-url"
-                                    value={facilityState.image_path}
-                                    onChange={(e) =>
-                                        setFacilityState((p) => ({
-                                            ...p,
-                                            image_path: e.target.value,
-                                        }))
-                                    }
-                                    placeholder="https://..."
-                                />
-                            </div>
+                                }}
+                                uploadLabel="Unggah Foto"
+                                urlLabel="Tautan URL"
+                            />
+                            {facilityImageMode === 'upload' ? (
+                                <div className="grid gap-1.5">
+                                    <Input
+                                        id="fc-file"
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        onChange={(e) =>
+                                            setFacilityState((p) => ({
+                                                ...p,
+                                                image_file:
+                                                    e.target.files?.[0] ?? null,
+                                            }))
+                                        }
+                                    />
+                                    <InputError
+                                        message={facilityErrors.image_file}
+                                    />
+                                    <CurrentImagePreview
+                                        imageUrl={
+                                            initialAssetSourceMode(
+                                                editingFacility?.imagePath,
+                                            ) === 'upload'
+                                                ? editingFacility?.image
+                                                : null
+                                        }
+                                        pendingFile={facilityState.image_file}
+                                        alt={
+                                            facilityState.name ||
+                                            'Foto fasilitas'
+                                        }
+                                        label="Foto fasilitas tersimpan"
+                                    />
+                                </div>
+                            ) : (
+                                <div className="grid gap-1.5">
+                                    <Input
+                                        id="fc-img-url"
+                                        type="url"
+                                        value={facilityState.image_path}
+                                        onChange={(e) =>
+                                            setFacilityState((p) => ({
+                                                ...p,
+                                                image_path: e.target.value,
+                                            }))
+                                        }
+                                        placeholder="https://..."
+                                    />
+                                    <CurrentImagePreview
+                                        imageUrl={
+                                            facilityState.image_path || null
+                                        }
+                                        alt={
+                                            facilityState.name ||
+                                            'Foto fasilitas'
+                                        }
+                                        label="Pratinjau tautan foto"
+                                    />
+                                </div>
+                            )}
                         </div>
 
                         <div className="flex items-center gap-2">

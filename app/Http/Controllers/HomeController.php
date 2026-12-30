@@ -104,6 +104,7 @@ class HomeController extends Controller
                     'category' => $item->category,
                     'priority' => $item->priority === 'important' ? 'important' : 'normal',
                     'isPinned' => $item->is_pinned,
+                    'thumbnail' => $item->resolvedThumbnailUrl(),
                     'publishedAt' => ($item->published_at ?? $item->created_at)?->toIso8601String() ?? now()->toIso8601String(),
                 ])
                 ->all();

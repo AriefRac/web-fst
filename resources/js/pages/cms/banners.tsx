@@ -34,6 +34,39 @@ type CmsBanner = {
 const textareaClass =
     'flex min-h-[84px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none';
 
+const selectClass =
+    'flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none';
+
+const PAGE_TARGET_OPTIONS: { label: string; url: string }[] = [
+    { label: 'Program Studi', url: '/program-studi' },
+    { label: 'Akreditasi', url: '/akreditasi' },
+    { label: 'Sambutan Dekan', url: '/profil/sambutan-dekan' },
+    { label: 'Sekilas FST', url: '/profil/sekilas-fst' },
+    { label: 'Struktur Organisasi', url: '/struktur-organisasi' },
+    { label: 'Sumber Daya Manusia (Dosen & Tendik)', url: '/sumber-daya-manusia' },
+    { label: 'Alumni', url: '/alumni' },
+    { label: 'Fasilitas', url: '/fasilitas' },
+    { label: 'Zona Integritas', url: '/zona-integritas' },
+    { label: 'Berita', url: '/berita' },
+    { label: 'Pengumuman', url: '/pengumuman' },
+    { label: 'Agenda', url: '/agenda' },
+    { label: 'Dokumen Unduhan', url: '/dokumen' },
+    { label: 'Beasiswa', url: '/beasiswa' },
+    { label: 'Kalender Akademik', url: '/kalender' },
+    { label: 'Panduan Akademik', url: '/panduan-akademik' },
+    {
+        label: 'Portal Akademik & Kemahasiswaan',
+        url: '/portal-akademik',
+    },
+    { label: 'Layanan Administrasi', url: '/layanan-administrasi' },
+    { label: 'Kritik & Saran', url: '/kritik-saran' },
+    { label: 'Penelitian & Jurnal (Informatika)', url: '/informatika' },
+    { label: 'Penelitian & Jurnal (Matematika)', url: '/matematika' },
+    { label: 'Penelitian & Jurnal (Fisika)', url: '/fisika' },
+    { label: 'Penelitian & Jurnal (Kimia)', url: '/kimia' },
+    { label: 'Penelitian & Jurnal (Biologi)', url: '/biologi' },
+];
+
 export default function BannersCmsPage({ banners }: { banners: CmsBanner[] }) {
     const [editing, setEditing] = useState<CmsBanner | null>(null);
 
@@ -206,16 +239,42 @@ export default function BannersCmsPage({ banners }: { banners: CmsBanner[] }) {
                             </div>
                             <div className="grid gap-1.5">
                                 <Label htmlFor="banner-cta-url">
-                                    Tautan Tombol
+                                    Halaman Tujuan Tombol
                                 </Label>
-                                <Input
+                                <select
                                     id="banner-cta-url"
                                     value={form.data.cta_url}
                                     onChange={(e) =>
                                         form.setData('cta_url', e.target.value)
                                     }
-                                    placeholder="/program-studi"
-                                />
+                                    className={selectClass}
+                                >
+                                    <option value="">
+                                        — Tanpa Tautan Halaman —
+                                    </option>
+                                    {form.data.cta_url &&
+                                        !PAGE_TARGET_OPTIONS.some(
+                                            (opt) =>
+                                                opt.url === form.data.cta_url,
+                                        ) && (
+                                            <option value={form.data.cta_url}>
+                                                {form.data.cta_url}
+                                            </option>
+                                        )}
+                                    {PAGE_TARGET_OPTIONS.map((opt) => (
+                                        <option key={opt.url} value={opt.url}>
+                                            {opt.label}
+                                        </option>
+                                    ))}
+                                </select>
+                                {form.data.cta_url && (
+                                    <p className="text-xs text-muted-foreground">
+                                        Tautan otomatis:{' '}
+                                        <span className="font-medium text-foreground">
+                                            {form.data.cta_url}
+                                        </span>
+                                    </p>
+                                )}
                                 <InputError message={form.errors.cta_url} />
                             </div>
                         </div>

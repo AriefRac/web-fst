@@ -14,7 +14,7 @@ use Inertia\Response;
 
 class EventController extends Controller
 {
-    public function index(): Response
+    public function index(?string $slug = null): Response
     {
         $events = null;
 
@@ -30,6 +30,7 @@ class EventController extends Controller
 
         return Inertia::render('public/agenda', [
             'events' => $events,
+            'initialSlug' => $slug,
         ]);
     }
 

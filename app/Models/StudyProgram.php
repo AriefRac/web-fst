@@ -51,6 +51,14 @@ class StudyProgram extends Model
     }
 
     /**
+     * @return HasMany<User, $this>
+     */
+    public function users(): HasMany
+    {
+        return $this->hasMany(User::class, 'program_studi_id');
+    }
+
+    /**
      * @return HasMany<Publication, $this>
      */
     public function publications(): HasMany

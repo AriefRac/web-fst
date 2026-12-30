@@ -8,9 +8,12 @@ use App\Models\ContentCategory;
 use App\Models\Lecturer;
 use App\Models\OrgDivision;
 use App\Models\OrgPositionSlot;
+use App\Models\SiteSetting;
 use App\Models\StaffMember;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class Batch4CmsTest extends TestCase
@@ -206,7 +209,12 @@ class Batch4CmsTest extends TestCase
             ->assertSessionHasErrors('holder_key');
 
         // Juga mendukung pemilihan Tenaga Kependidikan
-        $staff = StaffMember::query()->firstOrFail();
+        $staff = StaffMember::query()->create([
+            'name' => 'Rina Operator, S.Kom.',
+            'position' => 'Pranata Komputer',
+            'unit' => 'Subbagian Tata Usaha',
+            'is_active' => true,
+        ]);
         $this->actingAs($admin)
             ->put("/struktur-organisasi/jabatan/{$gpmSlot->id}", [
                 'title' => 'Ketua Gugus Penjaminan Mutu',
@@ -228,6 +236,12 @@ class Batch4CmsTest extends TestCase
             'holder_name' => $staff->name,
         ]);
 
+        // Halaman SDM mengirim daftar jabatan yang sedang dipegang untuk peringatan hapus
+        $this->actingAs($admin)
+            ->get('/cms/sdm')
+            ->assertInertia(fn ($page) => $page
+                ->where('staffMembers.0.heldPositions', ['Ketua Gugus Penjaminan Mutu']));
+
         // Menghapus SDM otomatis mengosongkan pejabat pada slot terkait
         $this->actingAs($admin)
             ->delete("/sdm/tendik/{$staff->id}")
@@ -247,6 +261,38 @@ class Batch4CmsTest extends TestCase
         $this->assertTrue(AlumniTestimonial::query()->exists());
         $this->assertTrue(OrgDivision::query()->exists());
         $this->assertTrue(OrgPositionSlot::query()->exists());
+
+        // Gambar bagan struktur organisasi dikelola admin & mengganti file lama otomatis
+        Storage::fake('public');
+        $tinyPng = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+
+        $this->actingAs($admin)
+            ->post('/struktur-organisasi/bagan-gambar', [
+                'chart_image' => UploadedFile::fake()->createWithContent('bagan-v1.png', $tinyPng),
+            ])
+            ->assertRedirect();
+
+        $chartPath1 = ltrim(str_replace('/storage/', '', (string) SiteSetting::current()?->org_chart_image_path), '/');
+        Storage::disk('public')->assertExists($chartPath1);
+
+        $this->actingAs($admin)
+            ->post('/struktur-organisasi/bagan-gambar', [
+                'chart_image' => UploadedFile::fake()->createWithContent('bagan-v2.png', $tinyPng),
+            ])
+            ->assertRedirect();
+
+        $chartPath2 = ltrim(str_replace('/storage/', '', (string) SiteSetting::current()?->org_chart_image_path), '/');
+        Storage::disk('public')->assertMissing($chartPath1);
+        Storage::disk('public')->assertExists($chartPath2);
+
+        $this->actingAs($admin)
+            ->post('/struktur-organisasi/bagan-gambar', [
+                'remove_chart_image' => true,
+            ])
+            ->assertRedirect();
+
+        Storage::disk('public')->assertMissing($chartPath2);
+        $this->assertNull(SiteSetting::current()?->org_chart_image_path);
     }
 
     public function test_sort_order_auto_shifts_when_colliding_in_categories_and_org_structure(): void

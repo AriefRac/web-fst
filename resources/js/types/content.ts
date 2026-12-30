@@ -56,6 +56,7 @@ export type AnnouncementSummary = {
     category: string;
     priority: 'normal' | 'important';
     isPinned: boolean;
+    thumbnail?: string | null;
     publishedAt: string;
 };
 
@@ -150,6 +151,7 @@ export type ScholarshipSummary = {
 export type HistoryTimelineItem = {
     year: string;
     title: string;
+    description?: string;
 };
 
 export type SekilasFstContent = {

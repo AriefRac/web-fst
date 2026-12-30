@@ -1,6 +1,13 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import { ExternalLink, FileCheck2, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import {
+    AssetSourceSwitch,
+    CurrentFileInfo,
+    initialAssetSourceMode,
+    type AssetSourceMode,
+} from '@/components/cms/current-asset-preview';
+import { StringListField } from '@/components/cms/string-list-field';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -17,15 +24,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { dashboard } from '@/routes';
 import type { FormEvent } from 'react';
-
-type CmsPortal = {
-    id: number;
-    name: string;
-    description: string;
-    url: string;
-    sortOrder: number;
-    isActive: boolean;
-};
 
 type CmsFlow = {
     id: number;
@@ -63,26 +61,25 @@ type CmsQualityStandard = {
     title: string;
     description: string;
     documentPath: string;
+    documentName: string | null;
     documentUrl: string | null;
     sortOrder: number;
     isActive: boolean;
 };
 
 type Props = {
-    portals: CmsPortal[];
     flows: CmsFlow[];
     services: CmsService[];
     spmiProfile: CmsSpmiProfile | null;
     qualityStandards: CmsQualityStandard[];
 };
 
-type TabKey = 'layanan' | 'alur' | 'portal' | 'spmi' | 'standar';
+type TabKey = 'layanan' | 'alur' | 'spmi' | 'standar';
 
 const textareaClass =
     'flex min-h-[90px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none';
 
 export default function AdministrativeServicesCmsPage({
-    portals,
     flows,
     services,
     spmiProfile,
@@ -106,7 +103,7 @@ export default function AdministrativeServicesCmsPage({
     const serviceForm = useForm({
         title: '',
         description: '',
-        requirements_text: '',
+        requirements: [''],
         target_url: '',
         is_external: true,
         sort_order: 0,
@@ -120,17 +117,6 @@ export default function AdministrativeServicesCmsPage({
         step: 1,
         title: '',
         description: '',
-        sort_order: 0,
-        is_active: true,
-    });
-
-    // Portal modal
-    const [portalModal, setPortalModal] = useState(false);
-    const [editingPortal, setEditingPortal] = useState<CmsPortal | null>(null);
-    const portalForm = useForm({
-        name: '',
-        description: '',
-        url: '',
         sort_order: 0,
         is_active: true,
     });
@@ -153,6 +139,8 @@ export default function AdministrativeServicesCmsPage({
     );
     const [stdSubmitting, setStdSubmitting] = useState(false);
     const [stdErrors, setStdErrors] = useState<Record<string, string>>({});
+    const [stdSourceMode, setStdSourceMode] =
+        useState<AssetSourceMode>('upload');
     const [stdState, setStdState] = useState({
         title: '',
         description: '',
@@ -169,7 +157,7 @@ export default function AdministrativeServicesCmsPage({
         serviceForm.setData({
             title: '',
             description: '',
-            requirements_text: '',
+            requirements: [''],
             target_url: '',
             is_external: true,
             sort_order: services.length + 1,
@@ -184,7 +172,7 @@ export default function AdministrativeServicesCmsPage({
         serviceForm.setData({
             title: s.title,
             description: s.description,
-            requirements_text: s.requirements.join('\n'),
+            requirements: s.requirements.length > 0 ? s.requirements : [''],
             target_url: s.targetUrl,
             is_external: s.isExternal,
             sort_order: s.sortOrder,
@@ -198,8 +186,7 @@ export default function AdministrativeServicesCmsPage({
         serviceForm.transform((data) => ({
             title: data.title,
             description: data.description,
-            requirements: data.requirements_text
-                .split('\n')
+            requirements: data.requirements
                 .map((r) => r.trim())
                 .filter(Boolean),
             target_url: data.target_url.trim() || null,
@@ -265,47 +252,6 @@ export default function AdministrativeServicesCmsPage({
         }
     };
 
-    const openCreatePortal = () => {
-        setEditingPortal(null);
-        portalForm.clearErrors();
-        portalForm.setData({
-            name: '',
-            description: '',
-            url: '',
-            sort_order: portals.length + 1,
-            is_active: true,
-        });
-        setPortalModal(true);
-    };
-
-    const openEditPortal = (p: CmsPortal) => {
-        setEditingPortal(p);
-        portalForm.clearErrors();
-        portalForm.setData({
-            name: p.name,
-            description: p.description,
-            url: p.url,
-            sort_order: p.sortOrder,
-            is_active: p.isActive,
-        });
-        setPortalModal(true);
-    };
-
-    const submitPortal = (e: FormEvent) => {
-        e.preventDefault();
-        if (editingPortal) {
-            portalForm.put(`/layanan-administrasi/portal/${editingPortal.id}`, {
-                preserveScroll: true,
-                onSuccess: () => setPortalModal(false),
-            });
-        } else {
-            portalForm.post('/layanan-administrasi/portal', {
-                preserveScroll: true,
-                onSuccess: () => setPortalModal(false),
-            });
-        }
-    };
-
     const submitSpmi = (e: FormEvent) => {
         e.preventDefault();
         spmiForm.put('/layanan-administrasi/spmi', { preserveScroll: true });
@@ -314,6 +260,7 @@ export default function AdministrativeServicesCmsPage({
     const openCreateStd = () => {
         setEditingStd(null);
         setStdErrors({});
+        setStdSourceMode('upload');
         setStdState({
             title: '',
             description: '',
@@ -329,10 +276,14 @@ export default function AdministrativeServicesCmsPage({
     const openEditStd = (st: CmsQualityStandard) => {
         setEditingStd(st);
         setStdErrors({});
+        setStdSourceMode(initialAssetSourceMode(st.documentPath));
         setStdState({
             title: st.title,
             description: st.description,
-            document_url: st.documentPath,
+            document_url:
+                initialAssetSourceMode(st.documentPath) === 'url'
+                    ? st.documentPath
+                    : '',
             document_file: null,
             remove_document: false,
             sort_order: st.sortOrder,
@@ -352,10 +303,12 @@ export default function AdministrativeServicesCmsPage({
         data.append('sort_order', String(stdState.sort_order));
         data.append('is_active', stdState.is_active ? '1' : '0');
 
-        if (stdState.remove_document) {
-            data.append('remove_document', '1');
-        } else if (stdState.document_file) {
-            data.append('document_file', stdState.document_file);
+        if (stdSourceMode === 'upload') {
+            if (stdState.remove_document) {
+                data.append('remove_document', '1');
+            } else if (stdState.document_file) {
+                data.append('document_file', stdState.document_file);
+            }
         } else {
             data.append('document_url', stdState.document_url.trim());
         }
@@ -399,7 +352,6 @@ export default function AdministrativeServicesCmsPage({
     const tabs: { key: TabKey; label: string }[] = [
         { key: 'layanan', label: `Layanan Surat (${services.length})` },
         { key: 'alur', label: `Alur Pelayanan (${flows.length})` },
-        { key: 'portal', label: `Portal Akademik (${portals.length})` },
         { key: 'spmi', label: 'Profil SPMI' },
         { key: 'standar', label: `Dokumen Mutu (${qualityStandards.length})` },
     ];
@@ -415,8 +367,8 @@ export default function AdministrativeServicesCmsPage({
                             Layanan Administrasi &amp; SPMI
                         </h1>
                         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                            Kelola katalog layanan surat, alur pelayanan, portal
-                            akademik, profil SPMI, dan dokumen standar mutu
+                            Kelola katalog layanan surat, alur pelayanan, profil
+                            SPMI, dan dokumen standar mutu
                         </p>
                     </div>
                     {tab !== 'spmi' && (
@@ -424,7 +376,6 @@ export default function AdministrativeServicesCmsPage({
                             onClick={() => {
                                 if (tab === 'layanan') openCreateService();
                                 else if (tab === 'alur') openCreateFlow();
-                                else if (tab === 'portal') openCreatePortal();
                                 else openCreateStd();
                             }}
                             className="w-fit gap-1.5"
@@ -623,106 +574,6 @@ export default function AdministrativeServicesCmsPage({
                                                                 url: `/layanan-administrasi/alur/${f.id}`,
                                                                 label: 'Alur Pelayanan',
                                                                 title: f.title,
-                                                            })
-                                                        }
-                                                        className="text-destructive hover:text-destructive"
-                                                    >
-                                                        <Trash2 className="size-4" />
-                                                    </Button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
-
-                {/* TAB 3: Portal Akademik */}
-                {tab === 'portal' && (
-                    <div className="cms-surface overflow-x-auto rounded-xl">
-                        <table className="w-full min-w-[680px] text-left text-sm">
-                            <thead className="text-xs font-bold tracking-wider uppercase">
-                                <tr>
-                                    <th className="px-4 py-3">Portal</th>
-                                    <th className="px-4 py-3">Tautan</th>
-                                    <th className="px-4 py-3">Status</th>
-                                    <th className="px-4 py-3 text-right">
-                                        Aksi
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-border">
-                                {portals.length === 0 ? (
-                                    <tr>
-                                        <td
-                                            colSpan={4}
-                                            className="px-4 py-10 text-center text-muted-foreground"
-                                        >
-                                            Belum ada data portal akademik.
-                                        </td>
-                                    </tr>
-                                ) : (
-                                    portals.map((p) => (
-                                        <tr
-                                            key={p.id}
-                                            className="transition-colors"
-                                        >
-                                            <td className="max-w-md px-4 py-3">
-                                                <p className="text-[15px] font-semibold leading-snug text-foreground">
-                                                    {p.name}
-                                                </p>
-                                                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                                                    {p.description}
-                                                </p>
-                                            </td>
-                                            <td className="px-4 py-3">
-                                                <a
-                                                    href={p.url}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-                                                >
-                                                    Buka tautan
-                                                    <ExternalLink className="size-3" />
-                                                </a>
-                                            </td>
-                                            <td className="px-4 py-3">
-                                                <Badge
-                                                    variant="secondary"
-                                                    className={
-                                                        p.isActive
-                                                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                                                            : 'bg-muted text-muted-foreground'
-                                                    }
-                                                >
-                                                    {p.isActive
-                                                        ? 'Aktif'
-                                                        : 'Nonaktif'}
-                                                </Badge>
-                                            </td>
-                                            <td className="px-4 py-3">
-                                                <div className="flex justify-end gap-1">
-                                                    <Button
-                                                        type="button"
-                                                        size="icon"
-                                                        variant="ghost"
-                                                        onClick={() =>
-                                                            openEditPortal(p)
-                                                        }
-                                                    >
-                                                        <Pencil className="size-4" />
-                                                    </Button>
-                                                    <Button
-                                                        type="button"
-                                                        size="icon"
-                                                        variant="ghost"
-                                                        onClick={() =>
-                                                            setDeleteTarget({
-                                                                url: `/layanan-administrasi/portal/${p.id}`,
-                                                                label: 'Portal Akademik',
-                                                                title: p.name,
                                                             })
                                                         }
                                                         className="text-destructive hover:text-destructive"
@@ -1027,36 +878,26 @@ export default function AdministrativeServicesCmsPage({
                                 className={textareaClass}
                             />
                         </div>
-                        <div className="grid gap-1.5">
-                            <Label htmlFor="svc-req">
-                                Persyaratan Berkas (satu item per baris)
-                            </Label>
-                            <textarea
-                                id="svc-req"
-                                value={serviceForm.data.requirements_text}
-                                onChange={(e) =>
-                                    serviceForm.setData(
-                                        'requirements_text',
-                                        e.target.value,
-                                    )
-                                }
-                                required
-                                className={textareaClass}
-                                placeholder={
-                                    'Fotokopi KTM\nTranskrip nilai terakhir'
-                                }
-                            />
-                            <InputError
-                                message={
-                                    (
-                                        serviceForm.errors as Record<
-                                            string,
-                                            string | undefined
-                                        >
-                                    ).requirements
-                                }
-                            />
-                        </div>
+                        <StringListField
+                            label="Persyaratan Berkas"
+                            addLabel="Tambah Persyaratan"
+                            items={serviceForm.data.requirements}
+                            onChange={(items) =>
+                                serviceForm.setData('requirements', items)
+                            }
+                            placeholder="Contoh: Fotokopi KTM"
+                            emptyText='Belum ada persyaratan. Klik "Tambah Persyaratan" untuk menambahkan.'
+                            numbered
+                            minItems={1}
+                            error={
+                                (
+                                    serviceForm.errors as Record<
+                                        string,
+                                        string | undefined
+                                    >
+                                ).requirements
+                            }
+                        />
                         <div className="grid gap-1.5">
                             <Label htmlFor="svc-url">
                                 Tautan Pengajuan (opsional)
@@ -1219,86 +1060,6 @@ export default function AdministrativeServicesCmsPage({
                 </DialogContent>
             </Dialog>
 
-            {/* Modal Portal Akademik */}
-            <Dialog open={portalModal} onOpenChange={setPortalModal}>
-                <DialogContent className="cms-surface sm:max-w-lg">
-                    <DialogHeader>
-                        <DialogTitle>
-                            {editingPortal
-                                ? 'Ubah Portal Akademik'
-                                : 'Tambah Portal Akademik'}
-                        </DialogTitle>
-                    </DialogHeader>
-                    <form onSubmit={submitPortal} className="space-y-4">
-                        <div className="grid gap-1.5">
-                            <Label htmlFor="pt-name">Nama Portal</Label>
-                            <Input
-                                id="pt-name"
-                                value={portalForm.data.name}
-                                onChange={(e) =>
-                                    portalForm.setData('name', e.target.value)
-                                }
-                                required
-                            />
-                        </div>
-                        <div className="grid gap-1.5">
-                            <Label htmlFor="pt-desc">Keterangan Singkat</Label>
-                            <textarea
-                                id="pt-desc"
-                                value={portalForm.data.description}
-                                onChange={(e) =>
-                                    portalForm.setData(
-                                        'description',
-                                        e.target.value,
-                                    )
-                                }
-                                required
-                                className={textareaClass}
-                            />
-                        </div>
-                        <div className="grid gap-1.5">
-                            <Label htmlFor="pt-url">Tautan Portal</Label>
-                            <Input
-                                id="pt-url"
-                                value={portalForm.data.url}
-                                onChange={(e) =>
-                                    portalForm.setData('url', e.target.value)
-                                }
-                                required
-                                placeholder="https://..."
-                            />
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <Checkbox
-                                id="pt-act"
-                                checked={portalForm.data.is_active}
-                                onCheckedChange={(c) =>
-                                    portalForm.setData('is_active', c === true)
-                                }
-                            />
-                            <Label htmlFor="pt-act" className="font-normal">
-                                Aktif
-                            </Label>
-                        </div>
-                        <DialogFooter>
-                            <Button
-                                type="button"
-                                variant="secondary"
-                                onClick={() => setPortalModal(false)}
-                            >
-                                Batal
-                            </Button>
-                            <Button
-                                type="submit"
-                                disabled={portalForm.processing}
-                            >
-                                Simpan
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
-
             {/* Modal Dokumen Standar Mutu */}
             <Dialog open={stdModal} onOpenChange={setStdModal}>
                 <DialogContent className="cms-surface sm:max-w-lg">
@@ -1341,40 +1102,77 @@ export default function AdministrativeServicesCmsPage({
                             />
                             <InputError message={stdErrors.description} />
                         </div>
-                        <div className="grid gap-1.5">
-                            <Label htmlFor="st-file">
-                                Unggah Berkas (PDF / Dokumen / Gambar)
-                            </Label>
-                            <Input
-                                id="st-file"
-                                type="file"
-                                accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,image/jpeg,image/png,image/webp"
-                                onChange={(e) =>
-                                    setStdState((prev) => ({
-                                        ...prev,
-                                        document_file:
-                                            e.target.files?.[0] ?? null,
-                                        remove_document: false,
-                                    }))
-                                }
+                        <div className="grid gap-2">
+                            <Label>Sumber Berkas</Label>
+                            <AssetSourceSwitch
+                                mode={stdSourceMode}
+                                onChange={(nextMode) => {
+                                    setStdSourceMode(nextMode);
+                                    if (nextMode === 'url') {
+                                        setStdState((prev) => ({
+                                            ...prev,
+                                            document_file: null,
+                                            remove_document: false,
+                                        }));
+                                    }
+                                }}
+                                uploadLabel="Unggah Berkas"
+                                urlLabel="Tautan Drive / URL"
                             />
-                            <InputError message={stdErrors.document_file} />
-                        </div>
-                        <div className="grid gap-1.5">
-                            <Label htmlFor="st-url">
-                                Atau Tautan Dokumen (opsional)
-                            </Label>
-                            <Input
-                                id="st-url"
-                                value={stdState.document_url}
-                                onChange={(e) =>
-                                    setStdState((prev) => ({
-                                        ...prev,
-                                        document_url: e.target.value,
-                                    }))
-                                }
-                                placeholder="https://drive.google.com/..."
-                            />
+                            {stdSourceMode === 'upload' ? (
+                                <div className="grid gap-1.5">
+                                    <Input
+                                        id="st-file"
+                                        type="file"
+                                        accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,image/jpeg,image/png,image/webp"
+                                        onChange={(e) =>
+                                            setStdState((prev) => ({
+                                                ...prev,
+                                                document_file:
+                                                    e.target.files?.[0] ?? null,
+                                                remove_document: false,
+                                            }))
+                                        }
+                                    />
+                                    <InputError
+                                        message={stdErrors.document_file}
+                                    />
+                                    <CurrentFileInfo
+                                        fileUrl={
+                                            initialAssetSourceMode(
+                                                editingStd?.documentPath,
+                                            ) === 'upload'
+                                                ? editingStd?.documentUrl
+                                                : null
+                                        }
+                                        fileName={editingStd?.documentName}
+                                        pendingFile={stdState.document_file}
+                                        removeId="st-rem"
+                                        removeChecked={stdState.remove_document}
+                                        onRemoveChange={(checked) =>
+                                            setStdState((prev) => ({
+                                                ...prev,
+                                                remove_document: checked,
+                                            }))
+                                        }
+                                    />
+                                </div>
+                            ) : (
+                                <div className="grid gap-1.5">
+                                    <Input
+                                        id="st-url"
+                                        type="url"
+                                        value={stdState.document_url}
+                                        onChange={(e) =>
+                                            setStdState((prev) => ({
+                                                ...prev,
+                                                document_url: e.target.value,
+                                            }))
+                                        }
+                                        placeholder="https://drive.google.com/..."
+                                    />
+                                </div>
+                            )}
                         </div>
                         <div className="flex flex-wrap items-center gap-5">
                             <div className="flex items-center gap-2">
@@ -1392,26 +1190,6 @@ export default function AdministrativeServicesCmsPage({
                                     Aktif
                                 </Label>
                             </div>
-                            {editingStd?.documentUrl && (
-                                <div className="flex items-center gap-2">
-                                    <Checkbox
-                                        id="st-rem"
-                                        checked={stdState.remove_document}
-                                        onCheckedChange={(c) =>
-                                            setStdState((prev) => ({
-                                                ...prev,
-                                                remove_document: c === true,
-                                            }))
-                                        }
-                                    />
-                                    <Label
-                                        htmlFor="st-rem"
-                                        className="font-normal text-muted-foreground"
-                                    >
-                                        Hapus berkas terunggah
-                                    </Label>
-                                </div>
-                            )}
                         </div>
                         <DialogFooter>
                             <Button

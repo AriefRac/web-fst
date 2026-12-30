@@ -1,6 +1,12 @@
 import { Head, router } from '@inertiajs/react';
-import { ExternalLink, Pencil } from 'lucide-react';
+import { ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import {
+    AssetSourceSwitch,
+    CurrentImagePreview,
+    initialAssetSourceMode,
+    type AssetSourceMode,
+} from '@/components/cms/current-asset-preview';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -8,6 +14,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
     DialogContent,
+    DialogDescription,
     DialogFooter,
     DialogHeader,
     DialogTitle,
@@ -30,6 +37,8 @@ type CmsStudyProgram = {
     href: string;
     sortOrder: number;
     isActive: boolean;
+    adminCount?: number;
+    researchCount?: number;
 };
 
 const textareaClass =
@@ -42,9 +51,15 @@ export default function StudyProgramsCmsPage({
     programs: CmsStudyProgram[];
     isSuperAdmin: boolean;
 }) {
+    const [modalOpen, setModalOpen] = useState(false);
     const [editing, setEditing] = useState<CmsStudyProgram | null>(null);
+    const [deleteTarget, setDeleteTarget] = useState<CmsStudyProgram | null>(
+        null,
+    );
+    const [deleting, setDeleting] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [errors, setErrors] = useState<Record<string, string>>({});
+    const [coverMode, setCoverMode] = useState<AssetSourceMode>('upload');
 
     const [formState, setFormState] = useState({
         name: '',
@@ -57,34 +72,54 @@ export default function StudyProgramsCmsPage({
         is_active: true,
     });
 
+    const openCreate = () => {
+        setEditing(null);
+        setErrors({});
+        setCoverMode('upload');
+        setFormState({
+            name: '',
+            degree: 'S1',
+            accreditation: '',
+            description: '',
+            href: 'https://',
+            cover_image: '',
+            cover_file: null,
+            is_active: true,
+        });
+        setModalOpen(true);
+    };
+
     const openEdit = (program: CmsStudyProgram) => {
         setEditing(program);
         setErrors({});
+        const initialMode = initialAssetSourceMode(program.coverImage);
+        setCoverMode(initialMode);
         setFormState({
             name: program.name,
             degree: program.degree,
             accreditation: program.accreditation,
             description: program.description,
             href: program.href,
-            cover_image: program.coverImage,
+            cover_image: initialMode === 'url' ? program.coverImage : '',
             cover_file: null,
             is_active: program.isActive,
         });
+        setModalOpen(true);
     };
 
     const submitForm = (e: FormEvent) => {
         e.preventDefault();
-        if (!editing) return;
         setSubmitting(true);
         setErrors({});
 
         const data = new FormData();
-        data.append('_method', 'put');
         data.append('description', formState.description);
         data.append('href', formState.href);
 
-        if (formState.cover_file) {
-            data.append('cover_file', formState.cover_file);
+        if (coverMode === 'upload') {
+            if (formState.cover_file) {
+                data.append('cover_file', formState.cover_file);
+            }
         } else {
             data.append('cover_image', formState.cover_image.trim());
         }
@@ -96,12 +131,35 @@ export default function StudyProgramsCmsPage({
             data.append('is_active', formState.is_active ? '1' : '0');
         }
 
-        router.post(`/program-studi/${editing.id}`, data, {
-            forceFormData: true,
+        if (editing) {
+            data.append('_method', 'put');
+            router.post(`/program-studi/${editing.id}`, data, {
+                forceFormData: true,
+                preserveScroll: true,
+                onError: (err) => setErrors(err),
+                onSuccess: () => setModalOpen(false),
+                onFinish: () => setSubmitting(false),
+            });
+        } else {
+            router.post('/program-studi', data, {
+                forceFormData: true,
+                preserveScroll: true,
+                onError: (err) => setErrors(err),
+                onSuccess: () => setModalOpen(false),
+                onFinish: () => setSubmitting(false),
+            });
+        }
+    };
+
+    const confirmDelete = () => {
+        if (!deleteTarget) return;
+        setDeleting(true);
+        router.delete(`/program-studi/${deleteTarget.id}`, {
             preserveScroll: true,
-            onError: (err) => setErrors(err),
-            onSuccess: () => setEditing(null),
-            onFinish: () => setSubmitting(false),
+            onFinish: () => {
+                setDeleting(false);
+                setDeleteTarget(null);
+            },
         });
     };
 
@@ -110,15 +168,29 @@ export default function StudyProgramsCmsPage({
             <Head title="Program Studi" />
 
             <div className="flex flex-1 flex-col gap-5 p-4 md:p-6">
-                <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-[26px]">
-                        {isSuperAdmin ? 'Program Studi' : 'Kartu Program Studi'}
-                    </h1>
-                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                        {isSuperAdmin
-                            ? 'Kelola kartu program studi, gambar sampul, dan tautan website prodi'
-                            : 'Perbarui keterangan singkat, gambar sampul, dan tautan website program studi Anda'}
-                    </p>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-[26px]">
+                            {isSuperAdmin
+                                ? 'Program Studi'
+                                : 'Kartu Program Studi'}
+                        </h1>
+                        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                            {isSuperAdmin
+                                ? 'Kelola kartu program studi, gambar sampul, dan tautan website prodi'
+                                : 'Perbarui keterangan singkat, gambar sampul, dan tautan website program studi Anda'}
+                        </p>
+                    </div>
+                    {isSuperAdmin && (
+                        <Button
+                            type="button"
+                            onClick={openCreate}
+                            className="w-fit gap-1.5"
+                        >
+                            <Plus className="size-4" />
+                            Tambah Program Studi
+                        </Button>
+                    )}
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -174,16 +246,32 @@ export default function StudyProgramsCmsPage({
                                         </span>
                                         <ExternalLink className="size-3 shrink-0" />
                                     </a>
-                                    <Button
-                                        type="button"
-                                        size="sm"
-                                        variant="outline"
-                                        className="shrink-0 gap-1.5"
-                                        onClick={() => openEdit(program)}
-                                    >
-                                        <Pencil className="size-3.5" />
-                                        Ubah
-                                    </Button>
+                                    <div className="flex items-center gap-1.5">
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant="outline"
+                                            className="shrink-0 gap-1.5"
+                                            onClick={() => openEdit(program)}
+                                        >
+                                            <Pencil className="size-3.5" />
+                                            Ubah
+                                        </Button>
+                                        {isSuperAdmin && (
+                                            <Button
+                                                type="button"
+                                                size="icon"
+                                                variant="ghost"
+                                                title="Hapus Program Studi"
+                                                className="size-8 shrink-0 text-destructive hover:text-destructive"
+                                                onClick={() =>
+                                                    setDeleteTarget(program)
+                                                }
+                                            >
+                                                <Trash2 className="size-3.5" />
+                                            </Button>
+                                        )}
+                                    </div>
                                 </div>
                             </div>
                         </article>
@@ -191,13 +279,14 @@ export default function StudyProgramsCmsPage({
                 </div>
             </div>
 
-            <Dialog
-                open={editing !== null}
-                onOpenChange={(open) => !open && setEditing(null)}
-            >
+            <Dialog open={modalOpen} onOpenChange={setModalOpen}>
                 <DialogContent className="cms-surface max-h-[90vh] overflow-y-auto sm:max-w-lg">
                     <DialogHeader>
-                        <DialogTitle>Ubah {editing?.name}</DialogTitle>
+                        <DialogTitle>
+                            {editing
+                                ? `Ubah ${editing.name}`
+                                : 'Tambah Program Studi'}
+                        </DialogTitle>
                     </DialogHeader>
 
                     <form onSubmit={submitForm} className="space-y-4">
@@ -275,42 +364,77 @@ export default function StudyProgramsCmsPage({
                             <InputError message={errors.href} />
                         </div>
 
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="grid gap-1.5">
-                                <Label htmlFor="sp-cover-file">
-                                    Unggah Gambar Sampul
-                                </Label>
-                                <Input
-                                    id="sp-cover-file"
-                                    type="file"
-                                    accept="image/jpeg,image/png,image/webp"
-                                    onChange={(e) =>
+                        <div className="grid gap-2">
+                            <Label>Gambar Sampul</Label>
+                            <AssetSourceSwitch
+                                mode={coverMode}
+                                onChange={(nextMode) => {
+                                    setCoverMode(nextMode);
+                                    if (nextMode === 'url') {
                                         setFormState((prev) => ({
                                             ...prev,
-                                            cover_file:
-                                                e.target.files?.[0] ?? null,
-                                        }))
+                                            cover_file: null,
+                                        }));
                                     }
-                                />
-                                <InputError message={errors.cover_file} />
-                            </div>
-                            <div className="grid gap-1.5">
-                                <Label htmlFor="sp-cover-url">
-                                    Atau Tautan Gambar
-                                </Label>
-                                <Input
-                                    id="sp-cover-url"
-                                    value={formState.cover_image}
-                                    onChange={(e) =>
-                                        setFormState((prev) => ({
-                                            ...prev,
-                                            cover_image: e.target.value,
-                                        }))
-                                    }
-                                    placeholder="Kosongkan untuk ilustrasi bawaan"
-                                />
-                                <InputError message={errors.cover_image} />
-                            </div>
+                                }}
+                                uploadLabel="Unggah Sampul"
+                                urlLabel="Tautan URL"
+                            />
+                            {coverMode === 'upload' ? (
+                                <div className="grid gap-1.5">
+                                    <Input
+                                        id="sp-cover-file"
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        onChange={(e) =>
+                                            setFormState((prev) => ({
+                                                ...prev,
+                                                cover_file:
+                                                    e.target.files?.[0] ?? null,
+                                            }))
+                                        }
+                                    />
+                                    <InputError message={errors.cover_file} />
+                                    <CurrentImagePreview
+                                        imageUrl={
+                                            initialAssetSourceMode(
+                                                editing?.coverImage,
+                                            ) === 'upload'
+                                                ? editing?.coverImage
+                                                : null
+                                        }
+                                        pendingFile={formState.cover_file}
+                                        alt={
+                                            editing?.name ||
+                                            'Sampul program studi'
+                                        }
+                                        label="Gambar sampul tersimpan"
+                                    />
+                                </div>
+                            ) : (
+                                <div className="grid gap-1.5">
+                                    <Input
+                                        id="sp-cover-url"
+                                        value={formState.cover_image}
+                                        onChange={(e) =>
+                                            setFormState((prev) => ({
+                                                ...prev,
+                                                cover_image: e.target.value,
+                                            }))
+                                        }
+                                        placeholder="https://... (kosongkan untuk ilustrasi bawaan)"
+                                    />
+                                    <InputError message={errors.cover_image} />
+                                    <CurrentImagePreview
+                                        imageUrl={formState.cover_image || null}
+                                        alt={
+                                            editing?.name ||
+                                            'Sampul program studi'
+                                        }
+                                        label="Pratinjau tautan gambar"
+                                    />
+                                </div>
+                            )}
                         </div>
 
                         {isSuperAdmin && (
@@ -338,15 +462,84 @@ export default function StudyProgramsCmsPage({
                             <Button
                                 type="button"
                                 variant="secondary"
-                                onClick={() => setEditing(null)}
+                                onClick={() => setModalOpen(false)}
                             >
                                 Batal
                             </Button>
                             <Button type="submit" disabled={submitting}>
-                                Simpan Perubahan
+                                {editing ? 'Simpan Perubahan' : 'Simpan'}
                             </Button>
                         </DialogFooter>
                     </form>
+                </DialogContent>
+            </Dialog>
+
+            {/* Konfirmasi Hapus Program Studi */}
+            <Dialog
+                open={deleteTarget !== null}
+                onOpenChange={(open) => {
+                    if (!open) setDeleteTarget(null);
+                }}
+            >
+                <DialogContent className="cms-surface sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle>Hapus Program Studi</DialogTitle>
+                        <DialogDescription>
+                            {(deleteTarget?.adminCount ?? 0) > 0 ? (
+                                <>
+                                    Program studi{' '}
+                                    <span className="font-semibold text-foreground">
+                                        {deleteTarget?.name}
+                                    </span>{' '}
+                                    tidak dapat dihapus karena masih memiliki{' '}
+                                    <span className="font-semibold text-foreground">
+                                        {deleteTarget?.adminCount} akun Admin
+                                        Prodi
+                                    </span>{' '}
+                                    terkait. Pindahkan atau hapus akun tersebut
+                                    terlebih dahulu melalui menu Manajemen Akun.
+                                </>
+                            ) : (deleteTarget?.researchCount ?? 0) > 0 ? (
+                                <>
+                                    Program studi{' '}
+                                    <span className="font-semibold text-foreground">
+                                        {deleteTarget?.name}
+                                    </span>{' '}
+                                    tidak dapat dihapus karena masih memiliki
+                                    data Jurnal atau Artikel terkait.
+                                </>
+                            ) : (
+                                <>
+                                    Yakin ingin menghapus program studi{' '}
+                                    <span className="font-semibold text-foreground">
+                                        {deleteTarget?.name}
+                                    </span>
+                                    ?
+                                </>
+                            )}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            onClick={() => setDeleteTarget(null)}
+                            disabled={deleting}
+                        >
+                            Tutup
+                        </Button>
+                        {(deleteTarget?.adminCount ?? 0) === 0 &&
+                            (deleteTarget?.researchCount ?? 0) === 0 && (
+                                <Button
+                                    type="button"
+                                    variant="destructive"
+                                    onClick={confirmDelete}
+                                    disabled={deleting}
+                                >
+                                    Hapus
+                                </Button>
+                            )}
+                    </DialogFooter>
                 </DialogContent>
             </Dialog>
         </>

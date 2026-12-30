@@ -1,5 +1,12 @@
 import { Head } from '@inertiajs/react';
-import { ChevronRight, Download, FileText, Search, X } from 'lucide-react';
+import {
+    ChevronRight,
+    Download,
+    ExternalLink,
+    FileText,
+    Search,
+    X,
+} from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Reveal } from '@/components/motion/reveal';
 import {
@@ -206,6 +213,9 @@ export default function Dokumen({ documents }: DokumenProps) {
                     ) : (
                         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                             {filtered.map(({ localized: doc }, idx) => {
+                                const isExternal = Boolean(
+                                    doc.isExternal || doc.fileType === 'LINK',
+                                );
                                 const isPdf = doc.fileType === 'PDF';
                                 const isWord = doc.fileType === 'DOCX';
                                 return (
@@ -215,18 +225,24 @@ export default function Dokumen({ documents }: DokumenProps) {
                                                 <div className="flex items-center justify-between border-b border-border/70 pb-2.5 sm:pb-3">
                                                     <span
                                                         className={`rounded-lg px-2 py-0.5 text-[10px] font-black tracking-wider sm:px-2.5 sm:text-[11px] ${
-                                                            isPdf
-                                                                ? 'border border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300'
-                                                                : isWord
-                                                                  ? 'border border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/15 dark:text-blue-300'
-                                                                  : 'border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300'
+                                                            isExternal
+                                                                ? 'border border-purple-200 bg-purple-50 text-purple-700 dark:border-purple-500/30 dark:bg-purple-500/15 dark:text-purple-300'
+                                                                : isPdf
+                                                                  ? 'border border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300'
+                                                                  : isWord
+                                                                    ? 'border border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/15 dark:text-blue-300'
+                                                                    : 'border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300'
                                                         }`}
                                                     >
-                                                        {doc.fileType}
+                                                        {isExternal
+                                                            ? t('TAUTAN', 'LINK')
+                                                            : doc.fileType}
                                                     </span>
-                                                    <span className="text-[11px] font-semibold text-muted-foreground">
-                                                        {doc.fileSize}
-                                                    </span>
+                                                    {doc.fileSize && (
+                                                        <span className="text-[11px] font-semibold text-muted-foreground">
+                                                            {doc.fileSize}
+                                                        </span>
+                                                    )}
                                                 </div>
 
                                                 <span className="mt-2.5 inline-block rounded-full bg-primary-soft px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-primary uppercase sm:mt-3">
@@ -272,12 +288,18 @@ export default function Dokumen({ documents }: DokumenProps) {
                                                         }
                                                         className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-[11px] font-bold text-primary-foreground shadow-xs hover:bg-primary/90"
                                                     >
-                                                        <Download className="size-3" />
+                                                        {isExternal ? (
+                                                            <ExternalLink className="size-3" />
+                                                        ) : (
+                                                            <Download className="size-3" />
+                                                        )}
                                                         <span>
-                                                            {t(
-                                                                'Unduh',
-                                                                'Download',
-                                                            )}
+                                                            {isExternal
+                                                                ? t('Buka', 'Open')
+                                                                : t(
+                                                                      'Unduh',
+                                                                      'Download',
+                                                                  )}
                                                         </span>
                                                     </button>
                                                 </div>
@@ -297,10 +319,15 @@ export default function Dokumen({ documents }: DokumenProps) {
                                                         </span>
                                                         <span>
                                                             {doc.downloadCount}x{' '}
-                                                            {t(
-                                                                'diunduh',
-                                                                'downloads',
-                                                            )}
+                                                            {isExternal
+                                                                ? t(
+                                                                      'dibuka',
+                                                                      'views',
+                                                                  )
+                                                                : t(
+                                                                      'diunduh',
+                                                                      'downloads',
+                                                                  )}
                                                         </span>
                                                     </div>
 
@@ -311,12 +338,21 @@ export default function Dokumen({ documents }: DokumenProps) {
                                                         }
                                                         className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-2 text-xs font-bold text-primary-foreground shadow-sm transition-all hover:gap-2.5 hover:bg-primary/90"
                                                     >
-                                                        <Download className="size-3.5" />
+                                                        {isExternal ? (
+                                                            <ExternalLink className="size-3.5" />
+                                                        ) : (
+                                                            <Download className="size-3.5" />
+                                                        )}
                                                         <span>
-                                                            {t(
-                                                                'Unduh Berkas',
-                                                                'Download File',
-                                                            )}
+                                                            {isExternal
+                                                                ? t(
+                                                                      'Buka Tautan',
+                                                                      'Open Link',
+                                                                  )
+                                                                : t(
+                                                                      'Unduh Berkas',
+                                                                      'Download File',
+                                                                  )}
                                                         </span>
                                                     </button>
                                                 </div>
@@ -345,8 +381,10 @@ export default function Dokumen({ documents }: DokumenProps) {
                             <DialogHeader className="text-left">
                                 <div className="mb-1 flex flex-wrap items-center gap-2">
                                     <span className="rounded-md bg-muted px-2 py-0.5 text-[10px] font-black tracking-wider text-foreground">
-                                        {selectedDoc.fileType} ·{' '}
-                                        {selectedDoc.fileSize}
+                                        {selectedDoc.isExternal ||
+                                        selectedDoc.fileType === 'LINK'
+                                            ? t('TAUTAN', 'LINK')
+                                            : `${selectedDoc.fileType} · ${selectedDoc.fileSize}`}
                                     </span>
                                     <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-primary uppercase">
                                         {translateCategory(
@@ -373,7 +411,10 @@ export default function Dokumen({ documents }: DokumenProps) {
                                 </span>
                                 <span>
                                     {selectedDoc.downloadCount}x{' '}
-                                    {t('diunduh', 'downloads')}
+                                    {selectedDoc.isExternal ||
+                                    selectedDoc.fileType === 'LINK'
+                                        ? t('dibuka', 'views')
+                                        : t('diunduh', 'downloads')}
                                 </span>
                             </div>
 
@@ -382,9 +423,17 @@ export default function Dokumen({ documents }: DokumenProps) {
                                 onClick={() => handleDownload(selectedDoc)}
                                 className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-xs font-bold text-primary-foreground shadow-sm hover:bg-primary/90"
                             >
-                                <Download className="size-4" />
+                                {selectedDoc.isExternal ||
+                                selectedDoc.fileType === 'LINK' ? (
+                                    <ExternalLink className="size-4" />
+                                ) : (
+                                    <Download className="size-4" />
+                                )}
                                 <span>
-                                    {t('Unduh Berkas', 'Download File')}
+                                    {selectedDoc.isExternal ||
+                                    selectedDoc.fileType === 'LINK'
+                                        ? t('Buka Tautan', 'Open Link')
+                                        : t('Unduh Berkas', 'Download File')}
                                 </span>
                             </button>
                         </>

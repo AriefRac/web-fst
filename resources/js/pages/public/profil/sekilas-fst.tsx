@@ -8,10 +8,15 @@ import {
     Target,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { useMemo } from 'react';
 import { PageHeader } from '@/components/public/page-header';
 import { SectionHeading } from '@/components/public/section-heading';
 import { sekilasFst } from '@/data/dummy';
 import { site } from '@/data/site';
+import {
+    useAutoTranslateEntries,
+    type AutoTranslateEntry,
+} from '@/hooks/use-auto-translate';
 import { useLanguage } from '@/hooks/use-language';
 import { getFacultyName } from '@/i18n/core';
 import { localizeSekilasFst } from '@/i18n/dummy-content';
@@ -37,6 +42,7 @@ type AboutProfileProp = {
     missions: string[];
     objectives: string[];
     timeline: { year: string; title: string; description: string }[];
+    strategicTargets?: string[];
 };
 
 export default function SekilasFst({
@@ -47,35 +53,108 @@ export default function SekilasFst({
     const { language, t } = useLanguage();
     const facultyName = getFacultyName(language);
     const baseContent = localizeSekilasFst(sekilasFst, language);
-    const dbParagraphs = aboutProfile?.history
-        ? aboutProfile.history
-              .split(/\n\s*\n/)
-              .map((p) => p.trim())
-              .filter(Boolean)
-        : [];
-    const content =
-        aboutProfile && language === 'id'
-            ? {
-                  ...baseContent,
-                  historyParagraphs:
-                      dbParagraphs.length > 0
-                          ? dbParagraphs
-                          : baseContent.historyParagraphs,
-                  vision: aboutProfile.vision || baseContent.vision,
-                  missions:
-                      aboutProfile.missions.length > 0
-                          ? aboutProfile.missions
-                          : baseContent.missions,
-                  objectives:
-                      aboutProfile.objectives.length > 0
-                          ? aboutProfile.objectives
-                          : baseContent.objectives,
-                  timeline:
-                      aboutProfile.timeline.length > 0
-                          ? aboutProfile.timeline
-                          : baseContent.timeline,
-              }
-            : baseContent;
+    const dbParagraphs = useMemo(
+        () =>
+            aboutProfile?.history
+                ? aboutProfile.history
+                      .split(/\n\s*\n/)
+                      .map((p) => p.trim())
+                      .filter(Boolean)
+                : [],
+        [aboutProfile?.history],
+    );
+
+    const pendingEntries = useMemo<AutoTranslateEntry[]>(() => {
+        if (language !== 'en' || !aboutProfile) return [];
+        const entries: AutoTranslateEntry[] = [];
+        dbParagraphs.forEach((p, idx) =>
+            entries.push({ key: `about:hist:${idx}`, text: p }),
+        );
+        if (aboutProfile.vision) {
+            entries.push({ key: 'about:vision', text: aboutProfile.vision });
+        }
+        aboutProfile.missions.forEach((m, idx) =>
+            entries.push({ key: `about:mis:${idx}`, text: m }),
+        );
+        aboutProfile.objectives.forEach((o, idx) =>
+            entries.push({ key: `about:obj:${idx}`, text: o }),
+        );
+        aboutProfile.timeline.forEach((item, idx) => {
+            entries.push({ key: `about:tl_t:${idx}`, text: item.title });
+            if (item.description) {
+                entries.push({
+                    key: `about:tl_d:${idx}`,
+                    text: item.description,
+                });
+            }
+        });
+        (aboutProfile.strategicTargets ?? []).forEach((s, idx) =>
+            entries.push({ key: `about:st:${idx}`, text: s }),
+        );
+        return entries;
+    }, [aboutProfile, dbParagraphs, language]);
+
+    const autoMap = useAutoTranslateEntries(pendingEntries, language);
+
+    const content = aboutProfile
+        ? {
+              ...baseContent,
+              historyParagraphs:
+                  dbParagraphs.length > 0
+                      ? dbParagraphs.map((p, idx) =>
+                            language === 'en'
+                                ? (autoMap[`about:hist:${idx}`] ?? p)
+                                : p,
+                        )
+                      : baseContent.historyParagraphs,
+              vision: aboutProfile.vision
+                  ? language === 'en'
+                      ? (autoMap['about:vision'] ?? aboutProfile.vision)
+                      : aboutProfile.vision
+                  : baseContent.vision,
+              missions:
+                  aboutProfile.missions.length > 0
+                      ? aboutProfile.missions.map((m, idx) =>
+                            language === 'en'
+                                ? (autoMap[`about:mis:${idx}`] ?? m)
+                                : m,
+                        )
+                      : baseContent.missions,
+              objectives:
+                  aboutProfile.objectives.length > 0
+                      ? aboutProfile.objectives.map((o, idx) =>
+                            language === 'en'
+                                ? (autoMap[`about:obj:${idx}`] ?? o)
+                                : o,
+                        )
+                      : baseContent.objectives,
+              timeline:
+                  aboutProfile.timeline.length > 0
+                      ? aboutProfile.timeline.map((item, idx) => ({
+                            ...item,
+                            title:
+                                language === 'en'
+                                    ? (autoMap[`about:tl_t:${idx}`] ??
+                                      item.title)
+                                    : item.title,
+                            description:
+                                language === 'en' && item.description
+                                    ? (autoMap[`about:tl_d:${idx}`] ??
+                                      item.description)
+                                    : item.description,
+                        }))
+                      : baseContent.timeline,
+              strategicTargets:
+                  aboutProfile.strategicTargets &&
+                  aboutProfile.strategicTargets.length > 0
+                      ? aboutProfile.strategicTargets.map((s, idx) =>
+                            language === 'en'
+                                ? (autoMap[`about:st:${idx}`] ?? s)
+                                : s,
+                        )
+                      : baseContent.strategicTargets,
+          }
+        : baseContent;
 
     const sectionAnchors = [
         {
@@ -137,7 +216,7 @@ export default function SekilasFst({
                     <div className="grid gap-5 sm:gap-7 lg:grid-cols-12 lg:items-stretch lg:gap-8">
                         {/* Timeline Sejarah FST ringkas poin-poin di kiri (5/12 kolom) */}
                         <div className="lg:col-span-5">
-                            <div className="rounded-2xl border-2 border-neutral-300/90 bg-muted/30 p-4 md:p-6 dark:border-neutral-700 dark:bg-neutral-900/60">
+                            <div className="h-full rounded-2xl border-2 border-neutral-300/90 bg-muted/30 p-4 md:p-6 lg:min-h-[380px] dark:border-neutral-700 dark:bg-neutral-900/60">
                                 <div className="border-b-2 border-neutral-300/90 pb-3 sm:pb-4 dark:border-neutral-700">
                                     <h2 className="text-lg font-bold tracking-tight text-amber-600 sm:text-xl md:text-2xl dark:text-brand-yellow">
                                         {t(
@@ -148,9 +227,9 @@ export default function SekilasFst({
                                 </div>
 
                                 <ol className="relative mt-4 space-y-2.5 before:absolute before:top-2 before:bottom-3 before:left-[7px] before:w-0.5 before:bg-primary/40 sm:mt-5 sm:space-y-3.5">
-                                    {content.timeline.map((item) => (
+                                    {content.timeline.map((item, idx) => (
                                         <li
-                                            key={item.year}
+                                            key={`${item.year}-${idx}`}
                                             className="relative flex items-start gap-2.5 pl-6 sm:gap-3"
                                         >
                                             <span
@@ -164,6 +243,11 @@ export default function SekilasFst({
                                                 <p className="mt-0.5 text-xs leading-snug font-medium text-foreground/90 sm:mt-1 sm:text-sm">
                                                     {item.title}
                                                 </p>
+                                                {item.description && (
+                                                    <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground sm:text-xs">
+                                                        {item.description}
+                                                    </p>
+                                                )}
                                             </div>
                                         </li>
                                     ))}

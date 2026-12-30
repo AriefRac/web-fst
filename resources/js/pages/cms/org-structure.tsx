@@ -3,10 +3,11 @@ import {
     BookOpen,
     Building2,
     ChevronDown,
-    GitFork,
+    Image as ImageIcon,
     Pencil,
     Plus,
     Trash2,
+    Users,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import InputError from '@/components/input-error';
@@ -32,10 +33,6 @@ type CmsDivision = {
     code: string;
     name: string;
     taskDescription: string;
-    tierLevel: number;
-    parentDivisionCode: string;
-    parentSlotCode: string;
-    themeColor: string;
     sortOrder: number;
     isActive: boolean;
 };
@@ -44,10 +41,7 @@ type CmsSlot = {
     id: number;
     slotCode: string;
     title: string;
-    shortTitle: string;
-    tierLevel: number;
     divisionCode: string;
-    branch: string;
     parentSlotCode: string;
     studyProgram: string;
     prodiRole: string;
@@ -69,9 +63,8 @@ type PersonnelOption = {
 type Props = {
     divisions: CmsDivision[];
     slots: CmsSlot[];
-    branches: Record<string, string>;
-    themeColors: string[];
     studyPrograms: string[];
+    chartImage: string | null;
     personnel: {
         lecturers: PersonnelOption[];
         staffMembers: PersonnelOption[];
@@ -84,23 +77,14 @@ const selectClass =
 const textareaClass =
     'flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none';
 
-const themeColorLabels: Record<string, string> = {
-    amber: 'Emas (Dekanat / Pimpinan)',
-    blue: 'Biru (Program Studi)',
-    rose: 'Merah Muda (Laboratorium)',
-    violet: 'Ungu (Tata Usaha)',
-    teal: 'Tosca (Unit / Pelaksana)',
-};
-
 export default function OrgStructureCmsPage({
     divisions,
     slots,
-    branches,
-    themeColors,
     studyPrograms,
+    chartImage,
     personnel,
 }: Props) {
-    const [tab, setTab] = useState<'jabatan' | 'divisi'>('jabatan');
+    const [tab, setTab] = useState<'jabatan' | 'divisi' | 'bagan'>('jabatan');
     const [guideOpen, setGuideOpen] = useState(false);
 
     const [divModal, setDivModal] = useState(false);
@@ -108,10 +92,6 @@ export default function OrgStructureCmsPage({
     const divForm = useForm({
         name: '',
         task_description: '',
-        tier_level: 2,
-        parent_division_code: 'dekanat',
-        parent_slot_code: '',
-        theme_color: 'blue',
         sort_order: 0,
         is_active: true,
     });
@@ -120,17 +100,18 @@ export default function OrgStructureCmsPage({
     const [editingSlot, setEditingSlot] = useState<CmsSlot | null>(null);
     const slotForm = useForm({
         title: '',
-        short_title: '',
-        tier_level: 2,
         division_code: divisions[0]?.code ?? 'dekanat',
-        branch: 'prodi',
-        parent_slot_code: 'dekan',
+        parent_slot_code: '',
         study_program: '',
         prodi_role: '',
         holder_key: '',
         sort_order: 0,
         is_active: true,
     });
+
+    const [chartFile, setChartFile] = useState<File | null>(null);
+    const [chartSaving, setChartSaving] = useState(false);
+    const [chartErrors, setChartErrors] = useState<Record<string, string>>({});
 
     const [deleteTarget, setDeleteTarget] = useState<{
         url: string;
@@ -157,10 +138,6 @@ export default function OrgStructureCmsPage({
         divForm.setData({
             name: '',
             task_description: '',
-            tier_level: 2,
-            parent_division_code: 'dekanat',
-            parent_slot_code: '',
-            theme_color: 'blue',
             sort_order: divisions.length + 1,
             is_active: true,
         });
@@ -173,10 +150,6 @@ export default function OrgStructureCmsPage({
         divForm.setData({
             name: d.name,
             task_description: d.taskDescription,
-            tier_level: d.tierLevel,
-            parent_division_code: d.parentDivisionCode,
-            parent_slot_code: d.parentSlotCode,
-            theme_color: d.themeColor || 'blue',
             sort_order: d.sortOrder,
             is_active: d.isActive,
         });
@@ -203,11 +176,8 @@ export default function OrgStructureCmsPage({
         slotForm.clearErrors();
         slotForm.setData({
             title: '',
-            short_title: '',
-            tier_level: 2,
             division_code: divisions[0]?.code ?? 'dekanat',
-            branch: 'prodi',
-            parent_slot_code: 'dekan',
+            parent_slot_code: '',
             study_program: '',
             prodi_role: '',
             holder_key: '',
@@ -222,10 +192,7 @@ export default function OrgStructureCmsPage({
         slotForm.clearErrors();
         slotForm.setData({
             title: s.title,
-            short_title: s.shortTitle,
-            tier_level: s.tierLevel,
             division_code: s.divisionCode,
-            branch: s.branch,
             parent_slot_code: s.parentSlotCode,
             study_program: s.studyProgram,
             prodi_role: s.prodiRole,
@@ -240,7 +207,6 @@ export default function OrgStructureCmsPage({
         e.preventDefault();
         slotForm.transform((data) => ({
             ...data,
-            short_title: data.short_title.trim() || null,
             parent_slot_code: data.parent_slot_code.trim() || null,
             study_program: data.study_program.trim() || null,
             prodi_role: data.prodi_role.trim() || null,
@@ -260,6 +226,41 @@ export default function OrgStructureCmsPage({
         }
     };
 
+    const submitChartImage = (e: FormEvent) => {
+        e.preventDefault();
+        if (!chartFile) return;
+
+        setChartSaving(true);
+        setChartErrors({});
+
+        const formData = new FormData();
+        formData.append('chart_image', chartFile);
+
+        router.post('/struktur-organisasi/bagan-gambar', formData, {
+            forceFormData: true,
+            preserveScroll: true,
+            onError: (err) => setChartErrors(err),
+            onSuccess: () => setChartFile(null),
+            onFinish: () => setChartSaving(false),
+        });
+    };
+
+    const removeChartImage = () => {
+        setChartSaving(true);
+        setChartErrors({});
+
+        router.post(
+            '/struktur-organisasi/bagan-gambar',
+            { remove_chart_image: true },
+            {
+                preserveScroll: true,
+                onError: (err) => setChartErrors(err),
+                onSuccess: () => setChartFile(null),
+                onFinish: () => setChartSaving(false),
+            },
+        );
+    };
+
     const confirmDelete = () => {
         if (!deleteTarget) return;
         setDeleting(true);
@@ -276,6 +277,15 @@ export default function OrgStructureCmsPage({
         divisions.map((d) => [d.code, d.name]),
     );
 
+    const slotTitleByCode = Object.fromEntries(
+        slots.map((s) => [s.slotCode, s.title]),
+    );
+
+    const chartPreviewUrl = useMemo(
+        () => (chartFile ? URL.createObjectURL(chartFile) : chartImage),
+        [chartFile, chartImage],
+    );
+
     return (
         <>
             <Head title="Struktur Organisasi" />
@@ -287,19 +297,25 @@ export default function OrgStructureCmsPage({
                             Struktur Organisasi
                         </h1>
                         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                            Kelola divisi dan susunan pejabat pada halaman
-                            Struktur Organisasi
+                            Kelola direktori jabatan, divisi, dan gambar bagan
+                            struktur organisasi
                         </p>
                     </div>
-                    <Button
-                        onClick={
-                            tab === 'jabatan' ? openCreateSlot : openCreateDiv
-                        }
-                        className="w-fit gap-1.5"
-                    >
-                        <Plus className="size-4" />
-                        {tab === 'jabatan' ? 'Tambah Jabatan' : 'Tambah Divisi'}
-                    </Button>
+                    {tab !== 'bagan' && (
+                        <Button
+                            onClick={
+                                tab === 'jabatan'
+                                    ? openCreateSlot
+                                    : openCreateDiv
+                            }
+                            className="w-fit gap-1.5"
+                        >
+                            <Plus className="size-4" />
+                            {tab === 'jabatan'
+                                ? 'Tambah Jabatan'
+                                : 'Tambah Divisi'}
+                        </Button>
+                    )}
                 </div>
 
                 <section className="cms-surface overflow-hidden rounded-xl">
@@ -343,15 +359,15 @@ export default function OrgStructureCmsPage({
                                             .
                                         </li>
                                         <li>
-                                            Tambahkan unit baru di tab{' '}
+                                            Kelola bagian/unit di tab{' '}
                                             <strong className="text-foreground">
                                                 Divisi / Unit
                                             </strong>{' '}
-                                            bila diperlukan.
+                                            dan atur urutan tampilnya.
                                         </li>
                                         <li>
-                                            Pilih pejabat dari daftar SDM pada
-                                            tab{' '}
+                                            Isi jabatan dan pilih pejabat dari
+                                            daftar SDM pada tab{' '}
                                             <strong className="text-foreground">
                                                 Jabatan &amp; Pejabat
                                             </strong>
@@ -362,63 +378,47 @@ export default function OrgStructureCmsPage({
 
                                 <div className="rounded-lg border border-border bg-white/80 p-4 dark:bg-white/5">
                                     <h3 className="text-[15px] font-bold text-foreground">
-                                        2. Divisi / Unit
+                                        2. Pengelompokan Direktori
                                     </h3>
                                     <ul className="mt-2 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-muted-foreground">
                                         <li>
                                             <strong className="text-foreground">
-                                                Tingkat (Tier):
+                                                Di Bawah Jabatan:
                                             </strong>{' '}
-                                            1 = Dekanat, 2 = Divisi/Prodi/Unit
-                                            utama, 3 = Sub-unit pelaksana.
+                                            isi bila jabatan pelaksana berada di
+                                            bawah jabatan atasan dalam satu
+                                            divisi (contoh: staf TU di bawah
+                                            Kasubbag TU).
                                         </li>
                                         <li>
                                             <strong className="text-foreground">
-                                                Atasan Naungan:
+                                                Program Studi &amp; Peran:
                                             </strong>{' '}
-                                            pilih pejabat atasan (misal Wakil
-                                            Dekan I atau II) agar garis bagan
-                                            tersambung otomatis.
-                                        </li>
-                                        <li>
-                                            <strong className="text-foreground">
-                                                Urutan Tampil:
-                                            </strong>{' '}
-                                            bila nomor urutan bentrok, urutan
-                                            lainnya bergeser otomatis (+1).
+                                            isi khusus Kaprodi/Sekprodi agar
+                                            tampil berpasangan dalam satu kartu
+                                            Program Studi.
                                         </li>
                                     </ul>
                                 </div>
 
                                 <div className="rounded-lg border border-border bg-white/80 p-4 dark:bg-white/5">
                                     <h3 className="text-[15px] font-bold text-foreground">
-                                        3. Jabatan &amp; Pejabat
+                                        3. Gambar Bagan Organisasi
                                     </h3>
                                     <ul className="mt-2 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-muted-foreground">
                                         <li>
+                                            Buka tab{' '}
                                             <strong className="text-foreground">
-                                                Pejabat dari SDM:
+                                                Gambar Bagan
                                             </strong>{' '}
-                                            cukup pilih nama dosen atau tenaga
-                                            kependidikan; nama dan foto diambil
-                                            otomatis dari data SDM.
+                                            untuk mengunggah bagan struktur
+                                            dalam bentuk gambar (PNG/JPG/WebP,
+                                            maks. 10 MB).
                                         </li>
                                         <li>
-                                            <strong className="text-foreground">
-                                                Program Studi &amp; Peran:
-                                            </strong>{' '}
-                                            isi <em>Program Studi</em> beserta{' '}
-                                            <em>Ketua/Sekretaris</em> agar
-                                            otomatis tergabung dalam satu kartu
-                                            Prodi.
-                                        </li>
-                                        <li>
-                                            <strong className="text-foreground">
-                                                Jabatan Kosong:
-                                            </strong>{' '}
-                                            biarkan pilihan pejabat pada{' '}
-                                            <em>Kosong</em> bila posisi belum
-                                            ditetapkan.
+                                            Gambar bagan yang diunggah otomatis
+                                            ditampilkan pada section Bagan
+                                            Struktur di halaman publik.
                                         </li>
                                     </ul>
                                 </div>
@@ -427,7 +427,7 @@ export default function OrgStructureCmsPage({
                     )}
                 </section>
 
-                <div className="inline-flex w-fit rounded-lg border border-primary/20 bg-primary-soft/50 p-1">
+                <div className="inline-flex w-fit flex-wrap rounded-lg border border-primary/20 bg-primary-soft/50 p-1">
                     <button
                         type="button"
                         onClick={() => setTab('jabatan')}
@@ -437,7 +437,7 @@ export default function OrgStructureCmsPage({
                                 : 'text-primary/80 hover:bg-primary-soft hover:text-primary'
                         }`}
                     >
-                        <GitFork className="size-4" />
+                        <Users className="size-4" />
                         Jabatan &amp; Pejabat ({slots.length})
                     </button>
                     <button
@@ -452,6 +452,18 @@ export default function OrgStructureCmsPage({
                         <Building2 className="size-4" />
                         Divisi / Unit ({divisions.length})
                     </button>
+                    <button
+                        type="button"
+                        onClick={() => setTab('bagan')}
+                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3.5 py-1.5 text-sm font-semibold transition-colors ${
+                            tab === 'bagan'
+                                ? 'bg-primary text-primary-foreground shadow-sm'
+                                : 'text-primary/80 hover:bg-primary-soft hover:text-primary'
+                        }`}
+                    >
+                        <ImageIcon className="size-4" />
+                        Gambar Bagan
+                    </button>
                 </div>
 
                 {tab === 'jabatan' ? (
@@ -459,6 +471,7 @@ export default function OrgStructureCmsPage({
                         <table className="w-full min-w-[740px] text-left text-sm">
                             <thead className="text-xs font-bold tracking-wider uppercase">
                                 <tr>
+                                    <th className="px-4 py-3">Urutan</th>
                                     <th className="px-4 py-3">Jabatan</th>
                                     <th className="px-4 py-3">Pejabat</th>
                                     <th className="px-4 py-3">Divisi</th>
@@ -472,7 +485,7 @@ export default function OrgStructureCmsPage({
                                 {slots.length === 0 ? (
                                     <tr>
                                         <td
-                                            colSpan={5}
+                                            colSpan={6}
                                             className="px-4 py-10 text-center text-muted-foreground"
                                         >
                                             Belum ada jabatan terdaftar.
@@ -484,18 +497,28 @@ export default function OrgStructureCmsPage({
                                             key={s.id}
                                             className="transition-colors"
                                         >
+                                            <td className="px-4 py-3 font-medium text-muted-foreground">
+                                                {s.sortOrder}
+                                            </td>
                                             <td className="px-4 py-3">
                                                 <p className="text-[15px] leading-snug font-semibold text-foreground">
                                                     {s.title}
                                                 </p>
-                                                <p className="mt-0.5 text-xs text-muted-foreground">
-                                                    Tier {s.tierLevel} ·{' '}
-                                                    {branches[s.branch] ??
-                                                        s.branch}
-                                                    {s.studyProgram
-                                                        ? ` · ${s.studyProgram}`
-                                                        : ''}
-                                                </p>
+                                                {(s.studyProgram ||
+                                                    s.parentSlotCode) && (
+                                                    <p className="mt-0.5 text-xs text-muted-foreground">
+                                                        {s.studyProgram
+                                                            ? `Prodi ${s.studyProgram}${s.prodiRole ? ` (${s.prodiRole})` : ''}`
+                                                            : null}
+                                                        {s.studyProgram &&
+                                                        s.parentSlotCode
+                                                            ? ' · '
+                                                            : null}
+                                                        {s.parentSlotCode
+                                                            ? `Di bawah ${slotTitleByCode[s.parentSlotCode] ?? s.parentSlotCode}`
+                                                            : null}
+                                                    </p>
+                                                )}
                                             </td>
                                             <td className="px-4 py-3">
                                                 {s.holderName ? (
@@ -591,13 +614,13 @@ export default function OrgStructureCmsPage({
                             </tbody>
                         </table>
                     </div>
-                ) : (
+                ) : tab === 'divisi' ? (
                     <div className="cms-surface overflow-x-auto rounded-xl">
-                        <table className="w-full min-w-[680px] text-left text-sm">
+                        <table className="w-full min-w-[640px] text-left text-sm">
                             <thead className="text-xs font-bold tracking-wider uppercase">
                                 <tr>
+                                    <th className="px-4 py-3">Urutan</th>
                                     <th className="px-4 py-3">Divisi / Unit</th>
-                                    <th className="px-4 py-3">Tingkat</th>
                                     <th className="px-4 py-3">Status</th>
                                     <th className="px-4 py-3 text-right">
                                         Aksi
@@ -610,6 +633,9 @@ export default function OrgStructureCmsPage({
                                         key={d.id}
                                         className="transition-colors"
                                     >
+                                        <td className="px-4 py-3 font-medium text-muted-foreground">
+                                            {d.sortOrder}
+                                        </td>
                                         <td className="max-w-lg px-4 py-3">
                                             <p className="text-[15px] leading-snug font-semibold text-foreground">
                                                 {d.name}
@@ -617,9 +643,6 @@ export default function OrgStructureCmsPage({
                                             <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                                                 {d.taskDescription || '—'}
                                             </p>
-                                        </td>
-                                        <td className="px-4 py-3 text-muted-foreground">
-                                            Tier {d.tierLevel}
                                         </td>
                                         <td className="px-4 py-3">
                                             <Badge
@@ -671,6 +694,72 @@ export default function OrgStructureCmsPage({
                             </tbody>
                         </table>
                     </div>
+                ) : (
+                    <form
+                        onSubmit={submitChartImage}
+                        className="cms-surface space-y-5 rounded-xl p-5 md:p-6"
+                    >
+                        <div>
+                            <h2 className="text-lg font-bold text-foreground">
+                                Gambar Bagan Struktur Organisasi
+                            </h2>
+                            <p className="mt-1 text-sm text-muted-foreground">
+                                Unggah gambar bagan resmi (PNG, JPG, atau WebP,
+                                maks. 10 MB) untuk ditampilkan pada section
+                                Bagan di halaman Struktur Organisasi publik.
+                            </p>
+                        </div>
+
+                        <div className="grid gap-1.5 sm:max-w-md">
+                            <Label htmlFor="chart-image-input">
+                                {chartImage
+                                    ? 'Ganti Gambar Bagan'
+                                    : 'Pilih Gambar Bagan'}
+                            </Label>
+                            <Input
+                                id="chart-image-input"
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                onChange={(e) =>
+                                    setChartFile(e.target.files?.[0] ?? null)
+                                }
+                            />
+                            <InputError message={chartErrors.chart_image} />
+                        </div>
+
+                        {chartPreviewUrl ? (
+                            <div className="overflow-hidden rounded-xl border border-border bg-background p-3">
+                                <img
+                                    src={chartPreviewUrl}
+                                    alt="Pratinjau Bagan Struktur Organisasi"
+                                    className="mx-auto max-h-[520px] w-full rounded-lg object-contain"
+                                />
+                            </div>
+                        ) : (
+                            <div className="rounded-xl border border-dashed border-border bg-background/60 px-6 py-12 text-center text-sm text-muted-foreground">
+                                Belum ada gambar bagan yang diunggah.
+                            </div>
+                        )}
+
+                        <div className="flex flex-wrap items-center gap-3">
+                            <Button
+                                type="submit"
+                                disabled={!chartFile || chartSaving}
+                            >
+                                Simpan Gambar Bagan
+                            </Button>
+                            {chartImage && (
+                                <Button
+                                    type="button"
+                                    variant="destructive"
+                                    disabled={chartSaving}
+                                    onClick={removeChartImage}
+                                >
+                                    Hapus Gambar Bagan
+                                </Button>
+                            )}
+                        </div>
+                    </form>
                 )}
             </div>
 
@@ -710,90 +799,20 @@ export default function OrgStructureCmsPage({
                             />
                         </div>
 
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="grid gap-1.5">
-                                <Label htmlFor="dv-parent-slot">
-                                    Atasan Naungan
-                                </Label>
-                                <select
-                                    id="dv-parent-slot"
-                                    value={divForm.data.parent_slot_code}
-                                    onChange={(e) =>
-                                        divForm.setData(
-                                            'parent_slot_code',
-                                            e.target.value,
-                                        )
-                                    }
-                                    className={selectClass}
-                                >
-                                    <option value="">
-                                        Otomatis mengikuti tier
-                                    </option>
-                                    {slots.map((s) => (
-                                        <option
-                                            key={s.slotCode}
-                                            value={s.slotCode}
-                                        >
-                                            {s.shortTitle || s.title}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                            <div className="grid gap-1.5">
-                                <Label htmlFor="dv-color">Warna Bagan</Label>
-                                <select
-                                    id="dv-color"
-                                    value={divForm.data.theme_color}
-                                    onChange={(e) =>
-                                        divForm.setData(
-                                            'theme_color',
-                                            e.target.value,
-                                        )
-                                    }
-                                    className={selectClass}
-                                >
-                                    {themeColors.map((c) => (
-                                        <option key={c} value={c}>
-                                            {themeColorLabels[c] ?? c}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                        </div>
-
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="grid gap-1.5">
-                                <Label htmlFor="dv-tier">Tingkat (Tier)</Label>
-                                <Input
-                                    id="dv-tier"
-                                    type="number"
-                                    min={1}
-                                    max={5}
-                                    value={divForm.data.tier_level}
-                                    onChange={(e) =>
-                                        divForm.setData(
-                                            'tier_level',
-                                            Number(e.target.value),
-                                        )
-                                    }
-                                    required
-                                />
-                            </div>
-                            <div className="grid gap-1.5">
-                                <Label htmlFor="dv-order">Urutan Tampil</Label>
-                                <Input
-                                    id="dv-order"
-                                    type="number"
-                                    min={0}
-                                    value={divForm.data.sort_order}
-                                    onChange={(e) =>
-                                        divForm.setData(
-                                            'sort_order',
-                                            Number(e.target.value),
-                                        )
-                                    }
-                                />
-                            </div>
+                        <div className="grid gap-1.5 sm:max-w-[180px]">
+                            <Label htmlFor="dv-order">Urutan Tampil</Label>
+                            <Input
+                                id="dv-order"
+                                type="number"
+                                min={0}
+                                value={divForm.data.sort_order}
+                                onChange={(e) =>
+                                    divForm.setData(
+                                        'sort_order',
+                                        Number(e.target.value),
+                                    )
+                                }
+                            />
                         </div>
 
                         <div className="flex items-center gap-2">
@@ -855,25 +874,7 @@ export default function OrgStructureCmsPage({
                                 <InputError message={slotForm.errors.title} />
                             </div>
                             <div className="grid gap-1.5">
-                                <Label htmlFor="sl-short">
-                                    Nama Singkat (opsional)
-                                </Label>
-                                <Input
-                                    id="sl-short"
-                                    value={slotForm.data.short_title}
-                                    onChange={(e) =>
-                                        slotForm.setData(
-                                            'short_title',
-                                            e.target.value,
-                                        )
-                                    }
-                                />
-                            </div>
-                        </div>
-
-                        <div className="grid gap-4 sm:grid-cols-3">
-                            <div className="grid gap-1.5">
-                                <Label htmlFor="sl-div">Divisi</Label>
+                                <Label htmlFor="sl-div">Divisi / Unit</Label>
                                 <select
                                     id="sl-div"
                                     value={slotForm.data.division_code}
@@ -892,31 +893,12 @@ export default function OrgStructureCmsPage({
                                     ))}
                                 </select>
                             </div>
-                            <div className="grid gap-1.5">
-                                <Label htmlFor="sl-branch">Cabang Bagan</Label>
-                                <select
-                                    id="sl-branch"
-                                    value={slotForm.data.branch}
-                                    onChange={(e) =>
-                                        slotForm.setData(
-                                            'branch',
-                                            e.target.value,
-                                        )
-                                    }
-                                    className={selectClass}
-                                >
-                                    {Object.entries(branches).map(
-                                        ([val, lbl]) => (
-                                            <option key={val} value={val}>
-                                                {lbl}
-                                            </option>
-                                        ),
-                                    )}
-                                </select>
-                            </div>
+                        </div>
+
+                        <div className="grid gap-4 sm:grid-cols-2">
                             <div className="grid gap-1.5">
                                 <Label htmlFor="sl-parent">
-                                    Atasan Langsung
+                                    Di Bawah Jabatan (opsional)
                                 </Label>
                                 <select
                                     id="sl-parent"
@@ -929,7 +911,9 @@ export default function OrgStructureCmsPage({
                                     }
                                     className={selectClass}
                                 >
-                                    <option value="">Tidak ada (Puncak)</option>
+                                    <option value="">
+                                        — Jabatan Utama di Divisi —
+                                    </option>
                                     {slots
                                         .filter(
                                             (s) => s.id !== editingSlot?.id,
@@ -939,16 +923,33 @@ export default function OrgStructureCmsPage({
                                                 key={s.slotCode}
                                                 value={s.slotCode}
                                             >
-                                                {s.shortTitle || s.title}
+                                                {s.title}
                                             </option>
                                         ))}
                                 </select>
                             </div>
+                            <div className="grid gap-1.5">
+                                <Label htmlFor="sl-order">Urutan Tampil</Label>
+                                <Input
+                                    id="sl-order"
+                                    type="number"
+                                    min={0}
+                                    value={slotForm.data.sort_order}
+                                    onChange={(e) =>
+                                        slotForm.setData(
+                                            'sort_order',
+                                            Number(e.target.value),
+                                        )
+                                    }
+                                />
+                            </div>
                         </div>
 
-                        <div className="grid gap-4 sm:grid-cols-4">
+                        <div className="grid gap-4 sm:grid-cols-2">
                             <div className="grid gap-1.5">
-                                <Label htmlFor="sl-prodi">Program Studi</Label>
+                                <Label htmlFor="sl-prodi">
+                                    Program Studi (khusus Prodi)
+                                </Label>
                                 <select
                                     id="sl-prodi"
                                     value={slotForm.data.study_program}
@@ -987,37 +988,6 @@ export default function OrgStructureCmsPage({
                                         Sekretaris
                                     </option>
                                 </select>
-                            </div>
-                            <div className="grid gap-1.5">
-                                <Label htmlFor="sl-tier">Tingkat (Tier)</Label>
-                                <Input
-                                    id="sl-tier"
-                                    type="number"
-                                    min={1}
-                                    max={5}
-                                    value={slotForm.data.tier_level}
-                                    onChange={(e) =>
-                                        slotForm.setData(
-                                            'tier_level',
-                                            Number(e.target.value),
-                                        )
-                                    }
-                                />
-                            </div>
-                            <div className="grid gap-1.5">
-                                <Label htmlFor="sl-order">Urutan Tampil</Label>
-                                <Input
-                                    id="sl-order"
-                                    type="number"
-                                    min={0}
-                                    value={slotForm.data.sort_order}
-                                    onChange={(e) =>
-                                        slotForm.setData(
-                                            'sort_order',
-                                            Number(e.target.value),
-                                        )
-                                    }
-                                />
                             </div>
                         </div>
 

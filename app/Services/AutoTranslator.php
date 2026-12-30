@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\TranslationEntry;
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
@@ -422,13 +423,27 @@ class AutoTranslator
         }
     }
 
+    private function httpClient(int $timeout): PendingRequest
+    {
+        $client = Http::timeout($timeout);
+
+        if (app()->environment('local')) {
+            $caBundle = (string) ini_get('curl.cainfo');
+            if ($caBundle === '' || ! is_file($caBundle)) {
+                $client = $client->withoutVerifying();
+            }
+        }
+
+        return $client;
+    }
+
     private function callGoogleGtx(
         string $text,
         string $targetLang,
         string $sourceLang,
         int $timeout,
     ): ?string {
-        $response = Http::timeout($timeout)->get(
+        $response = $this->httpClient($timeout)->get(
             'https://translate.googleapis.com/translate_a/single',
             [
                 'client' => 'gtx',
@@ -471,7 +486,7 @@ class AutoTranslator
             return $this->callGoogleGtx($text, $targetLang, $sourceLang, $timeout);
         }
 
-        $response = Http::timeout($timeout)
+        $response = $this->httpClient($timeout)
             ->asJson()
             ->post('https://translation.googleapis.com/language/translate/v2?key='.$apiKey, [
                 'q' => $text,
@@ -514,7 +529,7 @@ class AutoTranslator
             $body['api_key'] = $apiKey;
         }
 
-        $response = Http::timeout($timeout)->asJson()->post($url, $body);
+        $response = $this->httpClient($timeout)->asJson()->post($url, $body);
         if (! $response->successful()) {
             return null;
         }

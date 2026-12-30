@@ -1,9 +1,14 @@
 import { Head } from '@inertiajs/react';
 import { Quote, UserRound } from 'lucide-react';
+import { useMemo } from 'react';
 import { Reveal } from '@/components/motion/reveal';
 import { SectionHeading } from '@/components/public/section-heading';
 import { CardBody, CardContainer, CardItem } from '@/components/ui/3d-card';
 import { site } from '@/data/site';
+import {
+    useAutoTranslateEntries,
+    type AutoTranslateEntry,
+} from '@/hooks/use-auto-translate';
 import { useLanguage } from '@/hooks/use-language';
 import { getFacultyName } from '@/i18n/core';
 
@@ -23,9 +28,22 @@ export default function SambutanDekan({
     const facultyName = getFacultyName(language);
     const deanName = deanProfile?.name || site.dean.name;
     const deanPhoto = deanProfile?.photo || site.dean.photo;
+    const pendingEntries = useMemo<AutoTranslateEntry[]>(() => {
+        if (
+            language !== 'en' ||
+            deanProfile?.greetingEn ||
+            !deanProfile?.greeting
+        ) {
+            return [];
+        }
+        return [{ key: 'dean:greeting', text: deanProfile.greeting }];
+    }, [deanProfile?.greeting, deanProfile?.greetingEn, language]);
+    const autoMap = useAutoTranslateEntries(pendingEntries, language);
     const greetingRaw =
-        language === 'en' && deanProfile?.greetingEn
-            ? deanProfile.greetingEn
+        language === 'en'
+            ? deanProfile?.greetingEn ||
+              autoMap['dean:greeting'] ||
+              deanProfile?.greeting
             : deanProfile?.greeting;
     const greetingParagraphs = greetingRaw
         ? greetingRaw

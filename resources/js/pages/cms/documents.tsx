@@ -12,6 +12,11 @@ import {
     CategoryManagerDialog,
     type CmsCategoryItem,
 } from '@/components/cms/category-manager-dialog';
+import {
+    AssetSourceSwitch,
+    CurrentFileInfo,
+    type AssetSourceMode,
+} from '@/components/cms/current-asset-preview';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -35,6 +40,8 @@ type CmsDocument = {
     category: string;
     fileType: string;
     fileSize: string;
+    fileName: string | null;
+    uploadedFileUrl: string | null;
     fileUrl: string | null;
     externalUrl: string;
     downloadCount: number;
@@ -69,6 +76,7 @@ export default function DocumentsCmsPage({
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [deleteTarget, setDeleteTarget] = useState<CmsDocument | null>(null);
     const [deleting, setDeleting] = useState(false);
+    const [sourceMode, setSourceMode] = useState<AssetSourceMode>('upload');
 
     const [formState, setFormState] = useState({
         title: '',
@@ -80,6 +88,7 @@ export default function DocumentsCmsPage({
         published_at: '',
         is_active: true,
         document_file: null as File | null,
+        remove_file: false,
     });
 
     const filtered = useMemo(() => {
@@ -95,6 +104,7 @@ export default function DocumentsCmsPage({
     const openCreate = () => {
         setEditing(null);
         setErrors({});
+        setSourceMode('upload');
         setFormState({
             title: '',
             category: categories[0] ?? 'Formulir',
@@ -105,6 +115,7 @@ export default function DocumentsCmsPage({
             published_at: '',
             is_active: true,
             document_file: null,
+            remove_file: false,
         });
         setModalOpen(true);
     };
@@ -112,6 +123,9 @@ export default function DocumentsCmsPage({
     const openEdit = (doc: CmsDocument) => {
         setEditing(doc);
         setErrors({});
+        setSourceMode(
+            doc.externalUrl && !doc.uploadedFileUrl ? 'url' : 'upload',
+        );
         setFormState({
             title: doc.title,
             category: doc.category,
@@ -122,6 +136,7 @@ export default function DocumentsCmsPage({
             published_at: doc.publishedAt,
             is_active: doc.isActive,
             document_file: null,
+            remove_file: false,
         });
         setModalOpen(true);
     };
@@ -134,20 +149,29 @@ export default function DocumentsCmsPage({
         const data = new FormData();
         data.append('title', formState.title);
         data.append('category', formState.category);
-        data.append('file_type', formState.file_type);
+        if (sourceMode === 'upload') {
+            data.append('file_type', formState.file_type);
+        }
         if (formState.file_size.trim()) {
             data.append('file_size', formState.file_size.trim());
-        }
-        if (formState.external_url.trim()) {
-            data.append('external_url', formState.external_url.trim());
         }
         data.append('description', formState.description);
         if (formState.published_at) {
             data.append('published_at', formState.published_at);
         }
         data.append('is_active', formState.is_active ? '1' : '0');
-        if (formState.document_file) {
-            data.append('document_file', formState.document_file);
+        if (sourceMode === 'upload') {
+            if (formState.document_file) {
+                data.append('document_file', formState.document_file);
+            }
+            if (formState.remove_file) {
+                data.append('remove_file', '1');
+            }
+        } else {
+            data.append('external_url', formState.external_url.trim());
+            if (editing?.uploadedFileUrl) {
+                data.append('remove_file', '1');
+            }
         }
 
         const url = editing ? `/dokumen/${editing.id}` : '/dokumen';
@@ -254,9 +278,9 @@ export default function DocumentsCmsPage({
                                             {doc.category}
                                         </td>
                                         <td className="px-4 py-3">
-                                            {doc.fileUrl ? (
+                                            {doc.uploadedFileUrl ? (
                                                 <a
-                                                    href={doc.fileUrl}
+                                                    href={doc.uploadedFileUrl}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
@@ -266,10 +290,19 @@ export default function DocumentsCmsPage({
                                                     )
                                                     <ExternalLink className="size-3" />
                                                 </a>
+                                            ) : doc.externalUrl ? (
+                                                <a
+                                                    href={doc.externalUrl}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                                                >
+                                                    Buka Tautan
+                                                    <ExternalLink className="size-3" />
+                                                </a>
                                             ) : (
                                                 <span className="text-xs text-muted-foreground">
-                                                    {doc.fileType} · Belum ada
-                                                    berkas
+                                                    Belum ada berkas
                                                 </span>
                                             )}
                                         </td>
@@ -350,7 +383,9 @@ export default function DocumentsCmsPage({
                             <InputError message={errors.title} />
                         </div>
 
-                        <div className="grid gap-4 sm:grid-cols-2">
+                        <div
+                            className={`grid gap-4 ${sourceMode === 'upload' ? 'sm:grid-cols-2' : ''}`}
+                        >
                             <div className="grid gap-1.5">
                                 <Label htmlFor="doc-cat">Kategori</Label>
                                 <select
@@ -379,26 +414,36 @@ export default function DocumentsCmsPage({
                                     ))}
                                 </select>
                             </div>
-                            <div className="grid gap-1.5">
-                                <Label htmlFor="doc-type">Format Berkas</Label>
-                                <select
-                                    id="doc-type"
-                                    value={formState.file_type}
-                                    onChange={(e) =>
-                                        setFormState((p) => ({
-                                            ...p,
-                                            file_type: e.target.value,
-                                        }))
-                                    }
-                                    className={selectClass}
-                                >
-                                    {fileTypes.map((ft) => (
-                                        <option key={ft} value={ft}>
-                                            {ft}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
+                            {sourceMode === 'upload' && (
+                                <div className="grid gap-1.5">
+                                    <Label htmlFor="doc-type">
+                                        Format Berkas
+                                    </Label>
+                                    <select
+                                        id="doc-type"
+                                        value={
+                                            formState.file_type === 'LINK'
+                                                ? (fileTypes[0] ?? 'PDF')
+                                                : formState.file_type
+                                        }
+                                        onChange={(e) =>
+                                            setFormState((p) => ({
+                                                ...p,
+                                                file_type: e.target.value,
+                                            }))
+                                        }
+                                        className={selectClass}
+                                    >
+                                        {fileTypes
+                                            .filter((ft) => ft !== 'LINK')
+                                            .map((ft) => (
+                                                <option key={ft} value={ft}>
+                                                    {ft}
+                                                </option>
+                                            ))}
+                                    </select>
+                                </div>
+                            )}
                         </div>
 
                         <div className="grid gap-1.5">
@@ -417,58 +462,91 @@ export default function DocumentsCmsPage({
                             <InputError message={errors.description} />
                         </div>
 
-                        <div className="grid gap-1.5">
-                            <Label htmlFor="doc-file">
-                                Unggah Berkas (PDF / DOCX / XLSX, maks. 15 MB)
-                            </Label>
+                        <div className="grid gap-2">
+                            <Label>Sumber Berkas Dokumen</Label>
+                            <AssetSourceSwitch
+                                mode={sourceMode}
+                                onChange={(nextMode) => {
+                                    setSourceMode(nextMode);
+                                    if (nextMode === 'url') {
+                                        setFormState((p) => ({
+                                            ...p,
+                                            document_file: null,
+                                        }));
+                                    }
+                                }}
+                                uploadLabel="Unggah Berkas"
+                                urlLabel="Tautan Google Drive / URL"
+                            />
+                            {sourceMode === 'upload' ? (
+                                <div className="grid gap-1.5">
+                                    <Input
+                                        id="doc-file"
+                                        type="file"
+                                        accept=".pdf,.doc,.docx,.xls,.xlsx"
+                                        onChange={(e) =>
+                                            setFormState((p) => ({
+                                                ...p,
+                                                document_file:
+                                                    e.target.files?.[0] ?? null,
+                                                remove_file: false,
+                                            }))
+                                        }
+                                    />
+                                    <p className="text-xs text-muted-foreground">
+                                        Format PDF, DOCX, atau XLSX (maks. 15
+                                        MB).
+                                    </p>
+                                    <CurrentFileInfo
+                                        fileUrl={editing?.uploadedFileUrl}
+                                        fileName={editing?.fileName}
+                                        fileSize={editing?.fileSize}
+                                        pendingFile={formState.document_file}
+                                        removeId="doc-rm-file"
+                                        removeChecked={formState.remove_file}
+                                        onRemoveChange={(checked) =>
+                                            setFormState((p) => ({
+                                                ...p,
+                                                remove_file: checked,
+                                            }))
+                                        }
+                                    />
+                                    <InputError
+                                        message={errors.document_file}
+                                    />
+                                </div>
+                            ) : (
+                                <div className="grid gap-1.5">
+                                    <Input
+                                        id="doc-url"
+                                        type="url"
+                                        value={formState.external_url}
+                                        onChange={(e) =>
+                                            setFormState((p) => ({
+                                                ...p,
+                                                external_url: e.target.value,
+                                            }))
+                                        }
+                                        placeholder="https://drive.google.com/..."
+                                    />
+                                    <InputError message={errors.external_url} />
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="grid gap-1.5 sm:max-w-[220px]">
+                            <Label htmlFor="doc-date">Tanggal Dokumen</Label>
                             <Input
-                                id="doc-file"
-                                type="file"
-                                accept=".pdf,.doc,.docx,.xls,.xlsx"
+                                id="doc-date"
+                                type="date"
+                                value={formState.published_at}
                                 onChange={(e) =>
                                     setFormState((p) => ({
                                         ...p,
-                                        document_file:
-                                            e.target.files?.[0] ?? null,
+                                        published_at: e.target.value,
                                     }))
                                 }
                             />
-                            <InputError message={errors.document_file} />
-                        </div>
-
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="grid gap-1.5">
-                                <Label htmlFor="doc-url">
-                                    Atau Tautan Google Drive / URL
-                                </Label>
-                                <Input
-                                    id="doc-url"
-                                    type="url"
-                                    value={formState.external_url}
-                                    onChange={(e) =>
-                                        setFormState((p) => ({
-                                            ...p,
-                                            external_url: e.target.value,
-                                        }))
-                                    }
-                                    placeholder="https://..."
-                                />
-                                <InputError message={errors.external_url} />
-                            </div>
-                            <div className="grid gap-1.5">
-                                <Label htmlFor="doc-date">Tanggal Dokumen</Label>
-                                <Input
-                                    id="doc-date"
-                                    type="date"
-                                    value={formState.published_at}
-                                    onChange={(e) =>
-                                        setFormState((p) => ({
-                                            ...p,
-                                            published_at: e.target.value,
-                                        }))
-                                    }
-                                />
-                            </div>
                         </div>
 
                         <div className="flex items-center gap-2">

@@ -54,6 +54,15 @@ class HumanResourceController extends Controller
 
     public function adminIndex(): Response
     {
+        $heldPositions = ['dosen' => [], 'tendik' => []];
+        if (Schema::hasTable('jabatan_organisasi') && Schema::hasColumn('jabatan_organisasi', 'holder_type')) {
+            foreach (OrgPositionSlot::query()->whereNotNull('holder_id')->orderBy('sort_order')->get(['holder_type', 'holder_id', 'title']) as $slot) {
+                if (isset($heldPositions[$slot->holder_type])) {
+                    $heldPositions[$slot->holder_type][(int) $slot->holder_id][] = $slot->title;
+                }
+            }
+        }
+
         $lecturers = Lecturer::query()
             ->orderBy('sort_order')
             ->orderBy('name')
@@ -61,6 +70,7 @@ class HumanResourceController extends Controller
             ->map(fn (Lecturer $item): array => [
                 'id' => $item->id,
                 'name' => $item->name,
+                'heldPositions' => $heldPositions['dosen'][$item->id] ?? [],
                 'studyProgram' => $item->study_program,
                 'functionalPosition' => $item->functional_position,
                 'expertise' => $item->expertise ?? [],
@@ -82,6 +92,7 @@ class HumanResourceController extends Controller
             ->map(fn (StaffMember $item): array => [
                 'id' => $item->id,
                 'name' => $item->name,
+                'heldPositions' => $heldPositions['tendik'][$item->id] ?? [],
                 'position' => $item->position,
                 'unit' => $item->unit,
                 'email' => $item->email ?? '',
@@ -140,7 +151,10 @@ class HumanResourceController extends Controller
             'is_active' => (bool) ($validated['is_active'] ?? true),
         ];
 
-        if ($request->hasFile('photo_file')) {
+        if ($request->boolean('remove_photo')) {
+            $this->deleteStoredFile($lecturer->photo_path);
+            $data['photo_path'] = null;
+        } elseif ($request->hasFile('photo_file')) {
             $this->deleteStoredFile($lecturer->photo_path);
             $data['photo_path'] = $this->storePhoto($request, 'photo_file', 'sdm/dosen');
         }
@@ -208,7 +222,10 @@ class HumanResourceController extends Controller
             'is_active' => (bool) ($validated['is_active'] ?? true),
         ];
 
-        if ($request->hasFile('photo_file')) {
+        if ($request->boolean('remove_photo')) {
+            $this->deleteStoredFile($staffMember->photo_path);
+            $data['photo_path'] = null;
+        } elseif ($request->hasFile('photo_file')) {
             $this->deleteStoredFile($staffMember->photo_path);
             $data['photo_path'] = $this->storePhoto($request, 'photo_file', 'sdm/tendik');
         }
@@ -263,6 +280,7 @@ class HumanResourceController extends Controller
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],
             'photo_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'remove_photo' => ['sometimes', 'boolean'],
         ], [
             'photo_file.uploaded' => 'Gagal mengunggah foto. Pastikan ukuran gambar maksimal 5 MB.',
             'photo_file.max' => 'Ukuran foto maksimal 5 MB.',
@@ -282,6 +300,7 @@ class HumanResourceController extends Controller
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],
             'photo_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'remove_photo' => ['sometimes', 'boolean'],
         ], [
             'photo_file.uploaded' => 'Gagal mengunggah foto. Pastikan ukuran gambar maksimal 5 MB.',
             'photo_file.max' => 'Ukuran foto maksimal 5 MB.',

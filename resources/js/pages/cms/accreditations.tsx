@@ -1,6 +1,12 @@
 import { Head, router } from '@inertiajs/react';
 import { ExternalLink, FileCheck2, Pencil } from 'lucide-react';
 import { useState } from 'react';
+import {
+    AssetSourceSwitch,
+    CurrentFileInfo,
+    initialAssetSourceMode,
+    type AssetSourceMode,
+} from '@/components/cms/current-asset-preview';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -35,6 +41,7 @@ export default function AccreditationsCmsPage({
     const [editing, setEditing] = useState<CmsAccreditation | null>(null);
     const [submitting, setSubmitting] = useState(false);
     const [errors, setErrors] = useState<Record<string, string>>({});
+    const [sourceMode, setSourceMode] = useState<AssetSourceMode>('upload');
 
     const [formState, setFormState] = useState({
         accreditation: '',
@@ -48,12 +55,15 @@ export default function AccreditationsCmsPage({
     const openEdit = (item: CmsAccreditation) => {
         setEditing(item);
         setErrors({});
+        const initialMode = initialAssetSourceMode(item.certificateUrl);
+        setSourceMode(initialMode);
         setFormState({
             accreditation: item.accreditation,
             valid_until: item.validUntil,
             decree_number: item.decreeNumber,
             issuer: item.issuer,
-            certificate_url: item.certificateUrl,
+            certificate_url:
+                initialMode === 'url' ? item.certificateUrl : '',
             certificate_file: null,
         });
     };
@@ -70,8 +80,10 @@ export default function AccreditationsCmsPage({
         data.append('valid_until', formState.valid_until);
         data.append('decree_number', formState.decree_number);
         data.append('issuer', formState.issuer);
-        if (formState.certificate_file) {
-            data.append('certificate_file', formState.certificate_file);
+        if (sourceMode === 'upload') {
+            if (formState.certificate_file) {
+                data.append('certificate_file', formState.certificate_file);
+            }
         } else {
             data.append('certificate_url', formState.certificate_url.trim());
         }
@@ -261,41 +273,70 @@ export default function AccreditationsCmsPage({
                             </div>
                         </div>
 
-                        <div className="grid gap-1.5">
-                            <Label htmlFor="acc-file">
-                                Unggah Sertifikat (PDF / Gambar)
-                            </Label>
-                            <Input
-                                id="acc-file"
-                                type="file"
-                                accept=".pdf,image/jpeg,image/png,image/webp"
-                                onChange={(e) =>
-                                    setFormState((prev) => ({
-                                        ...prev,
-                                        certificate_file:
-                                            e.target.files?.[0] ?? null,
-                                    }))
-                                }
+                        <div className="grid gap-2">
+                            <Label>Berkas Sertifikat</Label>
+                            <AssetSourceSwitch
+                                mode={sourceMode}
+                                onChange={(nextMode) => {
+                                    setSourceMode(nextMode);
+                                    if (nextMode === 'url') {
+                                        setFormState((prev) => ({
+                                            ...prev,
+                                            certificate_file: null,
+                                        }));
+                                    }
+                                }}
+                                uploadLabel="Unggah Sertifikat"
+                                urlLabel="Tautan Drive / URL"
                             />
-                            <InputError message={errors.certificate_file} />
-                        </div>
-
-                        <div className="grid gap-1.5">
-                            <Label htmlFor="acc-url">
-                                Atau Tautan Berkas Sertifikat
-                            </Label>
-                            <Input
-                                id="acc-url"
-                                value={formState.certificate_url}
-                                onChange={(e) =>
-                                    setFormState((prev) => ({
-                                        ...prev,
-                                        certificate_url: e.target.value,
-                                    }))
-                                }
-                                placeholder="/storage/akreditasi/... atau https://..."
-                            />
-                            <InputError message={errors.certificate_url} />
+                            {sourceMode === 'upload' ? (
+                                <div className="grid gap-1.5">
+                                    <Input
+                                        id="acc-file"
+                                        type="file"
+                                        accept=".pdf,image/jpeg,image/png,image/webp"
+                                        onChange={(e) =>
+                                            setFormState((prev) => ({
+                                                ...prev,
+                                                certificate_file:
+                                                    e.target.files?.[0] ?? null,
+                                            }))
+                                        }
+                                    />
+                                    <InputError
+                                        message={errors.certificate_file}
+                                    />
+                                    <CurrentFileInfo
+                                        fileUrl={
+                                            initialAssetSourceMode(
+                                                editing?.certificateUrl,
+                                            ) === 'upload'
+                                                ? editing?.certificateUrl
+                                                : null
+                                        }
+                                        pendingFile={formState.certificate_file}
+                                        label="Sertifikat tersimpan"
+                                    />
+                                </div>
+                            ) : (
+                                <div className="grid gap-1.5">
+                                    <Input
+                                        id="acc-url"
+                                        type="url"
+                                        value={formState.certificate_url}
+                                        onChange={(e) =>
+                                            setFormState((prev) => ({
+                                                ...prev,
+                                                certificate_url: e.target.value,
+                                            }))
+                                        }
+                                        placeholder="https://drive.google.com/..."
+                                    />
+                                    <InputError
+                                        message={errors.certificate_url}
+                                    />
+                                </div>
+                            )}
                         </div>
 
                         <DialogFooter>

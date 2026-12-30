@@ -25,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $attachment_path
  * @property string|null $attachment_name
  * @property string|null $attachment_size
+ * @property string|null $thumbnail_path
  * @property bool $is_active
  * @property int|null $created_by
  * @property Carbon|null $created_at
@@ -48,6 +49,7 @@ use Illuminate\Support\Carbon;
     'attachment_path',
     'attachment_name',
     'attachment_size',
+    'thumbnail_path',
     'is_active',
     'created_by',
 ])]
@@ -76,17 +78,27 @@ class Announcement extends Model
         ];
     }
 
-    public function attachmentUrl(): ?string
+    public function resolvedThumbnailUrl(): ?string
     {
-        if (! $this->attachment_path) {
+        return $this->resolvePublicAssetUrl($this->thumbnail_path);
+    }
+
+    private function resolvePublicAssetUrl(?string $path): ?string
+    {
+        if (! $path) {
             return null;
         }
 
-        if (str_starts_with($this->attachment_path, 'http://') || str_starts_with($this->attachment_path, 'https://') || str_starts_with($this->attachment_path, '/')) {
-            return $this->attachment_path;
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '/')) {
+            return $path;
         }
 
-        return '/storage/'.ltrim($this->attachment_path, '/');
+        return '/storage/'.ltrim($path, '/');
+    }
+
+    public function attachmentUrl(): ?string
+    {
+        return $this->resolvePublicAssetUrl($this->attachment_path);
     }
 
     /**
@@ -111,6 +123,7 @@ class Announcement extends Model
             'attachmentName' => $this->attachment_name,
             'attachmentSize' => $this->attachment_size,
             'attachmentUrl' => $this->attachmentUrl(),
+            'thumbnail' => $this->resolvedThumbnailUrl(),
             'issuer' => $this->issuer,
             'issuerEn' => $this->issuer_en,
         ];

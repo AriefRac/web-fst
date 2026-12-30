@@ -1,6 +1,7 @@
 import { Head, router } from '@inertiajs/react';
 import { ExternalLink, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { CurrentImagePreview } from '@/components/cms/current-asset-preview';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -72,7 +73,6 @@ export default function ScholarshipsCmsPage({
         title: '',
         provider: '',
         short_description: '',
-        poster_path: '',
         poster_file: null as File | null,
         registration_start: '',
         registration_end: '',
@@ -97,7 +97,6 @@ export default function ScholarshipsCmsPage({
             title: '',
             provider: '',
             short_description: '',
-            poster_path: '',
             poster_file: null,
             registration_start: '',
             registration_end: '',
@@ -114,7 +113,6 @@ export default function ScholarshipsCmsPage({
             title: item.title,
             provider: item.provider,
             short_description: item.shortDescription,
-            poster_path: item.posterPath,
             poster_file: null,
             registration_start: item.registrationStart,
             registration_end: item.registrationEnd,
@@ -141,8 +139,6 @@ export default function ScholarshipsCmsPage({
         }
         if (formState.poster_file) {
             data.append('poster_file', formState.poster_file);
-        } else if (formState.poster_path.trim() !== '') {
-            data.append('poster_path', formState.poster_path.trim());
         }
 
         if (editingItem) {
@@ -472,42 +468,30 @@ export default function ScholarshipsCmsPage({
                             </div>
                         </div>
 
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="grid gap-1.5">
-                                <Label htmlFor="sch-poster-file">
-                                    Unggah Pamflet
-                                </Label>
-                                <Input
-                                    id="sch-poster-file"
-                                    type="file"
-                                    accept="image/jpeg,image/png,image/webp"
-                                    onChange={(e) =>
-                                        setFormState((prev) => ({
-                                            ...prev,
-                                            poster_file:
-                                                e.target.files?.[0] ?? null,
-                                        }))
-                                    }
-                                />
-                                <InputError message={formErrors.poster_file} />
-                            </div>
-                            <div className="grid gap-1.5">
-                                <Label htmlFor="sch-poster-path">
-                                    Atau Tautan Pamflet
-                                </Label>
-                                <Input
-                                    id="sch-poster-path"
-                                    value={formState.poster_path}
-                                    onChange={(e) =>
-                                        setFormState((prev) => ({
-                                            ...prev,
-                                            poster_path: e.target.value,
-                                        }))
-                                    }
-                                    placeholder="https://..."
-                                />
-                                <InputError message={formErrors.poster_path} />
-                            </div>
+                        <div className="grid gap-1.5">
+                            <Label htmlFor="sch-poster-file">
+                                Pamflet Beasiswa (JPG/PNG/WebP, maks. 5 MB)
+                            </Label>
+                            <Input
+                                id="sch-poster-file"
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                required={!editingItem?.posterUrl}
+                                onChange={(e) =>
+                                    setFormState((prev) => ({
+                                        ...prev,
+                                        poster_file:
+                                            e.target.files?.[0] ?? null,
+                                    }))
+                                }
+                            />
+                            <InputError message={formErrors.poster_file} />
+                            <CurrentImagePreview
+                                imageUrl={editingItem?.posterUrl || null}
+                                pendingFile={formState.poster_file}
+                                alt={formState.title || 'Pamflet beasiswa'}
+                                label="Pamflet tersimpan"
+                            />
                         </div>
 
                         <DialogFooter>
