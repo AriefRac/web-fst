@@ -1,7 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import { ChevronDown, ExternalLink } from 'lucide-react';
 import { AnimatePresence, m } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
     Sheet,
     SheetContent,
@@ -42,25 +42,30 @@ export default function MobileMenu({
 }: MobileMenuProps) {
     const { siteSettings, navStudyPrograms } = usePage().props;
     const { language, t } = useLanguage();
-    const resolvedNav = resolvePublicNav(siteSettings?.links, navStudyPrograms);
-    const localizedNav = translateNavItems(resolvedNav, language);
-
-    const [openIndex, setOpenIndex] = useState<number | null>(() => {
+    const resolvedNav = useMemo(
+        () => resolvePublicNav(siteSettings?.links, navStudyPrograms),
+        [siteSettings?.links, navStudyPrograms],
+    );
+    const localizedNav = useMemo(
+        () => translateNavItems(resolvedNav, language),
+        [resolvedNav, language],
+    );
+    const activeGroupIndex = useMemo(() => {
         const idx = resolvedNav.findIndex(
             (item) => item.children && isActiveGroup(url, item.children),
         );
+
         return idx >= 0 ? idx : null;
-    });
+    }, [resolvedNav, url]);
+
+    const [openIndex, setOpenIndex] = useState<number | null>(activeGroupIndex);
 
     useEffect(() => {
         if (!open) {
             return;
         }
-        const idx = resolvedNav.findIndex(
-            (item) => item.children && isActiveGroup(url, item.children),
-        );
-        setOpenIndex(idx >= 0 ? idx : null);
-    }, [open, resolvedNav, url]);
+        setOpenIndex(activeGroupIndex);
+    }, [open, url, activeGroupIndex]);
 
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
@@ -120,106 +125,152 @@ export default function MobileMenu({
                                                 className="overflow-hidden"
                                             >
                                                 <div className="mt-1 mb-2 ml-3 flex flex-col gap-1 border-l pl-2">
-                                    {item.children.map((child) => {
-                                        if (isSubGroup(child)) {
-                                            return (
-                                                <div
-                                                    key={child.group}
-                                                    className="mt-1 flex flex-col gap-0.5"
-                                                >
-                                                    <span className="px-3 pt-2 pb-1 text-xs font-extrabold tracking-wide text-primary uppercase">
-                                                        {child.group}
-                                                    </span>
-                                                    {child.links.map((link) =>
-                                                        /^https?:\/\//.test(
-                                                            link.href,
-                                                        ) ? (
-                                                            <a
-                                                                key={link.href}
-                                                                href={link.href}
-                                                                target="_blank"
-                                                                rel="noopener noreferrer"
-                                                                onClick={() =>
-                                                                    onOpenChange(
-                                                                        false,
-                                                                    )
-                                                                }
-                                                                className={cn(
-                                                                    linkClass(
-                                                                        false,
-                                                                        true,
-                                                                    ),
-                                                                    'flex items-center justify-between gap-2',
-                                                                )}
-                                                            >
-                                                                <span>
-                                                                    {link.label}
-                                                                </span>
-                                                                <ExternalLink className="size-3.5 shrink-0 opacity-60" />
-                                                            </a>
-                                                        ) : (
-                                                            <Link
-                                                                key={link.href}
-                                                                href={link.href}
-                                                                onClick={() =>
-                                                                    onOpenChange(
-                                                                        false,
-                                                                    )
-                                                                }
-                                                                className={linkClass(
-                                                                    isActiveNav(
-                                                                        url,
-                                                                        link.href,
-                                                                    ),
-                                                                    true,
-                                                                )}
-                                                            >
-                                                                {link.label}
-                                                            </Link>
-                                                        ),
-                                                    )}
-                                                </div>
-                                            );
-                                        }
+                                                    {item.children.map(
+                                                        (child) => {
+                                                            if (
+                                                                isSubGroup(
+                                                                    child,
+                                                                )
+                                                            ) {
+                                                                return (
+                                                                    <div
+                                                                        key={
+                                                                            child.group
+                                                                        }
+                                                                        className="mt-1 flex flex-col gap-0.5"
+                                                                    >
+                                                                        <span className="px-3 pt-2 pb-1 text-xs font-extrabold tracking-wide text-primary uppercase">
+                                                                            {
+                                                                                child.group
+                                                                            }
+                                                                        </span>
+                                                                        {child.links.map(
+                                                                            (
+                                                                                link,
+                                                                            ) =>
+                                                                                /^https?:\/\//.test(
+                                                                                    link.href,
+                                                                                ) ? (
+                                                                                    <a
+                                                                                        key={
+                                                                                            link.href
+                                                                                        }
+                                                                                        href={
+                                                                                            link.href
+                                                                                        }
+                                                                                        target="_blank"
+                                                                                        rel="noopener noreferrer"
+                                                                                        onClick={() =>
+                                                                                            onOpenChange(
+                                                                                                false,
+                                                                                            )
+                                                                                        }
+                                                                                        className={cn(
+                                                                                            linkClass(
+                                                                                                false,
+                                                                                                true,
+                                                                                            ),
+                                                                                            'flex items-center justify-between gap-2',
+                                                                                        )}
+                                                                                    >
+                                                                                        <span>
+                                                                                            {
+                                                                                                link.label
+                                                                                            }
+                                                                                        </span>
+                                                                                        <ExternalLink className="size-3.5 shrink-0 opacity-60" />
+                                                                                    </a>
+                                                                                ) : (
+                                                                                    <Link
+                                                                                        key={
+                                                                                            link.href
+                                                                                        }
+                                                                                        href={
+                                                                                            link.href
+                                                                                        }
+                                                                                        onClick={() =>
+                                                                                            onOpenChange(
+                                                                                                false,
+                                                                                            )
+                                                                                        }
+                                                                                        className={linkClass(
+                                                                                            isActiveNav(
+                                                                                                url,
+                                                                                                link.href,
+                                                                                            ),
+                                                                                            true,
+                                                                                        )}
+                                                                                    >
+                                                                                        {
+                                                                                            link.label
+                                                                                        }
+                                                                                    </Link>
+                                                                                ),
+                                                                        )}
+                                                                    </div>
+                                                                );
+                                                            }
 
-                                        return /^https?:\/\//.test(
-                                            child.href,
-                                        ) ? (
-                                            <a
-                                                key={child.href}
-                                                href={child.href}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                onClick={() =>
-                                                    onOpenChange(false)
-                                                }
-                                                className={cn(
-                                                    linkClass(false, true),
-                                                    'flex items-center justify-between gap-2',
-                                                )}
-                                            >
-                                                <span>{child.label}</span>
-                                                <ExternalLink className="size-3.5 shrink-0 opacity-60" />
-                                            </a>
-                                        ) : (
-                                            <Link
-                                                key={child.href}
-                                                href={child.href}
-                                                onClick={() =>
-                                                    onOpenChange(false)
-                                                }
-                                                className={linkClass(
-                                                    isActiveNav(
-                                                        url,
-                                                        child.href,
-                                                    ),
-                                                    true,
-                                                )}
-                                            >
-                                                {child.label}
-                                            </Link>
-                                        );
-                                    })}
+                                                            return /^https?:\/\//.test(
+                                                                child.href,
+                                                            ) ? (
+                                                                <a
+                                                                    key={
+                                                                        child.href
+                                                                    }
+                                                                    href={
+                                                                        child.href
+                                                                    }
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    onClick={() =>
+                                                                        onOpenChange(
+                                                                            false,
+                                                                        )
+                                                                    }
+                                                                    className={cn(
+                                                                        linkClass(
+                                                                            false,
+                                                                            true,
+                                                                        ),
+                                                                        'flex items-center justify-between gap-2',
+                                                                    )}
+                                                                >
+                                                                    <span>
+                                                                        {
+                                                                            child.label
+                                                                        }
+                                                                    </span>
+                                                                    <ExternalLink className="size-3.5 shrink-0 opacity-60" />
+                                                                </a>
+                                                            ) : (
+                                                                <Link
+                                                                    key={
+                                                                        child.href
+                                                                    }
+                                                                    href={
+                                                                        child.href
+                                                                    }
+                                                                    onClick={() =>
+                                                                        onOpenChange(
+                                                                            false,
+                                                                        )
+                                                                    }
+                                                                    className={linkClass(
+                                                                        isActiveNav(
+                                                                            url,
+                                                                            child.href,
+                                                                        ),
+                                                                        true,
+                                                                    )}
+                                                                >
+                                                                    {
+                                                                        child.label
+                                                                    }
+                                                                </Link>
+                                                            );
+                                                        },
+                                                    )}
                                                 </div>
                                             </m.div>
                                         )}

@@ -5,10 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\IntegrityZoneCharter;
 use App\Models\IntegrityZonePillar;
 use App\Support\HtmlSanitizer;
+use App\Support\PublicStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -124,7 +124,10 @@ class IntegrityZoneController extends Controller
             $documentPath = null;
         } elseif ($request->hasFile('document_file')) {
             $this->deleteStoredDocument($documentPath);
-            $documentPath = $request->file('document_file')->store('integrity-zone', 'public');
+            $storedUrl = PublicStorage::storeUploaded($request->file('document_file'), 'integrity-zone');
+            $documentPath = PublicStorage::diskName() === 'public'
+                ? (PublicStorage::relativeFromUrl($storedUrl) ?? $storedUrl)
+                : $storedUrl;
         } elseif (array_key_exists('document_url', $validated)) {
             $url = trim((string) ($validated['document_url'] ?? ''));
             if ($url !== '' && $url !== $documentPath) {
@@ -212,10 +215,6 @@ class IntegrityZoneController extends Controller
 
     private function deleteStoredDocument(?string $path): void
     {
-        if (! $path || Str::startsWith($path, ['http://', 'https://', '/'])) {
-            return;
-        }
-
-        Storage::disk('public')->delete($path);
+        PublicStorage::deleteByUrl($path);
     }
 }

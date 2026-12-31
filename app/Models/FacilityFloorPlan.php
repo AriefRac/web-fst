@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PublicStorage;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
@@ -37,10 +38,6 @@ class FacilityFloorPlan extends Model
 
     public function resolvedImageUrl(): string
     {
-        if (str_starts_with($this->image_path, 'http://') || str_starts_with($this->image_path, 'https://') || str_starts_with($this->image_path, '/')) {
-            return $this->image_path;
-        }
-
-        return '/storage/'.ltrim($this->image_path, '/');
+        return PublicStorage::resolveUrl($this->image_path);
     }
 }

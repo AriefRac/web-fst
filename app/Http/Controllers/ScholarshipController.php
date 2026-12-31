@@ -4,11 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Scholarship;
 use App\Support\ImageOptimizer;
+use App\Support\PublicStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -177,11 +177,11 @@ class ScholarshipController extends Controller
     {
         if ($request->hasFile('poster_file')) {
             $this->deleteLocalPoster($existing);
+            $url = ImageOptimizer::storePublic($request->file('poster_file'), 'beasiswa', 1400);
 
-            return Str::after(
-                ImageOptimizer::storePublic($request->file('poster_file'), 'beasiswa', 1400),
-                '/storage/',
-            );
+            return PublicStorage::diskName() === 'public'
+                ? Str::after($url, '/storage/')
+                : $url;
         }
 
         return trim((string) ($rawPath ?? $existing ?? ''));
@@ -189,14 +189,7 @@ class ScholarshipController extends Controller
 
     private function deleteLocalPoster(?string $path): void
     {
-        if (
-            ! $path
-            || Str::startsWith($path, ['http://', 'https://', '/'])
-        ) {
-            return;
-        }
-
-        Storage::disk('public')->delete($path);
+        PublicStorage::deleteByUrl($path);
     }
 
     private static function isValidAssetPath(string $path): bool

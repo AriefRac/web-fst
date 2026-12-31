@@ -8,10 +8,10 @@ use App\Models\QualityStandard;
 use App\Models\ServiceFlow;
 use App\Models\ServicePortal;
 use App\Support\HtmlSanitizer;
+use App\Support\PublicStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -271,17 +271,18 @@ class AdministrativeServiceController extends Controller
             return redirect($path);
         }
 
-        if (! Storage::disk('public')->exists($path)) {
-            abort(404);
-        }
-
         $extension = pathinfo($path, PATHINFO_EXTENSION);
         $filename = Str::slug($qualityStandard->title) ?: 'dokumen-standar-mutu';
         if ($extension !== '') {
             $filename .= ".{$extension}";
         }
 
-        return Storage::disk('public')->download($path, $filename);
+        $response = PublicStorage::downloadByUrl($path, $filename);
+        if ($response !== null) {
+            return $response;
+        }
+
+        abort(404);
     }
 
     public function storePortal(Request $request): RedirectResponse
@@ -506,7 +507,10 @@ class AdministrativeServiceController extends Controller
 
         if ($request->hasFile('document_file')) {
             $file = $request->file('document_file');
-            $documentPath = $file->store('quality-standards', 'public');
+            $storedUrl = PublicStorage::storeUploaded($file, 'quality-standards');
+            $documentPath = PublicStorage::diskName() === 'public'
+                ? (PublicStorage::relativeFromUrl($storedUrl) ?? $storedUrl)
+                : $storedUrl;
             $documentName = $file->getClientOriginalName();
         } elseif (! empty($validated['document_url'])) {
             $documentPath = trim((string) $validated['document_url']);
@@ -559,7 +563,10 @@ class AdministrativeServiceController extends Controller
         } elseif ($request->hasFile('document_file')) {
             $this->deleteStoredDocument($documentPath);
             $file = $request->file('document_file');
-            $documentPath = $file->store('quality-standards', 'public');
+            $storedUrl = PublicStorage::storeUploaded($file, 'quality-standards');
+            $documentPath = PublicStorage::diskName() === 'public'
+                ? (PublicStorage::relativeFromUrl($storedUrl) ?? $storedUrl)
+                : $storedUrl;
             $documentName = $file->getClientOriginalName();
         } elseif (array_key_exists('document_url', $validated)) {
             $url = trim((string) ($validated['document_url'] ?? ''));
@@ -636,10 +643,6 @@ class AdministrativeServiceController extends Controller
 
     private function deleteStoredDocument(?string $path): void
     {
-        if (! $path || Str::startsWith($path, ['http://', 'https://', '/'])) {
-            return;
-        }
-
-        Storage::disk('public')->delete($path);
+        PublicStorage::deleteByUrl($path);
     }
 }

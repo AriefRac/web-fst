@@ -2,12 +2,11 @@
 
 namespace App\Models;
 
+use App\Support\PublicStorage;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 #[Fillable([
     'study_program_id',
@@ -96,9 +95,7 @@ class ProgramAccreditation extends Model
             ->get();
 
         foreach ($orphans as $orphan) {
-            if (is_string($orphan->certificate_url) && Str::startsWith($orphan->certificate_url, '/storage/')) {
-                Storage::disk('public')->delete(Str::after($orphan->certificate_url, '/storage/'));
-            }
+            PublicStorage::deleteByUrl($orphan->certificate_url);
             $orphan->delete();
         }
     }

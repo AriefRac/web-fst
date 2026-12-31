@@ -6,15 +6,16 @@ use App\Models\Announcement;
 use App\Models\ContentCategory;
 use App\Support\HtmlSanitizer;
 use App\Support\ImageOptimizer;
+use App\Support\PublicStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AnnouncementController extends Controller
 {
@@ -86,26 +87,19 @@ class AnnouncementController extends Controller
         ]);
     }
 
-    public function download(Announcement $announcement): BinaryFileResponse|RedirectResponse
+    public function download(Announcement $announcement): BinaryFileResponse|StreamedResponse|RedirectResponse
     {
         if (! $announcement->is_active || ! $announcement->attachment_path) {
             abort(404);
         }
 
-        if (str_starts_with($announcement->attachment_path, 'http://') || str_starts_with($announcement->attachment_path, 'https://')) {
-            return redirect()->away($announcement->attachment_path);
+        $downloadName = $announcement->attachment_name ?: basename($announcement->attachment_path);
+        $response = PublicStorage::downloadByUrl($announcement->attachment_path, $downloadName);
+        if ($response !== null) {
+            return $response;
         }
 
-        $relative = ltrim(preg_replace('#^/storage/#', '', $announcement->attachment_path) ?? '', '/');
-
-        if (! Storage::disk('public')->exists($relative)) {
-            abort(404);
-        }
-
-        return response()->download(
-            Storage::disk('public')->path($relative),
-            $announcement->attachment_name ?: basename($relative),
-        );
+        abort(404);
     }
 
     public function adminIndex(): Response
@@ -273,11 +267,10 @@ class AnnouncementController extends Controller
         }
 
         $file = $request->file('attachment_file');
-        $path = $file->store('pengumuman', 'public');
         $bytes = (int) ($file->getSize() ?: 0);
 
         return [
-            'attachment_path' => '/storage/'.$path,
+            'attachment_path' => PublicStorage::storeUploaded($file, 'pengumuman'),
             'attachment_name' => $file->getClientOriginalName(),
             'attachment_size' => $this->formatBytes($bytes),
         ];
@@ -294,14 +287,7 @@ class AnnouncementController extends Controller
 
     private function deleteStoredFile(?string $path): void
     {
-        if (! $path || ! str_starts_with($path, '/storage/')) {
-            return;
-        }
-
-        $relative = ltrim(substr($path, strlen('/storage/')), '/');
-        if (Storage::disk('public')->exists($relative)) {
-            Storage::disk('public')->delete($relative);
-        }
+        PublicStorage::deleteByUrl($path);
     }
 
     private function generateUniqueSlug(string $title): string

@@ -4,11 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\ProgramAccreditation;
 use App\Support\HtmlSanitizer;
+use App\Support\PublicStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -99,14 +98,8 @@ class AccreditationController extends Controller
         unset($validated['certificate_file']);
 
         if ($request->hasFile('certificate_file')) {
-            if (is_string($programAccreditation->certificate_url) && Str::startsWith($programAccreditation->certificate_url, '/storage/')) {
-                Storage::disk('public')->delete(Str::after($programAccreditation->certificate_url, '/storage/'));
-            }
-
-            $stored = $request->file('certificate_file')->store('akreditasi', 'public');
-            if (is_string($stored)) {
-                $validated['certificate_url'] = '/storage/'.ltrim($stored, '/');
-            }
+            PublicStorage::deleteByUrl($programAccreditation->certificate_url);
+            $validated['certificate_url'] = PublicStorage::storeUploaded($request->file('certificate_file'), 'akreditasi');
         }
 
         $programAccreditation->update($validated);

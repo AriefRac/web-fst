@@ -3,12 +3,12 @@
 namespace App\Models;
 
 use App\Concerns\HasAutoTranslations;
+use App\Support\PublicStorage;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Model Beasiswa dengan pembersihan otomatis (Prunable) setelah 3 bulan melewati `registration_end`
@@ -94,14 +94,7 @@ class Scholarship extends Model
      */
     protected function pruning(): void
     {
-        if (
-            $this->poster_path !== '' &&
-            ! str_starts_with($this->poster_path, 'http://') &&
-            ! str_starts_with($this->poster_path, 'https://') &&
-            ! str_starts_with($this->poster_path, '/')
-        ) {
-            Storage::disk('public')->delete($this->poster_path);
-        }
+        PublicStorage::deleteByUrl($this->poster_path);
     }
 
     /**
@@ -145,25 +138,7 @@ class Scholarship extends Model
 
     public function resolvedPosterUrl(): string
     {
-        $poster = $this->poster_path;
-        if ($poster === '') {
-            return '';
-        }
-
-        $path = parse_url($poster, PHP_URL_PATH);
-        if (is_string($path) && str_starts_with($path, '/storage/')) {
-            return $path;
-        }
-
-        if (
-            ! str_starts_with($poster, 'http://') &&
-            ! str_starts_with($poster, 'https://') &&
-            ! str_starts_with($poster, '/')
-        ) {
-            return '/storage/'.ltrim($poster, '/');
-        }
-
-        return $poster;
+        return PublicStorage::resolveUrl($this->poster_path);
     }
 
     /**

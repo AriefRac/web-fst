@@ -41,9 +41,9 @@ Route::get('/struktur-organisasi', [OrganizationStructureController::class, 'ind
 Route::get('/akreditasi', [AccreditationController::class, 'index'])->name('akreditasi.index');
 
 // Halaman Sivitas
-Route::get('/sumber-daya-manusia', fn () => app(HumanResourceController::class)->index('dosen'))->name('sumber-daya-manusia.index');
-Route::get('/sumber-daya-manusia/dosen', fn () => app(HumanResourceController::class)->index('dosen'))->name('sumber-daya-manusia.dosen');
-Route::get('/sumber-daya-manusia/tenaga-kependidikan', fn () => app(HumanResourceController::class)->index('tenaga-kependidikan'))->name('sumber-daya-manusia.tenaga-kependidikan');
+Route::get('/sumber-daya-manusia', [HumanResourceController::class, 'index'])->defaults('initialTab', 'dosen')->name('sumber-daya-manusia.index');
+Route::get('/sumber-daya-manusia/dosen', [HumanResourceController::class, 'index'])->defaults('initialTab', 'dosen')->name('sumber-daya-manusia.dosen');
+Route::get('/sumber-daya-manusia/tenaga-kependidikan', [HumanResourceController::class, 'index'])->defaults('initialTab', 'tenaga-kependidikan')->name('sumber-daya-manusia.tenaga-kependidikan');
 Route::redirect('/sumber-daya-manusia/non-dosen', '/sumber-daya-manusia/tenaga-kependidikan');
 Route::redirect('/dosen', '/sumber-daya-manusia')->name('dosen.index');
 Route::get('/alumni', [AlumniController::class, 'index'])->name('alumni.index');
@@ -70,13 +70,13 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
 });
 
 // Halaman Penelitian & Jurnal Ilmiah per Program Studi
-Route::get('/penelitian', fn () => app(ResearchManagementController::class)->publicIndex('informatika'))->name('penelitian.index');
-Route::get('/penelitian/{prodiKey}', fn (string $prodiKey) => app(ResearchManagementController::class)->publicIndex($prodiKey))->name('penelitian.show');
-Route::get('/matematika', fn () => app(ResearchManagementController::class)->publicIndex('matematika'))->name('penelitian.matematika');
-Route::get('/fisika', fn () => app(ResearchManagementController::class)->publicIndex('fisika'))->name('penelitian.fisika');
-Route::get('/kimia', fn () => app(ResearchManagementController::class)->publicIndex('kimia'))->name('penelitian.kimia');
-Route::get('/biologi', fn () => app(ResearchManagementController::class)->publicIndex('biologi'))->name('penelitian.biologi');
-Route::get('/informatika', fn () => app(ResearchManagementController::class)->publicIndex('informatika'))->name('penelitian.informatika');
+Route::get('/penelitian', [ResearchManagementController::class, 'publicIndex'])->defaults('prodiKey', 'informatika')->name('penelitian.index');
+Route::get('/penelitian/{prodiKey}', [ResearchManagementController::class, 'publicIndex'])->name('penelitian.show');
+Route::get('/matematika', [ResearchManagementController::class, 'publicIndex'])->defaults('prodiKey', 'matematika')->name('penelitian.matematika');
+Route::get('/fisika', [ResearchManagementController::class, 'publicIndex'])->defaults('prodiKey', 'fisika')->name('penelitian.fisika');
+Route::get('/kimia', [ResearchManagementController::class, 'publicIndex'])->defaults('prodiKey', 'kimia')->name('penelitian.kimia');
+Route::get('/biologi', [ResearchManagementController::class, 'publicIndex'])->defaults('prodiKey', 'biologi')->name('penelitian.biologi');
+Route::get('/informatika', [ResearchManagementController::class, 'publicIndex'])->defaults('prodiKey', 'informatika')->name('penelitian.informatika');
 
 // Halaman Layanan Administrasi, Zona Integritas & Pengaduan
 Route::get('/layanan-administrasi', [AdministrativeServiceController::class, 'index'])->name('layanan-administrasi.index');

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PublicStorage;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -67,11 +68,9 @@ class Document extends Model
     public function resolvedFileUrl(): ?string
     {
         if ($this->file_path) {
-            if (str_starts_with($this->file_path, 'http://') || str_starts_with($this->file_path, 'https://') || str_starts_with($this->file_path, '/')) {
-                return $this->file_path;
-            }
+            $resolved = PublicStorage::resolveUrl($this->file_path);
 
-            return '/storage/'.ltrim($this->file_path, '/');
+            return $resolved !== '' ? $resolved : null;
         }
 
         return $this->external_url ?: null;

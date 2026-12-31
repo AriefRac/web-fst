@@ -5,10 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\AlumniTestimonial;
 use App\Models\StudyProgram;
 use App\Support\ImageOptimizer;
+use App\Support\PublicStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -150,13 +150,6 @@ class AlumniController extends Controller
 
     private function deleteStoredFile(?string $path): void
     {
-        if (! $path || ! str_starts_with($path, '/storage/')) {
-            return;
-        }
-
-        $relative = ltrim(substr($path, strlen('/storage/')), '/');
-        if (Storage::disk('public')->exists($relative)) {
-            Storage::disk('public')->delete($relative);
-        }
+        PublicStorage::deleteByUrl($path);
     }
 }

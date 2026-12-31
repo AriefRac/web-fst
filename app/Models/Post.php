@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\NewsStatus;
 use App\Support\HtmlSanitizer;
+use App\Support\PublicStorage;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -250,17 +251,11 @@ class Post extends Model
     }
 
     /**
-     * Pastikan URL file upload lokal selalu berupa path relatif `/storage/...`
-     * agar gambar tetap tampil baik di `localhost`, `127.0.0.1`, maupun domain produksi.
+     * Resolve URL thumbnail berita secara aman untuk disk lokal maupun Object Storage.
      */
     public function resolvedThumbnailUrl(): string
     {
-        $path = parse_url($this->thumbnail, PHP_URL_PATH);
-        if (is_string($path) && str_starts_with($path, '/storage/')) {
-            return $path;
-        }
-
-        return $this->thumbnail;
+        return PublicStorage::resolveUrl($this->thumbnail);
     }
 
     /**

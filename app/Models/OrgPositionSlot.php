@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PublicStorage;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -93,11 +94,9 @@ class OrgPositionSlot extends Model
             return null;
         }
 
-        if (str_starts_with($this->holder_photo_path, 'http://') || str_starts_with($this->holder_photo_path, 'https://') || str_starts_with($this->holder_photo_path, '/')) {
-            return $this->holder_photo_path;
-        }
+        $resolved = PublicStorage::resolveUrl($this->holder_photo_path);
 
-        return '/storage/'.ltrim($this->holder_photo_path, '/');
+        return $resolved !== '' ? $resolved : null;
     }
 
     /**

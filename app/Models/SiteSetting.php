@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PublicStorage;
 use App\Support\SiteCache;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -142,15 +143,9 @@ class SiteSetting extends Model
 
     private function resolvePublicAssetUrl(?string $path): ?string
     {
-        if (! $path) {
-            return null;
-        }
+        $resolved = PublicStorage::resolveUrl($path);
 
-        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '/')) {
-            return $path;
-        }
-
-        return '/storage/'.ltrim($path, '/');
+        return $resolved !== '' ? $resolved : null;
     }
 
     /**

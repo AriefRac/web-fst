@@ -8,11 +8,11 @@ use App\Models\Post;
 use App\Models\StudyProgram;
 use App\Models\User;
 use App\Support\ImageOptimizer;
+use App\Support\PublicStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -561,10 +561,7 @@ class NewsController extends Controller
     {
         Gate::authorize('delete', $post);
 
-        if (Str::startsWith($post->thumbnail, '/storage/')) {
-            $relative = Str::after($post->thumbnail, '/storage/');
-            Storage::disk('public')->delete($relative);
-        }
+        PublicStorage::deleteByUrl($post->thumbnail);
 
         $post->delete();
 
@@ -616,9 +613,7 @@ class NewsController extends Controller
     private function resolveThumbnailInput(Request $request, ?string $rawThumbnail, ?string $existing = null): ?string
     {
         if ($request->hasFile('thumbnail_file')) {
-            if ($existing && Str::startsWith($existing, '/storage/')) {
-                Storage::disk('public')->delete(Str::after($existing, '/storage/'));
-            }
+            PublicStorage::deleteByUrl($existing);
 
             return ImageOptimizer::storePublic($request->file('thumbnail_file'), 'berita-thumbnails', 1600);
         }

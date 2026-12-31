@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PublicStorage;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
@@ -29,11 +30,7 @@ class Partner extends Model
 
     public function resolvedLogoUrl(): string
     {
-        if (str_starts_with($this->logo_path, 'http://') || str_starts_with($this->logo_path, 'https://') || str_starts_with($this->logo_path, '/')) {
-            return $this->logo_path;
-        }
-
-        return '/storage/'.ltrim($this->logo_path, '/');
+        return PublicStorage::resolveUrl($this->logo_path);
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PublicStorage;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
@@ -35,11 +36,9 @@ class StaffMember extends Model
             return null;
         }
 
-        if (str_starts_with($this->photo_path, 'http://') || str_starts_with($this->photo_path, 'https://') || str_starts_with($this->photo_path, '/')) {
-            return $this->photo_path;
-        }
+        $resolved = PublicStorage::resolveUrl($this->photo_path);
 
-        return '/storage/'.ltrim($this->photo_path, '/');
+        return $resolved !== '' ? $resolved : null;
     }
 
     /**

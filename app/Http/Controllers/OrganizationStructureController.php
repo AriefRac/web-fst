@@ -10,11 +10,11 @@ use App\Models\StaffMember;
 use App\Support\ImageOptimizer;
 use App\Models\StudyProgram;
 use App\Support\SortOrderShift;
+use App\Support\PublicStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -444,14 +444,7 @@ class OrganizationStructureController extends Controller
 
     private function deleteStoredFile(?string $path): void
     {
-        if (! $path || ! str_starts_with($path, '/storage/')) {
-            return;
-        }
-
-        $relative = ltrim(substr($path, strlen('/storage/')), '/');
-        if (Storage::disk('public')->exists($relative)) {
-            Storage::disk('public')->delete($relative);
-        }
+        PublicStorage::deleteByUrl($path);
     }
 
     private function uniqueDivisionCode(string $name): string

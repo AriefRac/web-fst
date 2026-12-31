@@ -3,7 +3,6 @@
 namespace App\Support;
 
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Throwable;
@@ -93,14 +92,12 @@ class ImageOptimizer
         $relativePath = $directory.'/'.Str::random(40).'.'.$safeExt;
         $rawBytes = file_get_contents($realPath);
         if ($rawBytes !== false) {
-            Storage::disk('public')->put($relativePath, $rawBytes);
+            PublicStorage::put($relativePath, $rawBytes);
 
-            return '/storage/'.$relativePath;
+            return PublicStorage::url($relativePath);
         }
 
-        $stored = $file->store($directory, 'public');
-
-        return '/storage/'.ltrim((string) $stored, '/');
+        return PublicStorage::storeUploaded($file, $directory);
     }
 
     private static function detectMimeType(string $realPath): ?string
@@ -185,9 +182,9 @@ class ImageOptimizer
             }
 
             $relativePath = $directory.'/'.Str::random(40).'.webp';
-            Storage::disk('public')->put($relativePath, $webpBinary);
+            PublicStorage::put($relativePath, $webpBinary);
 
-            return '/storage/'.$relativePath;
+            return PublicStorage::url($relativePath);
         } catch (Throwable) {
             return null;
         }
@@ -223,9 +220,9 @@ class ImageOptimizer
             }
 
             $relativePath = $directory.'/'.Str::random(40).'.webp';
-            Storage::disk('public')->put($relativePath, $webpBinary);
+            PublicStorage::put($relativePath, $webpBinary);
 
-            return '/storage/'.$relativePath;
+            return PublicStorage::url($relativePath);
         } catch (Throwable) {
             return null;
         }

@@ -4,15 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Models\ContentCategory;
 use App\Models\Document;
+use App\Support\PublicStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DocumentController extends Controller
 {
@@ -71,7 +72,7 @@ class DocumentController extends Controller
         ]);
     }
 
-    public function download(Document $document): BinaryFileResponse|RedirectResponse
+    public function download(Document $document): BinaryFileResponse|StreamedResponse|RedirectResponse
     {
         if (! $document->is_active) {
             abort(404);
@@ -79,17 +80,17 @@ class DocumentController extends Controller
 
         $document->increment('download_count');
 
-        if ($document->file_path && str_starts_with($document->file_path, '/storage/')) {
-            $relative = ltrim(substr($document->file_path, strlen('/storage/')), '/');
-            if (Storage::disk('public')->exists($relative)) {
-                $downloadName = $document->file_name;
-                if (! $downloadName) {
-                    $ext = pathinfo($relative, PATHINFO_EXTENSION);
-                    $slug = Str::slug($document->title) ?: 'dokumen';
-                    $downloadName = $ext !== '' ? "{$slug}.{$ext}" : $slug;
-                }
+        if ($document->file_path) {
+            $downloadName = $document->file_name;
+            if (! $downloadName) {
+                $ext = pathinfo($document->file_path, PATHINFO_EXTENSION);
+                $slug = Str::slug($document->title) ?: 'dokumen';
+                $downloadName = $ext !== '' ? "{$slug}.{$ext}" : $slug;
+            }
 
-                return response()->download(Storage::disk('public')->path($relative), $downloadName);
+            $response = PublicStorage::downloadByUrl($document->file_path, $downloadName);
+            if ($response !== null) {
+                return $response;
             }
         }
 
@@ -242,7 +243,6 @@ class DocumentController extends Controller
         }
 
         $file = $request->file('document_file');
-        $path = $file->store('dokumen', 'public');
         $ext = strtoupper($file->getClientOriginalExtension());
         $fileType = match ($ext) {
             'DOC', 'DOCX' => 'DOCX',
@@ -255,7 +255,7 @@ class DocumentController extends Controller
             : max(1, (int) round($bytes / 1024)).' KB';
 
         return [
-            'file_path' => '/storage/'.$path,
+            'file_path' => PublicStorage::storeUploaded($file, 'dokumen'),
             'file_name' => $file->getClientOriginalName(),
             'file_type' => $fileType,
             'file_size' => $sizeLabel,
@@ -264,13 +264,6 @@ class DocumentController extends Controller
 
     private function deleteStoredFile(?string $path): void
     {
-        if (! $path || ! str_starts_with($path, '/storage/')) {
-            return;
-        }
-
-        $relative = ltrim(substr($path, strlen('/storage/')), '/');
-        if (Storage::disk('public')->exists($relative)) {
-            Storage::disk('public')->delete($relative);
-        }
+        PublicStorage::deleteByUrl($path);
     }
 }

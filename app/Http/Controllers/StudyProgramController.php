@@ -7,12 +7,12 @@ use App\Models\StudyProgram;
 use App\Models\User;
 use App\Support\HtmlSanitizer;
 use App\Support\ImageOptimizer;
+use App\Support\PublicStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -164,9 +164,7 @@ class StudyProgramController extends Controller
         unset($validated['cover_file']);
 
         if ($request->hasFile('cover_file')) {
-            if (is_string($studyProgram->cover_image) && Str::startsWith($studyProgram->cover_image, '/storage/')) {
-                Storage::disk('public')->delete(Str::after($studyProgram->cover_image, '/storage/'));
-            }
+            PublicStorage::deleteByUrl($studyProgram->cover_image);
 
             $validated['cover_image'] = ImageOptimizer::storePublic($request->file('cover_file'), 'prodi-covers', 1200);
         }
@@ -249,9 +247,7 @@ class StudyProgramController extends Controller
             return back()->with('error', "Program studi {$studyProgram->name} tidak dapat dihapus karena masih memiliki data Jurnal atau Artikel terkait.");
         }
 
-        if (is_string($studyProgram->cover_image) && Str::startsWith($studyProgram->cover_image, '/storage/')) {
-            Storage::disk('public')->delete(Str::after($studyProgram->cover_image, '/storage/'));
-        }
+        PublicStorage::deleteByUrl($studyProgram->cover_image);
 
         $deletedId = $studyProgram->id;
         $deletedName = $studyProgram->name;

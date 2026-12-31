@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PublicStorage;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
@@ -42,11 +43,9 @@ class Facility extends Model
             return '/images/hero/gedung-fst.webp';
         }
 
-        if (str_starts_with($this->image_path, 'http://') || str_starts_with($this->image_path, 'https://') || str_starts_with($this->image_path, '/')) {
-            return $this->image_path;
-        }
+        $resolved = PublicStorage::resolveUrl($this->image_path);
 
-        return '/storage/'.ltrim($this->image_path, '/');
+        return $resolved !== '' ? $resolved : null;
     }
 
     /**

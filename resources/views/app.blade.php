@@ -30,9 +30,21 @@
             }
         </style>
 
-        <link rel="icon" href="/favicon.ico" sizes="any">
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        <link rel="icon" href="/favicon.ico?v=2" sizes="any">
+        <link rel="icon" href="/favicon.png?v=2" type="image/png" sizes="192x192">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+
+        <meta name="description" content="Portal resmi Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin Banten.">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="{{ config('app.name', 'FST UIN SMH Banten') }}">
+        <meta property="og:title" content="{{ config('app.name', 'FST UIN SMH Banten') }}">
+        <meta property="og:description" content="Portal resmi Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin Banten.">
+        <meta property="og:image" content="{{ asset('og-logo.png') }}?v=2">
+        <meta property="og:image:type" content="image/png">
+        <meta property="og:image:width" content="512">
+        <meta property="og:image:height" content="512">
+        <meta name="twitter:card" content="summary">
+        <meta name="twitter:image" content="{{ asset('og-logo.png') }}?v=2">
 
         @fonts
 
