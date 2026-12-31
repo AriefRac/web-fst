@@ -17,6 +17,7 @@ import {
     CurrentFileInfo,
     CurrentImagePreview,
 } from '@/components/cms/current-asset-preview';
+import { convertImageToWebp } from '@/lib/image-upload';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -515,13 +516,16 @@ export default function AnnouncementsCmsPage({
                                 type="file"
                                 accept="image/jpeg,image/png,image/webp"
                                 required={!editing?.thumbnail}
-                                onChange={(e) =>
+                                onChange={async (e) => {
+                                    const file = await convertImageToWebp(
+                                        e.target.files?.[0] ?? null,
+                                        1200,
+                                    );
                                     setFormState((p) => ({
                                         ...p,
-                                        thumbnail_file:
-                                            e.target.files?.[0] ?? null,
-                                    }))
-                                }
+                                        thumbnail_file: file,
+                                    }));
+                                }}
                             />
                             <InputError message={errors.thumbnail_file} />
                             <CurrentImagePreview

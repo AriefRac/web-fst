@@ -2,6 +2,7 @@ import { Head, router } from '@inertiajs/react';
 import { ExternalLink, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { CurrentImagePreview } from '@/components/cms/current-asset-preview';
+import { convertImageToWebp } from '@/lib/image-upload';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -477,13 +478,16 @@ export default function ScholarshipsCmsPage({
                                 type="file"
                                 accept="image/jpeg,image/png,image/webp"
                                 required={!editingItem?.posterUrl}
-                                onChange={(e) =>
+                                onChange={async (e) => {
+                                    const file = await convertImageToWebp(
+                                        e.target.files?.[0] ?? null,
+                                        1400,
+                                    );
                                     setFormState((prev) => ({
                                         ...prev,
-                                        poster_file:
-                                            e.target.files?.[0] ?? null,
-                                    }))
-                                }
+                                        poster_file: file,
+                                    }));
+                                }}
                             />
                             <InputError message={formErrors.poster_file} />
                             <CurrentImagePreview

@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\ProgramAccreditation;
 use App\Models\StudyProgram;
 use App\Models\User;
+use App\Support\HtmlSanitizer;
+use App\Support\ImageOptimizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -107,8 +109,26 @@ class StudyProgramController extends Controller
                 'degree' => ['sometimes', 'required', 'string', 'max:20'],
                 'description' => ['nullable', 'string', 'max:2000'],
                 'cover_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-                'cover_image' => ['nullable', 'string', 'max:512'],
-                'logo' => ['nullable', 'string', 'max:512'],
+                'cover_image' => [
+                    'nullable',
+                    'string',
+                    'max:512',
+                    function (string $attribute, mixed $value, \Closure $fail): void {
+                        if ($value !== null && trim((string) $value) !== '' && ! HtmlSanitizer::isSafeUrl((string) $value, allowRelativePath: true)) {
+                            $fail('Gambar sampul harus berupa jalur internal (/) atau URL http/https yang valid.');
+                        }
+                    },
+                ],
+                'logo' => [
+                    'nullable',
+                    'string',
+                    'max:512',
+                    function (string $attribute, mixed $value, \Closure $fail): void {
+                        if ($value !== null && trim((string) $value) !== '' && ! HtmlSanitizer::isSafeUrl((string) $value, allowRelativePath: true)) {
+                            $fail('Logo prodi harus berupa jalur internal (/) atau URL http/https yang valid.');
+                        }
+                    },
+                ],
                 'href' => ['sometimes', 'required', 'url:http,https', 'max:512'],
                 'sort_order' => ['sometimes', 'integer', 'min:0'],
                 'is_active' => ['sometimes', 'boolean'],
@@ -117,8 +137,26 @@ class StudyProgramController extends Controller
             $validated = $request->validate([
                 'description' => ['nullable', 'string', 'max:2000'],
                 'cover_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-                'cover_image' => ['nullable', 'string', 'max:512'],
-                'logo' => ['nullable', 'string', 'max:512'],
+                'cover_image' => [
+                    'nullable',
+                    'string',
+                    'max:512',
+                    function (string $attribute, mixed $value, \Closure $fail): void {
+                        if ($value !== null && trim((string) $value) !== '' && ! HtmlSanitizer::isSafeUrl((string) $value, allowRelativePath: true)) {
+                            $fail('Gambar sampul harus berupa jalur internal (/) atau URL http/https yang valid.');
+                        }
+                    },
+                ],
+                'logo' => [
+                    'nullable',
+                    'string',
+                    'max:512',
+                    function (string $attribute, mixed $value, \Closure $fail): void {
+                        if ($value !== null && trim((string) $value) !== '' && ! HtmlSanitizer::isSafeUrl((string) $value, allowRelativePath: true)) {
+                            $fail('Logo prodi harus berupa jalur internal (/) atau URL http/https yang valid.');
+                        }
+                    },
+                ],
                 'href' => ['sometimes', 'required', 'url:http,https', 'max:512'],
             ], $messages);
         }
@@ -130,10 +168,7 @@ class StudyProgramController extends Controller
                 Storage::disk('public')->delete(Str::after($studyProgram->cover_image, '/storage/'));
             }
 
-            $stored = $request->file('cover_file')->store('prodi-covers', 'public');
-            if (is_string($stored)) {
-                $validated['cover_image'] = '/storage/'.ltrim($stored, '/');
-            }
+            $validated['cover_image'] = ImageOptimizer::storePublic($request->file('cover_file'), 'prodi-covers', 1200);
         }
 
         $studyProgram->update($validated);
@@ -154,7 +189,16 @@ class StudyProgramController extends Controller
             'degree' => ['sometimes', 'required', 'string', 'max:20'],
             'description' => ['nullable', 'string', 'max:2000'],
             'cover_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'cover_image' => ['nullable', 'string', 'max:512'],
+            'cover_image' => [
+                'nullable',
+                'string',
+                'max:512',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($value !== null && trim((string) $value) !== '' && ! HtmlSanitizer::isSafeUrl((string) $value, allowRelativePath: true)) {
+                        $fail('Gambar sampul harus berupa jalur internal (/) atau URL http/https yang valid.');
+                    }
+                },
+            ],
             'href' => ['required', 'url:http,https', 'max:512'],
             'is_active' => ['sometimes', 'boolean'],
         ], [
@@ -166,10 +210,7 @@ class StudyProgramController extends Controller
         unset($validated['cover_file']);
 
         if ($request->hasFile('cover_file')) {
-            $stored = $request->file('cover_file')->store('prodi-covers', 'public');
-            if (is_string($stored)) {
-                $validated['cover_image'] = '/storage/'.ltrim($stored, '/');
-            }
+            $validated['cover_image'] = ImageOptimizer::storePublic($request->file('cover_file'), 'prodi-covers', 1200);
         }
 
         $baseSlug = Str::slug($validated['name']) ?: 'prodi';

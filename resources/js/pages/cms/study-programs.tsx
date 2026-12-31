@@ -2,6 +2,7 @@ import { Head, router } from '@inertiajs/react';
 import { ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { CurrentImagePreview } from '@/components/cms/current-asset-preview';
+import { convertImageToWebp } from '@/lib/image-upload';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -326,12 +327,16 @@ export default function StudyProgramsCmsPage({
                                 id="sp-cover-file"
                                 type="file"
                                 accept="image/jpeg,image/png,image/webp"
-                                onChange={(e) =>
+                                onChange={async (e) => {
+                                    const file = await convertImageToWebp(
+                                        e.target.files?.[0] ?? null,
+                                        1200,
+                                    );
                                     setFormState((prev) => ({
                                         ...prev,
-                                        cover_file: e.target.files?.[0] ?? null,
-                                    }))
-                                }
+                                        cover_file: file,
+                                    }));
+                                }}
                             />
                             <InputError message={errors.cover_file} />
                             <CurrentImagePreview

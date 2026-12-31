@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\UserRole;
 use App\Models\Announcement;
 use App\Models\Banner;
+use App\Models\ProgramAccreditation;
 use App\Models\User;
 use App\Support\HtmlSanitizer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -130,7 +131,8 @@ class SecurityHardeningTest extends TestCase
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
-            ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+            ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+            ->assertHeader('Content-Security-Policy', "frame-ancestors 'self'; object-src 'none'; base-uri 'self'");
 
         $this->assertStringContainsString("const appearance = 'system';", $response->getContent());
     }
@@ -171,5 +173,50 @@ class SecurityHardeningTest extends TestCase
             'target' => 'en',
             'items' => $items,
         ], ['Sec-Fetch-Site' => 'same-origin'])->assertStatus(422);
+    }
+
+    public function test_integrity_zone_and_accreditation_reject_unsafe_urls(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::SuperAdmin]);
+
+        $this->actingAs($admin)
+            ->put('/zona-integritas/maklumat', [
+                'title' => 'Maklumat Uji',
+                'content' => 'Isi maklumat',
+                'signatory' => 'Dekan FST',
+                'document_url' => 'javascript:alert(1)//.pdf',
+            ])
+            ->assertSessionHasErrors('document_url');
+
+        $accreditation = ProgramAccreditation::query()->firstOrFail();
+
+        $this->actingAs($admin)
+            ->put("/akreditasi/{$accreditation->id}", [
+                'study_program' => $accreditation->study_program,
+                'accreditation' => 'Baik',
+                'valid_until' => '2031',
+                'certificate_url' => 'javascript:alert(1)',
+            ])
+            ->assertSessionHasErrors('certificate_url');
+    }
+
+    public function test_visitor_heartbeat_blocks_cross_site_and_prevents_cookieless_inflation(): void
+    {
+        $this->postJson('/api/visitors/heartbeat', [], ['Sec-Fetch-Site' => 'cross-site'])
+            ->assertForbidden();
+
+        // Dua panggilan tanpa cookie dari IP & User-Agent sama harus tetap dihitung 1 pengunjung.
+        $this->postJson('/api/visitors/heartbeat')->assertOk()->assertJson(['online' => 1]);
+        $this->flushSession();
+        $this->postJson('/api/visitors/heartbeat')->assertOk()->assertJson(['online' => 1]);
+    }
+
+    public function test_image_optimizer_rejects_spoofed_non_image_payloads(): void
+    {
+        Storage::fake('public');
+        $fakePng = UploadedFile::fake()->createWithContent('shell.png', '<?php echo "pwn"; ?>');
+
+        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        \App\Support\ImageOptimizer::storePublic($fakePng, 'berita-thumbnails');
     }
 }

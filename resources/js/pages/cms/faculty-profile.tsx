@@ -6,6 +6,7 @@ import {
     type CmsCategoryItem,
 } from '@/components/cms/category-manager-dialog';
 import { CurrentImagePreview } from '@/components/cms/current-asset-preview';
+import { convertImageToWebp } from '@/lib/image-upload';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -1972,12 +1973,16 @@ export default function FacultyProfileCmsPage({
                                 type="file"
                                 accept="image/png,image/jpeg,image/webp"
                                 required={!editingPartner}
-                                onChange={(e) =>
+                                onChange={async (e) => {
+                                    const file = await convertImageToWebp(
+                                        e.target.files?.[0] ?? null,
+                                        600,
+                                    );
                                     setPartnerState((p) => ({
                                         ...p,
-                                        logo_file: e.target.files?.[0] ?? null,
-                                    }))
-                                }
+                                        logo_file: file,
+                                    }));
+                                }}
                             />
                             <InputError message={partnerErrors.logo_file} />
                             <CurrentImagePreview
@@ -2125,13 +2130,16 @@ export default function FacultyProfileCmsPage({
                                 id="fc-file"
                                 type="file"
                                 accept="image/jpeg,image/png,image/webp"
-                                onChange={(e) =>
+                                onChange={async (e) => {
+                                    const file = await convertImageToWebp(
+                                        e.target.files?.[0] ?? null,
+                                        1400,
+                                    );
                                     setFacilityState((p) => ({
                                         ...p,
-                                        image_file:
-                                            e.target.files?.[0] ?? null,
-                                    }))
-                                }
+                                        image_file: file,
+                                    }));
+                                }}
                             />
                             <InputError message={facilityErrors.image_file} />
                             <CurrentImagePreview
@@ -2247,13 +2255,16 @@ export default function FacultyProfileCmsPage({
                                 id="fp-file"
                                 type="file"
                                 accept="image/jpeg,image/png,image/webp"
-                                onChange={(e) =>
+                                onChange={async (e) => {
+                                    const file = await convertImageToWebp(
+                                        e.target.files?.[0] ?? null,
+                                        2000,
+                                    );
                                     setFloorPlanState((p) => ({
                                         ...p,
-                                        image_file:
-                                            e.target.files?.[0] ?? null,
-                                    }))
-                                }
+                                        image_file: file,
+                                    }));
+                                }}
                             />
                             <InputError message={floorPlanErrors.image_file} />
                             <CurrentImagePreview

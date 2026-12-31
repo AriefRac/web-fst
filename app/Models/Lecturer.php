@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\SiteCache;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
@@ -47,6 +48,17 @@ class Lecturer extends Model
     ];
 
     protected $table = 'dosen';
+
+    protected static function booted(): void
+    {
+        static::saved(static function (): void {
+            SiteCache::forgetSiteSettings();
+        });
+
+        static::deleted(static function (): void {
+            SiteCache::forgetSiteSettings();
+        });
+    }
 
     /**
      * @return array<string, string>

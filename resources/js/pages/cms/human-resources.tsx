@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { CurrentImagePreview } from '@/components/cms/current-asset-preview';
+import { convertImageToWebp } from '@/lib/image-upload';
 import { StringListField } from '@/components/cms/string-list-field';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
@@ -811,14 +812,17 @@ export default function HumanResourcesCmsPage({
                                     id="lec-photo"
                                     type="file"
                                     accept="image/jpeg,image/png,image/webp"
-                                    onChange={(e) =>
+                                    onChange={async (e) => {
+                                        const file = await convertImageToWebp(
+                                            e.target.files?.[0] ?? null,
+                                            800,
+                                        );
                                         setLecturerState((p) => ({
                                             ...p,
-                                            photo_file:
-                                                e.target.files?.[0] ?? null,
+                                            photo_file: file,
                                             remove_photo: false,
-                                        }))
-                                    }
+                                        }));
+                                    }}
                                 />
                                 <CurrentImagePreview
                                     imageUrl={editingLecturer?.photo}
@@ -1483,14 +1487,17 @@ export default function HumanResourcesCmsPage({
                                     id="st-photo"
                                     type="file"
                                     accept="image/jpeg,image/png,image/webp"
-                                    onChange={(e) =>
+                                    onChange={async (e) => {
+                                        const file = await convertImageToWebp(
+                                            e.target.files?.[0] ?? null,
+                                            800,
+                                        );
                                         setStaffState((p) => ({
                                             ...p,
-                                            photo_file:
-                                                e.target.files?.[0] ?? null,
+                                            photo_file: file,
                                             remove_photo: false,
-                                        }))
-                                    }
+                                        }));
+                                    }}
                                 />
                                 <CurrentImagePreview
                                     imageUrl={editingStaff?.photo}

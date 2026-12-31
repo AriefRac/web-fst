@@ -1,15 +1,15 @@
 import { Link, usePage } from '@inertiajs/react';
 import { ExternalLink, Mail, MapPin, Phone, Users } from 'lucide-react';
+import { useLiveVisitorsCount } from '@/components/public/live-visitors-provider';
 import { SiteLogo } from '@/components/public/site-logo';
 import { resolvePublicNavLinks } from '@/data/navigation';
 import { site } from '@/data/site';
 import { useLanguage } from '@/hooks/use-language';
-import { useLiveVisitors } from '@/hooks/use-live-visitors';
 import { getFacultyName, translateNavLinks } from '@/i18n/core';
 
 export function SiteFooter() {
-    const { siteSettings, navStudyPrograms, onlineVisitors } = usePage().props;
-    const onlineCount = useLiveVisitors('poll', onlineVisitors ?? 0);
+    const { siteSettings, navStudyPrograms } = usePage().props;
+    const onlineCount = useLiveVisitorsCount();
     const { language, t } = useLanguage();
     const facultyName = getFacultyName(language);
     const navLinks = translateNavLinks(
@@ -35,7 +35,7 @@ export function SiteFooter() {
     return (
         <footer className="relative mt-8 overflow-hidden border-t border-white/15 bg-[#68429e] text-white sm:mt-10 md:mt-12 dark:bg-[#3d1c63]">
             <img
-                src="/images/footer-bg.jpg"
+                src="/images/footer-bg.webp"
                 alt=""
                 aria-hidden="true"
                 loading="lazy"

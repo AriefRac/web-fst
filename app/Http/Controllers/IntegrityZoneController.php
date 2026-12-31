@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\IntegrityZoneCharter;
 use App\Models\IntegrityZonePillar;
+use App\Support\HtmlSanitizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -102,7 +103,16 @@ class IntegrityZoneController extends Controller
             'signatory' => ['required', 'string', 'max:255'],
             'signatory_en' => ['nullable', 'string', 'max:255'],
             'document_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
-            'document_url' => ['nullable', 'string', 'max:512'],
+            'document_url' => [
+                'nullable',
+                'string',
+                'max:512',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($value !== null && trim((string) $value) !== '' && ! HtmlSanitizer::isSafeUrl((string) $value, allowRelativePath: true)) {
+                        $fail('Tautan surat maklumat harus berupa jalur internal (/) atau URL http/https yang valid.');
+                    }
+                },
+            ],
             'remove_document' => ['sometimes', 'boolean'],
         ]);
 

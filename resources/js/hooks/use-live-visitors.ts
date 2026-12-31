@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-const POLL_INTERVAL_MS = 30_000;
+const POLL_INTERVAL_MS = 45_000;
+const VISIBILITY_COOLDOWN_MS = 15_000;
 
 function getXsrfToken(): string | null {
     if (typeof document === 'undefined') {
@@ -16,6 +17,7 @@ export function useLiveVisitors(
     initialCount = 0,
 ): number {
     const [onlineCount, setOnlineCount] = useState<number>(initialCount);
+    const lastSyncAtRef = useRef<number>(0);
 
     useEffect(() => {
         setOnlineCount(initialCount);
@@ -24,10 +26,16 @@ export function useLiveVisitors(
     useEffect(() => {
         let active = true;
 
-        const syncVisitors = async () => {
+        const syncVisitors = async (force = false) => {
             if (document.visibilityState !== 'visible') {
                 return;
             }
+
+            const now = Date.now();
+            if (!force && now - lastSyncAtRef.current < VISIBILITY_COOLDOWN_MS) {
+                return;
+            }
+            lastSyncAtRef.current = now;
 
             try {
                 const headers: Record<string, string> = {
@@ -68,15 +76,15 @@ export function useLiveVisitors(
             }
         };
 
-        void syncVisitors();
+        void syncVisitors(true);
 
         const timer = window.setInterval(() => {
-            void syncVisitors();
+            void syncVisitors(true);
         }, POLL_INTERVAL_MS);
 
         const handleVisibilityChange = () => {
             if (document.visibilityState === 'visible') {
-                void syncVisitors();
+                void syncVisitors(false);
             }
         };
 

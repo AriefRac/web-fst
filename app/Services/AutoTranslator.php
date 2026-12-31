@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\TranslationEntry;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Pool;
+use Illuminate\Http\Client\Response as HttpResponse;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
@@ -157,6 +159,11 @@ class AutoTranslator
 
         $cachedByHash = $this->fetchCached(array_keys($hashes), $targetLang);
 
+        /** @var array<string, array{text: string, format: string, preserve: list<string>, hash: string}> $uncachedPlain */
+        $uncachedPlain = [];
+        /** @var array<string, array{text: string, format: string, preserve: list<string>, hash: string}> $uncachedHtml */
+        $uncachedHtml = [];
+
         foreach ($pending as $entry) {
             $hash = $entry['hash'];
             if (isset($cachedByHash[$hash])) {
@@ -165,35 +172,247 @@ class AutoTranslator
                 continue;
             }
 
-            [$translated, $succeeded] = $entry['format'] === 'html'
-                ? $this->translateHtml(
-                    $entry['text'],
-                    $targetLang,
-                    $sourceLang,
-                    $entry['preserve'],
-                )
-                : $this->translatePlain(
-                    $entry['text'],
-                    $targetLang,
-                    $sourceLang,
-                    $entry['preserve'],
-                );
+            if ($entry['format'] === 'html') {
+                $uncachedHtml[$hash] ??= [
+                    'text' => $entry['text'],
+                    'format' => 'html',
+                    'preserve' => $entry['preserve'],
+                    'hash' => $hash,
+                ];
+            } else {
+                $uncachedPlain[$hash] ??= [
+                    'text' => $entry['text'],
+                    'format' => 'text',
+                    'preserve' => $entry['preserve'],
+                    'hash' => $hash,
+                ];
+            }
+        }
 
-            $resolved[$entry['key']] = $translated;
+        // Terjemahkan teks biasa yang belum di-cache secara paralel (batch 6 bersamaan)
+        if ($uncachedPlain !== []) {
+            $plainTranslated = $this->translatePlainMany(
+                array_values($uncachedPlain),
+                $targetLang,
+                $sourceLang,
+            );
+
+            foreach ($plainTranslated as $hash => [$translated, $succeeded]) {
+                $cachedByHash[$hash] = $translated;
+                if ($succeeded && $translated !== '') {
+                    $this->storeCached(
+                        $hash,
+                        $sourceLang,
+                        $targetLang,
+                        'text',
+                        $uncachedPlain[$hash]['text'],
+                        $translated,
+                    );
+                }
+            }
+        }
+
+        foreach ($uncachedHtml as $hash => $entry) {
+            [$translated, $succeeded] = $this->translateHtml(
+                $entry['text'],
+                $targetLang,
+                $sourceLang,
+                $entry['preserve'],
+            );
+            $cachedByHash[$hash] = $translated;
 
             if ($succeeded && $translated !== '') {
                 $this->storeCached(
                     $hash,
                     $sourceLang,
                     $targetLang,
-                    $entry['format'],
+                    'html',
                     $entry['text'],
                     $translated,
                 );
             }
         }
 
+        foreach ($pending as $entry) {
+            if (! array_key_exists($entry['key'], $resolved)) {
+                $resolved[$entry['key']] = $cachedByHash[$entry['hash']] ?? $entry['text'];
+            }
+        }
+
         return $resolved;
+    }
+
+    /**
+     * Terjemahkan beberapa teks biasa secara paralel menggunakan Http::pool() (chunk 6).
+     *
+     * @param  list<array{text: string, format: string, preserve: list<string>, hash: string}>  $entries
+     * @return array<string, array{0: string, 1: bool}>
+     */
+    private function translatePlainMany(
+        array $entries,
+        string $targetLang,
+        string $sourceLang,
+    ): array {
+        $results = [];
+
+        if (count($entries) === 1) {
+            $only = $entries[0];
+            $results[$only['hash']] = $this->translatePlain(
+                $only['text'],
+                $targetLang,
+                $sourceLang,
+                $only['preserve'],
+            );
+
+            return $results;
+        }
+
+        $driver = $this->driver();
+        $timeout = (int) config('services.translator.timeout', 8);
+        $skipSslVerify = $this->shouldSkipSslVerify();
+
+        foreach (array_chunk($entries, 6) as $chunk) {
+            $prepared = [];
+            foreach ($chunk as $entry) {
+                [$maskedText, $tokenMap] = $this->maskProtectedTerms(
+                    $entry['text'],
+                    $targetLang,
+                    $entry['preserve'],
+                );
+                $prepared[$entry['hash']] = [
+                    'source' => $entry['text'],
+                    'masked' => $maskedText,
+                    'tokenMap' => $tokenMap,
+                ];
+            }
+
+            try {
+                $responses = Http::pool(function (Pool $pool) use ($prepared, $driver, $targetLang, $sourceLang, $timeout, $skipSslVerify): array {
+                    $requests = [];
+                    foreach ($prepared as $hash => $item) {
+                        $client = $pool->as($hash)->timeout($timeout);
+                        if ($skipSslVerify) {
+                            $client = $client->withoutVerifying();
+                        }
+
+                        if ($driver === 'google_cloud' && (string) config('services.translator.google_cloud_key', '') !== '') {
+                            $requests[] = $client
+                                ->withHeaders(['X-goog-api-key' => (string) config('services.translator.google_cloud_key')])
+                                ->asJson()
+                                ->post('https://translation.googleapis.com/language/translate/v2', [
+                                    'q' => $item['masked'],
+                                    'source' => $sourceLang,
+                                    'target' => $targetLang,
+                                    'format' => 'text',
+                                ]);
+                        } elseif ($driver === 'libre' && (string) config('services.translator.libre_url', '') !== '') {
+                            $body = [
+                                'q' => $item['masked'],
+                                'source' => $sourceLang,
+                                'target' => $targetLang,
+                                'format' => 'text',
+                            ];
+                            $apiKey = (string) config('services.translator.libre_key', '');
+                            if ($apiKey !== '') {
+                                $body['api_key'] = $apiKey;
+                            }
+                            $requests[] = $client->asJson()->post((string) config('services.translator.libre_url'), $body);
+                        } else {
+                            $requests[] = $client->get('https://translate.googleapis.com/translate_a/single', [
+                                'client' => 'gtx',
+                                'sl' => $sourceLang,
+                                'tl' => $targetLang,
+                                'dt' => 't',
+                                'q' => $item['masked'],
+                            ]);
+                        }
+                    }
+
+                    return $requests;
+                });
+
+                foreach ($prepared as $hash => $item) {
+                    $response = $responses[$hash] ?? null;
+                    $rawTranslated = $response instanceof HttpResponse
+                        ? $this->parseProviderResponse($driver, $response)
+                        : null;
+
+                    if ($rawTranslated === null) {
+                        $results[$hash] = [$item['source'], false];
+                    } else {
+                        $results[$hash] = [
+                            $this->restoreProtectedTerms($rawTranslated, $item['tokenMap']),
+                            true,
+                        ];
+                    }
+                }
+            } catch (Throwable $e) {
+                Log::warning('AutoTranslator pooled request failed, falling back per item.', [
+                    'driver' => $driver,
+                    'target_lang' => $targetLang,
+                    'error' => $e->getMessage(),
+                ]);
+
+                foreach ($chunk as $entry) {
+                    $results[$entry['hash']] = $this->translatePlain(
+                        $entry['text'],
+                        $targetLang,
+                        $sourceLang,
+                        $entry['preserve'],
+                    );
+                }
+            }
+        }
+
+        return $results;
+    }
+
+    private function parseProviderResponse(string $driver, HttpResponse $response): ?string
+    {
+        if (! $response->successful()) {
+            return null;
+        }
+
+        if ($driver === 'google_cloud' && (string) config('services.translator.google_cloud_key', '') !== '') {
+            $translated = $response->json('data.translations.0.translatedText');
+
+            return is_string($translated) && $translated !== ''
+                ? html_entity_decode($translated, ENT_QUOTES | ENT_HTML5, 'UTF-8')
+                : null;
+        }
+
+        if ($driver === 'libre') {
+            $translated = $response->json('translatedText');
+
+            return is_string($translated) && $translated !== '' ? $translated : null;
+        }
+
+        $payload = $response->json();
+        if (! is_array($payload) || ! isset($payload[0]) || ! is_array($payload[0])) {
+            return null;
+        }
+
+        $chunks = [];
+        foreach ($payload[0] as $segment) {
+            if (is_array($segment) && isset($segment[0]) && is_string($segment[0])) {
+                $chunks[] = $segment[0];
+            }
+        }
+
+        $result = implode('', $chunks);
+
+        return $result !== '' ? $result : null;
+    }
+
+    private function shouldSkipSslVerify(): bool
+    {
+        if (! app()->environment('local')) {
+            return false;
+        }
+
+        $caBundle = (string) ini_get('curl.cainfo');
+
+        return $caBundle === '' || ! is_file($caBundle);
     }
 
     /**
@@ -494,8 +713,9 @@ class AutoTranslator
         }
 
         $response = $this->httpClient($timeout)
+            ->withHeaders(['X-goog-api-key' => $apiKey])
             ->asJson()
-            ->post('https://translation.googleapis.com/language/translate/v2?key='.$apiKey, [
+            ->post('https://translation.googleapis.com/language/translate/v2', [
                 'q' => $text,
                 'source' => $sourceLang,
                 'target' => $targetLang,

@@ -204,4 +204,53 @@ class NewsWorkflowTest extends TestCase
         // Berita terbit dapat diakses oleh pengunjung publik
         $this->get("/berita/{$post->slug}")->assertOk();
     }
+
+    public function test_pending_news_auto_publishes_after_7_days_without_review(): void
+    {
+        $informatika = StudyProgram::query()->where('slug', 'informatika')->firstOrFail();
+        $adminInformatika = User::factory()->adminProdi($informatika)->create();
+
+        $stalePost = Post::create([
+            'author_id' => $adminInformatika->id,
+            'program_studi_id' => $informatika->id,
+            'title' => 'Berita Prodi Lama Belum Ditinjau',
+            'slug' => 'berita-prodi-lama-belum-ditinjau',
+            'excerpt' => 'Ringkasan berita lama.',
+            'content' => '<p>Isi berita lama.</p>',
+            'thumbnail' => '/images/prodi/defaults/default-3d.webp',
+            'category' => 'Kegiatan',
+            'author_name' => $adminInformatika->name,
+            'reading_time' => 2,
+            'status' => NewsStatus::MenungguTinjauan,
+            'submitted_at' => now()->subDays(7)->subMinute(),
+        ]);
+
+        $recentPost = Post::create([
+            'author_id' => $adminInformatika->id,
+            'program_studi_id' => $informatika->id,
+            'title' => 'Berita Prodi Baru Diajukan',
+            'slug' => 'berita-prodi-baru-diajukan',
+            'excerpt' => 'Ringkasan berita baru.',
+            'content' => '<p>Isi berita baru.</p>',
+            'thumbnail' => '/images/prodi/defaults/default-3d.webp',
+            'category' => 'Kegiatan',
+            'author_name' => $adminInformatika->name,
+            'reading_time' => 2,
+            'status' => NewsStatus::MenungguTinjauan,
+            'submitted_at' => now()->subDays(6),
+        ]);
+
+        $this->artisan('berita:auto-publish')->assertSuccessful();
+
+        $stalePost->refresh();
+        $recentPost->refresh();
+
+        $this->assertSame(NewsStatus::Terbit, $stalePost->status);
+        $this->assertNotNull($stalePost->published_at);
+        $this->assertNotNull($stalePost->review_notes);
+        $this->assertSame(NewsStatus::MenungguTinjauan, $recentPost->status);
+
+        $this->get("/berita/{$stalePost->slug}")->assertOk();
+        $this->get("/berita/{$recentPost->slug}")->assertNotFound();
+    }
 }

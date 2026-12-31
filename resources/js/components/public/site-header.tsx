@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import { ArrowUp, Menu } from 'lucide-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { useLiveVisitorsCount } from '@/components/public/live-visitors-provider';
 import { NavDropdown } from '@/components/public/nav-dropdown';
 import { SiteLogo } from '@/components/public/site-logo';
 import {
@@ -10,7 +11,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { resolvePublicNav } from '@/data/navigation';
 import { useLanguage } from '@/hooks/use-language';
-import { useLiveVisitors } from '@/hooks/use-live-visitors';
 import { translateNavItems } from '@/i18n/core';
 import { isActiveNav as isActive } from '@/lib/nav';
 import { cn } from '@/lib/utils';
@@ -22,10 +22,7 @@ const MobileMenu = lazy(loadMobileMenu);
 export function SiteHeader() {
     const { url, props } = usePage();
     const { language, t } = useLanguage();
-    const onlineCount = useLiveVisitors(
-        'heartbeat',
-        props.onlineVisitors ?? 0,
-    );
+    const onlineCount = useLiveVisitorsCount();
     const localizedNav = translateNavItems(
         resolvePublicNav(props.siteSettings?.links, props.navStudyPrograms),
         language,

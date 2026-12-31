@@ -16,22 +16,58 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class DocumentController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
         $documents = null;
+        $pagination = null;
+        $search = trim((string) $request->query('q', ''));
+        $category = trim((string) $request->query('kategori', ''));
+        $categories = ContentCategory::namesFor('dokumen', Document::CATEGORIES);
 
         if (Schema::hasTable('dokumen')) {
-            $documents = Document::query()
-                ->where('is_active', true)
+            $query = Document::query()
+                ->where('is_active', true);
+
+            if ($category !== '' && $category !== 'Semua') {
+                $query->where('category', $category);
+            }
+
+            if ($search !== '') {
+                $like = '%'.mb_strtolower(str_replace(['%', '_'], ['\\%', '\\_'], $search)).'%';
+                $query->where(function ($builder) use ($like): void {
+                    $builder->whereRaw('LOWER(title) LIKE ?', [$like])
+                        ->orWhereRaw('LOWER(description) LIKE ?', [$like])
+                        ->orWhereRaw('LOWER(category) LIKE ?', [$like]);
+                });
+            }
+
+            $paginator = $query
                 ->orderByDesc('published_at')
                 ->orderByDesc('id')
-                ->get()
+                ->paginate(18)
+                ->withQueryString();
+
+            $documents = $paginator->getCollection()
                 ->map(fn (Document $doc): array => $doc->toPublicArray())
+                ->values()
                 ->all();
+
+            $pagination = [
+                'currentPage' => $paginator->currentPage(),
+                'lastPage' => $paginator->lastPage(),
+                'perPage' => $paginator->perPage(),
+                'total' => $paginator->total(),
+            ];
         }
 
         return Inertia::render('public/dokumen', [
             'documents' => $documents,
+            'categories' => $categories,
+            'filters' => [
+                'q' => $search,
+                'kategori' => $category !== '' ? $category : 'Semua',
+            ],
+            'pagination' => $pagination,
         ]);
     }
 

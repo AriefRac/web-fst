@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import {
     AlertCircle,
     Bell,
@@ -15,6 +15,10 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Reveal } from '@/components/motion/reveal';
+import {
+    ServerPagination,
+    type ServerPaginationMeta,
+} from '@/components/public/server-pagination';
 import {
     Dialog,
     DialogContent,
@@ -40,23 +44,34 @@ type PublicAnnouncementItem = AnnouncementItem & {
 type PengumumanProps = {
     announcements?: PublicAnnouncementItem[] | null;
     initialSlug?: string | null;
+    categories?: string[] | null;
+    filters?: { q?: string; kategori?: string } | null;
+    pagination?: ServerPaginationMeta | null;
 };
 
 export default function Pengumuman({
     announcements,
     initialSlug,
+    categories,
+    filters,
+    pagination,
 }: PengumumanProps) {
     const resolvedAnnouncements: PublicAnnouncementItem[] =
-        announcements && announcements.length > 0
-            ? announcements
-            : allAnnouncements;
+        announcements ?? allAnnouncements;
+    const isServerPaginated = Boolean(pagination && pagination.lastPage > 1);
+    const categoryOptions =
+        categories && categories.length > 0
+            ? ['Semua', ...categories]
+            : announcementCategories;
     const matchedInitialId = initialSlug
         ? (resolvedAnnouncements.find((item) => item.slug === initialSlug)?.id ??
           null)
         : null;
     const { language, t } = useLanguage();
-    const [search, setSearch] = useState('');
-    const [selectedCategory, setSelectedCategory] = useState<string>('Semua');
+    const [search, setSearch] = useState(filters?.q ?? '');
+    const [selectedCategory, setSelectedCategory] = useState<string>(
+        filters?.kategori || 'Semua',
+    );
     const [expandedId, setExpandedId] = useState<number | null>(
         matchedInitialId,
     );
@@ -117,6 +132,18 @@ export default function Pengumuman({
                 );
             });
     }, [localizedAnnouncements, search, selectedCategory]);
+
+    function visitServer(next: { q?: string; kategori?: string; page?: number }) {
+        const params: Record<string, string | number> = {};
+        if (next.q && next.q.trim() !== '') params.q = next.q.trim();
+        if (next.kategori && next.kategori !== 'Semua') params.kategori = next.kategori;
+        if (next.page && next.page > 1) params.page = next.page;
+        router.get('/pengumuman', params, {
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+        });
+    }
 
     function toggleExpand(id: number) {
         setExpandedId((prev) => (prev === id ? null : id));
@@ -187,10 +214,15 @@ export default function Pengumuman({
                         <span className="mr-1 hidden text-xs font-bold tracking-wider text-muted-foreground uppercase sm:inline-block">
                             {t('Kategori:', 'Category:')}
                         </span>
-                        {announcementCategories.map((cat) => (
+                        {categoryOptions.map((cat) => (
                             <button
                                 key={cat}
-                                onClick={() => setSelectedCategory(cat)}
+                                onClick={() => {
+                                    setSelectedCategory(cat);
+                                    if (isServerPaginated) {
+                                        visitServer({ q: search, kategori: cat, page: 1 });
+                                    }
+                                }}
                                 className={`rounded-full px-4 py-1.5 text-xs font-bold transition-all ${
                                     selectedCategory === cat
                                         ? 'bg-primary text-primary-foreground shadow-sm'
@@ -207,6 +239,9 @@ export default function Pengumuman({
                             onClick={() => {
                                 setSelectedCategory('Semua');
                                 setSearch('');
+                                if (isServerPaginated) {
+                                    visitServer({ q: '', kategori: 'Semua', page: 1 });
+                                }
                             }}
                             className="text-xs font-semibold text-primary hover:underline"
                         >
@@ -436,6 +471,19 @@ export default function Pengumuman({
                             ))}
                         </div>
                     )}
+
+                    <ServerPagination
+                        pagination={pagination}
+                        onPageChange={(nextPage) =>
+                            visitServer({
+                                q: search,
+                                kategori: selectedCategory,
+                                page: nextPage,
+                            })
+                        }
+                        itemLabelId="pengumuman"
+                        itemLabelEn="announcements"
+                    />
                 </div>
             </main>
 

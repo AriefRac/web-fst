@@ -14,23 +14,47 @@ use Inertia\Response;
 
 class EventController extends Controller
 {
-    public function index(?string $slug = null): Response
+    public function index(Request $request, ?string $slug = null): Response
     {
         $events = null;
+        $pagination = null;
 
         if (Schema::hasTable('agenda')) {
-            $events = Event::query()
+            $paginator = Event::query()
                 ->where('is_active', true)
                 ->orderByDesc('starts_at')
                 ->orderByDesc('id')
-                ->get()
+                ->paginate(20)
+                ->withQueryString();
+
+            $items = $paginator->getCollection();
+            if ($slug !== null && ! $items->contains('slug', $slug)) {
+                $matched = Event::query()
+                    ->where('is_active', true)
+                    ->where('slug', $slug)
+                    ->first();
+                if ($matched !== null) {
+                    $items->prepend($matched);
+                }
+            }
+
+            $events = $items
                 ->map(fn (Event $event): array => $event->toFrontendArray())
+                ->values()
                 ->all();
+
+            $pagination = [
+                'currentPage' => $paginator->currentPage(),
+                'lastPage' => $paginator->lastPage(),
+                'perPage' => $paginator->perPage(),
+                'total' => $paginator->total(),
+            ];
         }
 
         return Inertia::render('public/agenda', [
             'events' => $events,
             'initialSlug' => $slug,
+            'pagination' => $pagination,
         ]);
     }
 
@@ -90,7 +114,7 @@ class EventController extends Controller
 
     public function update(Request $request, Event $event): RedirectResponse
     {
-        $validated = $this->validateEvent($request);
+        $validated = $this->validateEvent($request, $event);
         $event->update($validated);
 
         return back()->with('success', 'Agenda kegiatan berhasil diperbarui.');
@@ -106,12 +130,25 @@ class EventController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function validateEvent(Request $request): array
+    private function validateEvent(Request $request, ?Event $event = null): array
     {
+        $allowedCategories = ContentCategory::namesFor('agenda', [
+            'Seminar',
+            'Kuliah Umum',
+            'Workshop',
+            'Akademik',
+            'Kemahasiswaan',
+            'Umum',
+        ]);
+        if ($event !== null && $event->category) {
+            $allowedCategories[] = $event->category;
+        }
+        $allowedCategories = array_values(array_unique($allowedCategories));
+
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'title_en' => ['nullable', 'string', 'max:255'],
-            'category' => ['nullable', 'string', 'max:100'],
+            'category' => ['nullable', 'string', 'max:100', Rule::in($allowedCategories)],
             'starts_at' => ['required', 'date'],
             'ends_at' => ['required', 'date', 'after_or_equal:starts_at'],
             'location_type' => ['required', Rule::in(['offline', 'online', 'hybrid'])],

@@ -13,3 +13,8 @@ Artisan::command('inspire', function () {
 Schedule::command('model:prune', ['--model' => [Scholarship::class]])
     ->dailyAt('00:10')
     ->timezone('Asia/Jakarta');
+
+// Terbitkan otomatis berita yang diajukan > 7 hari tanpa respon Admin Humas / Super Admin
+Schedule::command('berita:auto-publish')
+    ->hourly()
+    ->timezone('Asia/Jakarta');

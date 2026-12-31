@@ -69,16 +69,12 @@ export default function Home({
     const resolvedHeadline =
         headlinePost === undefined ? dummyHeadlinePost : headlinePost;
     const resolvedLatest = latestPosts ?? dummyLatestPosts;
-    const resolvedAnnouncements =
-        announcements && announcements.length > 0
-            ? announcements
-            : dummyAnnouncements;
+    const resolvedAnnouncements = announcements ?? dummyAnnouncements;
     const resolvedEvents =
         upcomingEvents !== undefined && upcomingEvents !== null
             ? upcomingEvents
             : dummyUpcomingEvents;
-    const resolvedPartners =
-        partners && partners.length > 0 ? partners : dummyPartners;
+    const resolvedPartners = partners ?? dummyPartners;
     const youtubeVideoId =
         siteSettings?.profileVideo?.youtubeId || site.profileVideo.youtubeId;
     const { language, t } = useLanguage();

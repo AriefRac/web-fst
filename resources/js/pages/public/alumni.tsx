@@ -28,8 +28,7 @@ export default function Alumni({
     testimonials?: AlumniTestimonial[] | null;
     studyPrograms?: string[] | null;
 }) {
-    const sourceTestimonials =
-        testimonials && testimonials.length > 0 ? testimonials : dummyAlumni;
+    const sourceTestimonials = testimonials ?? dummyAlumni;
     const basePrograms =
         studyPrograms && studyPrograms.length > 0
             ? studyPrograms

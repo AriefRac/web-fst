@@ -2,8 +2,6 @@ import { BookOpen, GraduationCap, Handshake, UsersRound } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { CountUp } from '@/components/motion/count-up';
 import { Reveal } from '@/components/motion/reveal';
-import { lecturers, studyPrograms } from '@/data/dummy';
-import { partners } from '@/data/partners';
 import { site } from '@/data/site';
 import { useLanguage } from '@/hooks/use-language';
 import { translateStatLabel } from '@/i18n/core';
@@ -27,10 +25,10 @@ type StatsBandProps = {
  * jadi tetap putih dan tidak menambah area ungu yang luas.
  */
 export function StatsBand({
-    lecturerCount = lecturers.length,
+    lecturerCount = 0,
     studentCount = site.studentCount,
-    studyProgramCount = studyPrograms.length,
-    partnerCount = partners.length,
+    studyProgramCount = 0,
+    partnerCount = 0,
 }: StatsBandProps) {
     const { language } = useLanguage();
 

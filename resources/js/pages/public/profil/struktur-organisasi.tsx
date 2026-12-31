@@ -271,12 +271,9 @@ export default function StrukturOrganisasi({
     dbLecturers,
     chartImage,
 }: StrukturOrganisasiProps) {
-    const resolvedDivisions =
-        dbDivisions && dbDivisions.length > 0 ? dbDivisions : orgDivisions;
-    const resolvedSlots =
-        dbSlots && dbSlots.length > 0 ? dbSlots : orgPositionSlots;
-    const resolvedLecturers =
-        dbLecturers && dbLecturers.length > 0 ? dbLecturers : lecturers;
+    const resolvedDivisions = dbDivisions ?? orgDivisions;
+    const resolvedSlots = dbSlots ?? orgPositionSlots;
+    const resolvedLecturers = dbLecturers ?? lecturers;
     const { language, t } = useLanguage();
     const facultyName = getFacultyName(language);
     const [selectedSlotCode, setSelectedSlotCode] = useState<string | null>(

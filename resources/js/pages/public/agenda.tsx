@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import {
     Calendar as CalendarIcon,
     ChevronRight,
@@ -12,6 +12,10 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Reveal } from '@/components/motion/reveal';
+import {
+    ServerPagination,
+    type ServerPaginationMeta,
+} from '@/components/public/server-pagination';
 import {
     Dialog,
     DialogContent,
@@ -28,9 +32,10 @@ import { dateBadge, formatDate, formatTime } from '@/lib/format';
 type AgendaProps = {
     events?: EventItem[] | null;
     initialSlug?: string | null;
+    pagination?: ServerPaginationMeta | null;
 };
 
-export default function Agenda({ events, initialSlug }: AgendaProps) {
+export default function Agenda({ events, initialSlug, pagination }: AgendaProps) {
     const resolvedEvents = events ?? allEvents;
     const matchedInitialEvent = initialSlug
         ? (resolvedEvents.find((ev) => ev.slug === initialSlug) ?? null)
@@ -347,6 +352,23 @@ export default function Agenda({ events, initialSlug }: AgendaProps) {
                             })}
                         </div>
                     )}
+
+                    <ServerPagination
+                        pagination={pagination}
+                        onPageChange={(nextPage) =>
+                            router.get(
+                                '/agenda',
+                                nextPage > 1 ? { page: nextPage } : {},
+                                {
+                                    preserveState: true,
+                                    preserveScroll: true,
+                                    replace: true,
+                                },
+                            )
+                        }
+                        itemLabelId="agenda"
+                        itemLabelEn="events"
+                    />
                 </div>
             </main>
 

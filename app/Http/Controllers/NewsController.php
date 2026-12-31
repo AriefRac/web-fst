@@ -7,6 +7,7 @@ use App\Models\ContentCategory;
 use App\Models\Post;
 use App\Models\StudyProgram;
 use App\Models\User;
+use App\Support\ImageOptimizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -19,41 +20,88 @@ use Inertia\Response;
 
 class NewsController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
         $posts = null;
         $headlineId = null;
+        $pagination = null;
+        $search = trim((string) $request->query('q', ''));
+        $category = trim((string) $request->query('kategori', ''));
+        $categories = ContentCategory::namesFor('berita', [
+            'Akademik',
+            'Prestasi',
+            'Kegiatan',
+            'Inovasi',
+            'Kerja Sama',
+            'Kemahasiswaan',
+        ]);
 
         if (Schema::hasTable('berita')) {
-            $published = Post::query()
-                ->published()
-                ->orderByDesc('published_at')
-                ->orderByDesc('id')
-                ->get();
+            Post::autoPublishStaleSubmissionsIfDue();
+
+            $query = Post::query()
+                ->select(Post::LIST_COLUMNS)
+                ->published();
+
+            if ($category !== '' && $category !== 'Semua') {
+                $query->where('category', $category);
+            }
+
+            if ($search !== '') {
+                $like = '%'.mb_strtolower(str_replace(['%', '_'], ['\\%', '\\_'], $search)).'%';
+                $query->where(function ($builder) use ($like): void {
+                    $builder->whereRaw('LOWER(title) LIKE ?', [$like])
+                        ->orWhereRaw('LOWER(excerpt) LIKE ?', [$like])
+                        ->orWhereRaw('LOWER(category) LIKE ?', [$like]);
+                });
+            }
 
             $activePinned = Post::query()
                 ->activeHeadline()
                 ->latest('reviewed_at')
                 ->latest('id')
-                ->first();
+                ->first(['id']);
 
+            $paginator = $query
+                ->orderByDesc('published_at')
+                ->orderByDesc('id')
+                ->paginate(17)
+                ->withQueryString();
+
+            $collection = $paginator->getCollection();
             $headlineId = $activePinned !== null
                 ? $activePinned->id
-                : $published->first()?->id;
+                : $collection->first()?->id;
 
-            $posts = $published
-                ->map(fn (Post $post): array => $post->toDetailArray())
+            $posts = $collection
+                ->map(fn (Post $post): array => $post->toListArray())
+                ->values()
                 ->all();
+
+            $pagination = [
+                'currentPage' => $paginator->currentPage(),
+                'lastPage' => $paginator->lastPage(),
+                'perPage' => $paginator->perPage(),
+                'total' => $paginator->total(),
+            ];
         }
 
         return Inertia::render('public/berita', [
             'posts' => $posts,
             'headlineId' => $headlineId,
+            'categories' => $categories,
+            'filters' => [
+                'q' => $search,
+                'kategori' => $category !== '' ? $category : 'Semua',
+            ],
+            'pagination' => $pagination,
         ]);
     }
 
     public function adminIndex(Request $request): Response
     {
+        Post::autoPublishStaleSubmissionsIfDue();
+
         /** @var User $user */
         $user = $request->user();
         $canManageNews = $user->canManageNews();
@@ -86,6 +134,10 @@ class NewsController extends Controller
                 'studyProgramName' => $post->studyProgram?->name,
                 'status' => $post->status->value,
                 'statusLabel' => $post->status->label(),
+                'submittedAt' => $post->submitted_at?->timezone('Asia/Jakarta')->toIso8601String(),
+                'autoPublishAt' => $post->status === NewsStatus::MenungguTinjauan
+                    ? ($post->submitted_at ?? $post->updated_at)?->copy()->addDays(Post::AUTO_PUBLISH_DAYS)->timezone('Asia/Jakarta')->toIso8601String()
+                    : null,
                 'reviewNotes' => $post->review_notes,
                 'isHeadline' => $post->is_headline && ($post->headline_until === null || $post->headline_until->isFuture()),
                 'headlineDurationDays' => $post->headline_duration_days,
@@ -137,13 +189,14 @@ class NewsController extends Controller
             $post = $record->toDetailArray();
 
             $relatedPosts = Post::query()
+                ->select(Post::LIST_COLUMNS)
                 ->published()
                 ->whereKeyNot($record->id)
                 ->orderByRaw('CASE WHEN category = ? THEN 0 ELSE 1 END', [$record->category])
                 ->orderByDesc('published_at')
                 ->limit(3)
                 ->get()
-                ->map(fn (Post $item): array => $item->toDetailArray())
+                ->map(fn (Post $item): array => $item->toListArray())
                 ->all();
         }
 
@@ -184,7 +237,19 @@ class NewsController extends Controller
                     }
                 },
             ],
-            'category' => ['required', 'string', 'max:100'],
+            'category' => [
+                'required',
+                'string',
+                'max:100',
+                Rule::in(ContentCategory::namesFor('berita', [
+                    'Akademik',
+                    'Prestasi',
+                    'Kegiatan',
+                    'Inovasi',
+                    'Kerja Sama',
+                    'Kemahasiswaan',
+                ])),
+            ],
             'tags' => ['nullable', 'array'],
             'tags.*' => ['required', 'string', 'max:60'],
             'tags_en' => ['nullable', 'array'],
@@ -210,9 +275,9 @@ class NewsController extends Controller
         $sanitizedContentEn = isset($validated['content_en']) ? Post::sanitizeHtml((string) $validated['content_en']) : null;
 
         $thumbnail = $this->resolveThumbnailInput($request, $validated['thumbnail'] ?? null)
-            ?? 'https://picsum.photos/seed/'.Str::slug($validated['title']).'/1280/720';
+            ?? '/images/prodi/defaults/default-3d.webp';
 
-        $status = NewsStatus::from($validated['status'] ?? ($canManageNews ? NewsStatus::Terbit->value : NewsStatus::Draft->value));
+        $status = NewsStatus::from($validated['status'] ?? ($canManageNews ? NewsStatus::Terbit->value : NewsStatus::MenungguTinjauan->value));
         $excerpt = trim((string) ($validated['excerpt'] ?? ''));
         if ($excerpt === '') {
             $excerpt = Str::limit(trim(strip_tags($sanitizedContent)), 180);
@@ -239,6 +304,7 @@ class NewsController extends Controller
             'author_name' => trim((string) ($validated['author_name'] ?? '')) ?: $user->name,
             'reading_time' => Post::estimateReadingTime($sanitizedContent),
             'status' => $status,
+            'submitted_at' => $status === NewsStatus::MenungguTinjauan ? now() : null,
             'published_at' => $status === NewsStatus::Terbit ? now() : null,
             'reviewed_by' => $canManageNews && $status === NewsStatus::Terbit ? $user->id : null,
             'reviewed_at' => $canManageNews && $status === NewsStatus::Terbit ? now() : null,
@@ -289,7 +355,23 @@ class NewsController extends Controller
                     }
                 },
             ],
-            'category' => ['sometimes', 'required', 'string', 'max:100'],
+            'category' => [
+                'sometimes',
+                'required',
+                'string',
+                'max:100',
+                Rule::in(array_values(array_unique([
+                    ...ContentCategory::namesFor('berita', [
+                        'Akademik',
+                        'Prestasi',
+                        'Kegiatan',
+                        'Inovasi',
+                        'Kerja Sama',
+                        'Kemahasiswaan',
+                    ]),
+                    $post->category,
+                ]))),
+            ],
             'tags' => ['nullable', 'array'],
             'tags.*' => ['required', 'string', 'max:60'],
             'tags_en' => ['nullable', 'array'],
@@ -342,6 +424,10 @@ class NewsController extends Controller
                 $payload['reviewed_by'] = $user->id;
                 $payload['reviewed_at'] = now();
                 $payload['review_notes'] = null;
+            } elseif ($nextStatus === NewsStatus::MenungguTinjauan) {
+                $payload['submitted_at'] = now();
+            } elseif ($nextStatus === NewsStatus::Draft) {
+                $payload['submitted_at'] = null;
             }
         }
 
@@ -364,6 +450,7 @@ class NewsController extends Controller
 
         $post->update([
             'status' => NewsStatus::MenungguTinjauan,
+            'submitted_at' => now(),
         ]);
 
         return back()->with('success', 'Berita berhasil diajukan ke Admin Humas untuk ditinjau.');
@@ -533,10 +620,7 @@ class NewsController extends Controller
                 Storage::disk('public')->delete(Str::after($existing, '/storage/'));
             }
 
-            $stored = $request->file('thumbnail_file')->store('berita-thumbnails', 'public');
-            if (is_string($stored)) {
-                return '/storage/'.ltrim($stored, '/');
-            }
+            return ImageOptimizer::storePublic($request->file('thumbnail_file'), 'berita-thumbnails', 1600);
         }
 
         $trimmed = trim((string) ($rawThumbnail ?? ''));

@@ -29,8 +29,7 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 | Halaman publik
 |--------------------------------------------------------------------------
-| Sementara memakai Route::inertia + data dummy di frontend.
-| Nanti diganti controller yang mengirim data dari database.
+| Seluruh halaman publik mengambil data dari database melalui controller.
 */
 
 Route::get('/', [HomeController::class, 'index'])->name('home');

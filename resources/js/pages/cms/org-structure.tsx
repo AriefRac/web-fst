@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import InputError from '@/components/input-error';
+import { convertImageToWebp } from '@/lib/image-upload';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -720,9 +721,13 @@ export default function OrgStructureCmsPage({
                                 id="chart-image-input"
                                 type="file"
                                 accept="image/jpeg,image/png,image/webp"
-                                onChange={(e) =>
-                                    setChartFile(e.target.files?.[0] ?? null)
-                                }
+                                onChange={async (e) => {
+                                    const file = await convertImageToWebp(
+                                        e.target.files?.[0] ?? null,
+                                        2000,
+                                    );
+                                    setChartFile(file);
+                                }}
                             />
                             <InputError message={chartErrors.chart_image} />
                         </div>

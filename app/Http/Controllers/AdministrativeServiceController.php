@@ -267,7 +267,7 @@ class AdministrativeServiceController extends Controller
             return redirect()->away($this->resolveExternalDownloadUrl($path));
         }
 
-        if (Str::startsWith($path, '/')) {
+        if (Str::startsWith($path, '/') && ! Str::startsWith($path, '//')) {
             return redirect($path);
         }
 

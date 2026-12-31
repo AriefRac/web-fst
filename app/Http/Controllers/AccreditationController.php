@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ProgramAccreditation;
+use App\Support\HtmlSanitizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -80,7 +81,16 @@ class AccreditationController extends Controller
             'decree_number' => ['nullable', 'string', 'max:255'],
             'issuer' => ['nullable', 'string', 'max:100'],
             'certificate_file' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
-            'certificate_url' => ['nullable', 'string', 'max:512'],
+            'certificate_url' => [
+                'nullable',
+                'string',
+                'max:512',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($value !== null && trim((string) $value) !== '' && ! HtmlSanitizer::isSafeUrl((string) $value, allowRelativePath: true)) {
+                        $fail('Tautan sertifikat harus berupa jalur internal (/) atau URL http/https yang valid.');
+                    }
+                },
+            ],
         ], [
             'certificate_file.uploaded' => 'Gagal mengunggah sertifikat. Pastikan ukuran file maksimal 10 MB.',
             'certificate_file.max' => 'Ukuran berkas sertifikat maksimal 10 MB.',

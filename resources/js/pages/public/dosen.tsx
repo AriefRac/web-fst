@@ -44,8 +44,7 @@ export function DosenDirectorySection({
     lecturers?: LecturerSummary[] | null;
     studyPrograms?: string[] | null;
 } = {}) {
-    const sourceLecturers =
-        dbLecturers && dbLecturers.length > 0 ? dbLecturers : dummyLecturers;
+    const sourceLecturers = dbLecturers ?? dummyLecturers;
     const basePrograms =
         studyPrograms && studyPrograms.length > 0
             ? studyPrograms

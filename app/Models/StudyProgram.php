@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\SiteCache;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -23,6 +24,17 @@ use Illuminate\Support\Facades\Schema;
 class StudyProgram extends Model
 {
     protected $table = 'program_studi';
+
+    protected static function booted(): void
+    {
+        static::saved(static function (): void {
+            SiteCache::forgetNavStudyPrograms();
+        });
+
+        static::deleted(static function (): void {
+            SiteCache::forgetNavStudyPrograms();
+        });
+    }
 
     /**
      * @return array<string, string>

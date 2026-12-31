@@ -1,4 +1,3 @@
-import { studyPrograms } from '@/data/dummy';
 import { site } from '@/data/site';
 
 export type NavLink = {
@@ -66,10 +65,7 @@ export const publicNav: NavItem[] = [
             {
                 label: 'Program Studi',
                 href: '/program-studi',
-                children: studyPrograms.map((program) => ({
-                    label: program.name,
-                    href: program.href,
-                })),
+                children: [],
             },
             { label: 'Kalender Akademik', href: '/kalender' },
             { label: 'Panduan Akademik', href: '/panduan-akademik' },

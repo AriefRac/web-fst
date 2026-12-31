@@ -1,5 +1,6 @@
 import { LazyMotion, MotionConfig } from 'motion/react';
 import type { ReactNode } from 'react';
+import { LiveVisitorsProvider } from '@/components/public/live-visitors-provider';
 import { SiteFooter } from '@/components/public/site-footer';
 import { SiteHeader } from '@/components/public/site-header';
 import { MobileThemePopup } from '@/components/public/theme-toggle';
@@ -20,12 +21,14 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
     return (
         <LazyMotion features={loadMotionFeatures} strict>
             <MotionConfig reducedMotion="user">
-                <div className="flex min-h-screen flex-col bg-background text-foreground">
-                    <SiteHeader />
-                    <main className="flex-1">{children}</main>
-                    <SiteFooter />
-                    <MobileThemePopup />
-                </div>
+                <LiveVisitorsProvider>
+                    <div className="flex min-h-screen flex-col bg-background text-foreground">
+                        <SiteHeader />
+                        <main className="flex-1">{children}</main>
+                        <SiteFooter />
+                        <MobileThemePopup />
+                    </div>
+                </LiveVisitorsProvider>
             </MotionConfig>
         </LazyMotion>
     );

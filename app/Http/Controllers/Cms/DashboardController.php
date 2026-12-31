@@ -41,6 +41,8 @@ class DashboardController extends Controller
         $recentComplaints = [];
 
         if (Schema::hasTable('berita')) {
+            Post::autoPublishStaleSubmissionsIfDue();
+
             $stats['newsPublished'] = Post::query()
                 ->where('status', NewsStatus::Terbit)
                 ->count();

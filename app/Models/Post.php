@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 
 /**
  * @property int $id
@@ -28,6 +30,7 @@ use Illuminate\Support\Carbon;
  * @property string $author_name
  * @property int $reading_time
  * @property NewsStatus $status
+ * @property Carbon|null $submitted_at
  * @property string|null $review_notes
  * @property int|null $reviewed_by
  * @property Carbon|null $reviewed_at
@@ -55,6 +58,7 @@ use Illuminate\Support\Carbon;
     'author_name',
     'reading_time',
     'status',
+    'submitted_at',
     'review_notes',
     'reviewed_by',
     'reviewed_at',
@@ -66,6 +70,36 @@ use Illuminate\Support\Carbon;
 class Post extends Model
 {
     public const PIN_DURATIONS = [3, 7, 14, 30];
+
+    public const AUTO_PUBLISH_DAYS = 7;
+
+    /**
+     * Kolom ringan untuk tampilan daftar berita tanpa memuat HTML konten penuh.
+     *
+     * @var list<string>
+     */
+    public const LIST_COLUMNS = [
+        'id',
+        'author_id',
+        'program_studi_id',
+        'title',
+        'title_en',
+        'slug',
+        'excerpt',
+        'excerpt_en',
+        'thumbnail',
+        'category',
+        'tags',
+        'tags_en',
+        'author_name',
+        'reading_time',
+        'status',
+        'is_headline',
+        'headline_duration_days',
+        'headline_until',
+        'published_at',
+        'created_at',
+    ];
 
     protected $table = 'berita';
 
@@ -79,6 +113,7 @@ class Post extends Model
             'tags_en' => 'array',
             'reading_time' => 'integer',
             'status' => NewsStatus::class,
+            'submitted_at' => 'datetime',
             'reviewed_at' => 'datetime',
             'is_headline' => 'boolean',
             'headline_duration_days' => 'integer',
@@ -143,6 +178,60 @@ class Post extends Model
     }
 
     /**
+     * Terbitkan otomatis berita yang sudah diajukan > 7 hari tanpa respon Admin Humas / Super Admin.
+     */
+    public static function autoPublishStaleSubmissions(): int
+    {
+        $cutoff = now()->subDays(self::AUTO_PUBLISH_DAYS);
+
+        $stalePosts = self::query()
+            ->where('status', NewsStatus::MenungguTinjauan->value)
+            ->where(function (Builder $query) use ($cutoff): void {
+                $query->where('submitted_at', '<=', $cutoff)
+                    ->orWhere(function (Builder $fallback) use ($cutoff): void {
+                        $fallback->whereNull('submitted_at')
+                            ->where('updated_at', '<=', $cutoff);
+                    });
+            })
+            ->get();
+
+        $publishedCount = 0;
+
+        foreach ($stalePosts as $post) {
+            $post->update([
+                'status' => NewsStatus::Terbit,
+                'published_at' => $post->published_at ?? now(),
+                'reviewed_at' => now(),
+                'review_notes' => $post->review_notes ?: 'Diterbitkan otomatis oleh sistem karena tidak ada tanggapan tinjauan dalam '.self::AUTO_PUBLISH_DAYS.' hari.',
+            ]);
+
+            $publishedCount++;
+
+            Log::info('Auto-published stale pending news submission.', [
+                'post_id' => $post->id,
+                'slug' => $post->slug,
+                'submitted_at' => ($post->submitted_at ?? $post->updated_at)?->toIso8601String(),
+            ]);
+        }
+
+        return $publishedCount;
+    }
+
+    /**
+     * Jalankan pengecekan auto-publish secara berkala (maks. 1x per 5 menit) agar tetap
+     * berjalan meski tanpa cron scheduler aktif.
+     */
+    public static function autoPublishStaleSubmissionsIfDue(): void
+    {
+        if (Cache::has('berita.auto_publish_checked')) {
+            return;
+        }
+
+        Cache::put('berita.auto_publish_checked', true, 300);
+        self::autoPublishStaleSubmissions();
+    }
+
+    /**
      * Sanitasi HTML konten berita untuk mencegah injeksi skrip (XSS).
      */
     public static function sanitizeHtml(string $html): string
@@ -193,21 +282,35 @@ class Post extends Model
     }
 
     /**
+     * Representasi ringkas untuk daftar berita publik (tanpa payload HTML artikel penuh).
+     *
      * @return array<string, mixed>
      */
-    public function toDetailArray(): array
+    public function toListArray(): array
     {
         return [
             ...$this->toSummaryArray(),
             'author' => $this->author_name,
             'readingTime' => $this->reading_time,
-            'content' => $this->content,
-            'contentEn' => $this->content_en,
+            'content' => '',
+            'contentEn' => null,
             'tags' => $this->tags ?? [],
             'tagsEn' => $this->tags_en,
             'isHeadline' => $this->hasActivePin(),
             'headlineDurationDays' => $this->hasActivePin() ? $this->headline_duration_days : null,
             'headlineUntil' => $this->hasActivePin() ? $this->headline_until?->toIso8601String() : null,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toDetailArray(): array
+    {
+        return [
+            ...$this->toListArray(),
+            'content' => $this->content,
+            'contentEn' => $this->content_en,
         ];
     }
 }

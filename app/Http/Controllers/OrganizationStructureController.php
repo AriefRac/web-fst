@@ -7,6 +7,7 @@ use App\Models\OrgDivision;
 use App\Models\OrgPositionSlot;
 use App\Models\SiteSetting;
 use App\Models\StaffMember;
+use App\Support\ImageOptimizer;
 use App\Models\StudyProgram;
 use App\Support\SortOrderShift;
 use Illuminate\Http\RedirectResponse;
@@ -171,7 +172,7 @@ class OrganizationStructureController extends Controller
 
         if ($request->hasFile('chart_image')) {
             $this->deleteStoredFile($setting->org_chart_image_path);
-            $path = '/storage/'.$request->file('chart_image')->store('struktur/bagan', 'public');
+            $path = ImageOptimizer::storePublic($request->file('chart_image'), 'struktur/bagan', 2000);
             $setting->update(['org_chart_image_path' => $path]);
 
             return back()->with('success', 'Gambar bagan struktur organisasi berhasil diperbarui.');

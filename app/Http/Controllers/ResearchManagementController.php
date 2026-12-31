@@ -6,6 +6,7 @@ use App\Models\Journal;
 use App\Models\Publication;
 use App\Models\StudyProgram;
 use App\Models\User;
+use App\Support\HtmlSanitizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -23,13 +24,9 @@ class ResearchManagementController extends Controller
         if (Schema::hasTable('program_studi') && Schema::hasTable('jurnal') && Schema::hasTable('publikasi')) {
             $programs = StudyProgram::query()
                 ->where('is_active', true)
-                ->with([
-                    'journals' => fn ($q) => $q->where('is_active', true)->orderBy('id'),
-                    'publications' => fn ($q) => $q->where('is_active', true)->orderByDesc('year')->orderByDesc('id'),
-                ])
                 ->orderBy('sort_order')
                 ->orderBy('id')
-                ->get();
+                ->get(['id', 'slug', 'name', 'degree', 'description']);
 
             if ($programs->isNotEmpty()) {
                 $knownSlugs = $programs->pluck('slug')->all();
@@ -46,48 +43,67 @@ class ResearchManagementController extends Controller
                 ])->all();
             }
 
-            $mapped = [];
-            foreach ($programs as $program) {
-                if ($program->journals->isEmpty() && $program->publications->isEmpty()) {
-                    continue;
-                }
+            $selectedProgram = $programs->firstWhere('slug', $prodiKey);
+            if ($selectedProgram !== null) {
+                $journals = Journal::query()
+                    ->where('study_program_id', $selectedProgram->id)
+                    ->where('is_active', true)
+                    ->orderBy('id')
+                    ->get();
 
-                $mapped[$program->slug] = [
-                    'journals' => $program->journals->map(fn (Journal $journal): array => [
-                        'id' => $journal->id,
-                        'name' => $journal->name,
-                        'shortName' => $journal->short_name ?? $journal->name,
-                        'description' => $journal->description ?? '',
-                        'issnOnline' => $journal->issn_online ?? '-',
-                        'issnPrint' => $journal->issn_print,
-                        'sintaRank' => $journal->sinta_rank ?? 'Terakreditasi',
-                        'frequency' => $journal->frequency ?? '2x setahun',
-                        'publisher' => $journal->publisher ?? 'Fakultas Sains dan Teknologi UIN SMH Banten',
-                        'ojsUrl' => $journal->ojs_url ?? '#',
-                        'submissionUrl' => $journal->submission_url ?? $journal->ojs_url ?? '#',
-                        'cover' => $journal->cover ?: '/images/journal-default.webp',
-                        'indexing' => $journal->indexing ?? [],
-                        'chiefEditor' => $journal->chief_editor ?? '-',
-                    ])->all(),
-                    'publications' => $program->publications->map(fn (Publication $pub): array => [
-                        'id' => $pub->id,
-                        'title' => $pub->title,
-                        'authors' => $pub->authors ?? [],
-                        'journalName' => $pub->journal_name,
-                        'year' => $pub->year,
-                        'volume' => $pub->volume ?? '-',
-                        'issue' => $pub->issue ?? '-',
-                        'indexing' => $pub->indexing ?? 'Nasional',
-                        'doi' => $pub->doi ?? '-',
-                        'doiUrl' => $pub->doi_url ?? '#',
-                        'abstract' => $pub->abstract ?? '',
-                        'pdfUrl' => $pub->pdf_url,
-                    ])->all(),
+                $publications = Publication::query()
+                    ->where('study_program_id', $selectedProgram->id)
+                    ->where('is_active', true)
+                    ->orderByDesc('year')
+                    ->orderByDesc('id')
+                    ->get([
+                        'id',
+                        'title',
+                        'authors',
+                        'journal_name',
+                        'year',
+                        'volume',
+                        'issue',
+                        'indexing',
+                        'doi',
+                        'doi_url',
+                        'pdf_url',
+                    ]);
+
+                $dbResearch = [
+                    $selectedProgram->slug => [
+                        'journals' => $journals->map(fn (Journal $journal): array => [
+                            'id' => $journal->id,
+                            'name' => $journal->name,
+                            'shortName' => $journal->short_name ?? $journal->name,
+                            'description' => $journal->description ?? '',
+                            'issnOnline' => $journal->issn_online ?? '-',
+                            'issnPrint' => $journal->issn_print,
+                            'sintaRank' => $journal->sinta_rank ?? 'Terakreditasi',
+                            'frequency' => $journal->frequency ?? '2x setahun',
+                            'publisher' => $journal->publisher ?? 'Fakultas Sains dan Teknologi UIN SMH Banten',
+                            'ojsUrl' => $journal->ojs_url ?? '#',
+                            'submissionUrl' => $journal->submission_url ?? $journal->ojs_url ?? '#',
+                            'cover' => $journal->cover ?: '/images/journal-default.webp',
+                            'indexing' => $journal->indexing ?? [],
+                            'chiefEditor' => $journal->chief_editor ?? '-',
+                        ])->all(),
+                        'publications' => $publications->map(fn (Publication $pub): array => [
+                            'id' => $pub->id,
+                            'title' => $pub->title,
+                            'authors' => $pub->authors ?? [],
+                            'journalName' => $pub->journal_name,
+                            'year' => $pub->year,
+                            'volume' => $pub->volume ?? '-',
+                            'issue' => $pub->issue ?? '-',
+                            'indexing' => $pub->indexing ?? 'Nasional',
+                            'doi' => $pub->doi ?? '-',
+                            'doiUrl' => $pub->doi_url ?? '#',
+                            'abstract' => '',
+                            'pdfUrl' => $pub->pdf_url,
+                        ])->all(),
+                    ],
                 ];
-            }
-
-            if ($mapped !== []) {
-                $dbResearch = $mapped;
             }
         }
 
@@ -181,7 +197,16 @@ class ResearchManagementController extends Controller
             'publisher' => ['nullable', 'string', 'max:255'],
             'ojs_url' => ['nullable', 'url:http,https', 'max:512'],
             'submission_url' => ['nullable', 'url:http,https', 'max:512'],
-            'cover' => ['nullable', 'string', 'max:512'],
+            'cover' => [
+                'nullable',
+                'string',
+                'max:512',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($value !== null && trim((string) $value) !== '' && ! HtmlSanitizer::isSafeUrl((string) $value, allowRelativePath: true)) {
+                        $fail('Sampul jurnal harus berupa jalur internal (/) atau URL http/https yang valid.');
+                    }
+                },
+            ],
             'indexing' => ['nullable', 'array'],
             'indexing.*' => ['required', 'string', 'max:100'],
             'chief_editor' => ['nullable', 'string', 'max:255'],
@@ -219,7 +244,16 @@ class ResearchManagementController extends Controller
             'publisher' => ['nullable', 'string', 'max:255'],
             'ojs_url' => ['nullable', 'url:http,https', 'max:512'],
             'submission_url' => ['nullable', 'url:http,https', 'max:512'],
-            'cover' => ['nullable', 'string', 'max:512'],
+            'cover' => [
+                'nullable',
+                'string',
+                'max:512',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($value !== null && trim((string) $value) !== '' && ! HtmlSanitizer::isSafeUrl((string) $value, allowRelativePath: true)) {
+                        $fail('Sampul jurnal harus berupa jalur internal (/) atau URL http/https yang valid.');
+                    }
+                },
+            ],
             'indexing' => ['nullable', 'array'],
             'indexing.*' => ['required', 'string', 'max:100'],
             'chief_editor' => ['nullable', 'string', 'max:255'],

@@ -6,6 +6,7 @@ use App\Models\Lecturer;
 use App\Models\OrgPositionSlot;
 use App\Models\StaffMember;
 use App\Models\StudyProgram;
+use App\Support\ImageOptimizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -317,9 +318,7 @@ class HumanResourceController extends Controller
             return null;
         }
 
-        $path = $request->file($field)->store($dir, 'public');
-
-        return '/storage/'.$path;
+        return ImageOptimizer::storePublic($request->file($field), $dir, 800);
     }
 
     private function deleteStoredFile(?string $path): void

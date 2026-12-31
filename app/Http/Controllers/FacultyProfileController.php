@@ -8,6 +8,8 @@ use App\Models\FacilityFloorPlan;
 use App\Models\Lecturer;
 use App\Models\Partner;
 use App\Models\SiteSetting;
+use App\Support\HtmlSanitizer;
+use App\Support\ImageOptimizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -53,17 +55,13 @@ class FacultyProfileController extends Controller
         $facilities = null;
 
         if (Schema::hasTable('fasilitas')) {
-            $rows = Facility::query()
+            $facilities = Facility::query()
                 ->where('is_active', true)
                 ->orderBy('sort_order')
                 ->orderBy('id')
-                ->get();
-
-            if ($rows->isNotEmpty()) {
-                $facilities = $rows
-                    ->map(fn (Facility $item): array => $item->toPublicArray())
-                    ->all();
-            }
+                ->get()
+                ->map(fn (Facility $item): array => $item->toPublicArray())
+                ->all();
         }
 
         $floorPlans = Schema::hasTable('denah_fasilitas')
@@ -312,7 +310,16 @@ class FacultyProfileController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:200'],
             'website_url' => ['nullable', 'url:http,https', 'max:512'],
-            'logo_path' => ['nullable', 'string', 'max:512'],
+            'logo_path' => [
+                'nullable',
+                'string',
+                'max:512',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($value !== null && trim((string) $value) !== '' && ! HtmlSanitizer::isSafeUrl((string) $value, allowRelativePath: true)) {
+                        $fail('Path logo mitra harus berupa jalur internal (/) atau URL http/https yang valid.');
+                    }
+                },
+            ],
             'logo_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],
@@ -323,7 +330,7 @@ class FacultyProfileController extends Controller
 
         $logoPath = ($validated['logo_path'] ?? '') ?: null;
         if ($request->hasFile('logo_file')) {
-            $logoPath = '/storage/'.$request->file('logo_file')->store('mitra', 'public');
+            $logoPath = ImageOptimizer::storePublic($request->file('logo_file'), 'mitra', 600);
         }
 
         if (! $logoPath) {
@@ -346,7 +353,16 @@ class FacultyProfileController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:200'],
             'website_url' => ['nullable', 'url:http,https', 'max:512'],
-            'logo_path' => ['nullable', 'string', 'max:512'],
+            'logo_path' => [
+                'nullable',
+                'string',
+                'max:512',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($value !== null && trim((string) $value) !== '' && ! HtmlSanitizer::isSafeUrl((string) $value, allowRelativePath: true)) {
+                        $fail('Path logo mitra harus berupa jalur internal (/) atau URL http/https yang valid.');
+                    }
+                },
+            ],
             'logo_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],
@@ -364,7 +380,7 @@ class FacultyProfileController extends Controller
 
         if ($request->hasFile('logo_file')) {
             $this->deleteStoredFile($partner->logo_path);
-            $data['logo_path'] = '/storage/'.$request->file('logo_file')->store('mitra', 'public');
+            $data['logo_path'] = ImageOptimizer::storePublic($request->file('logo_file'), 'mitra', 600);
         } elseif (! empty($validated['logo_path']) && $validated['logo_path'] !== $partner->logo_path) {
             $this->deleteStoredFile($partner->logo_path);
             $data['logo_path'] = $validated['logo_path'];
@@ -389,7 +405,7 @@ class FacultyProfileController extends Controller
         $imagePath = ($validated['image_path'] ?? '') ?: null;
 
         if ($request->hasFile('image_file')) {
-            $imagePath = '/storage/'.$request->file('image_file')->store('fasilitas', 'public');
+            $imagePath = ImageOptimizer::storePublic($request->file('image_file'), 'fasilitas', 1400);
         }
 
         Facility::query()->create([
@@ -418,7 +434,7 @@ class FacultyProfileController extends Controller
 
         if ($request->hasFile('image_file')) {
             $this->deleteStoredFile($facility->image_path);
-            $data['image_path'] = '/storage/'.$request->file('image_file')->store('fasilitas', 'public');
+            $data['image_path'] = ImageOptimizer::storePublic($request->file('image_file'), 'fasilitas', 1400);
         } elseif (! empty($validated['image_path']) && $validated['image_path'] !== $facility->image_path) {
             $this->deleteStoredFile($facility->image_path);
             $data['image_path'] = $validated['image_path'];
@@ -443,7 +459,7 @@ class FacultyProfileController extends Controller
 
         $imagePath = ($validated['image_path'] ?? '') ?: null;
         if ($request->hasFile('image_file')) {
-            $imagePath = '/storage/'.$request->file('image_file')->store('denah', 'public');
+            $imagePath = ImageOptimizer::storePublic($request->file('image_file'), 'denah', 2000);
         }
 
         if (! $imagePath) {
@@ -474,7 +490,7 @@ class FacultyProfileController extends Controller
 
         if ($request->hasFile('image_file')) {
             $this->deleteStoredFile($facilityFloorPlan->image_path);
-            $data['image_path'] = '/storage/'.$request->file('image_file')->store('denah', 'public');
+            $data['image_path'] = ImageOptimizer::storePublic($request->file('image_file'), 'denah', 2000);
         } elseif (! empty($validated['image_path']) && $validated['image_path'] !== $facilityFloorPlan->image_path) {
             $this->deleteStoredFile($facilityFloorPlan->image_path);
             $data['image_path'] = $validated['image_path'];

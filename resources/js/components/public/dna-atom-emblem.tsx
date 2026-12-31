@@ -36,12 +36,26 @@ export function DnaAtomEmblem({
         ).matches;
 
         let disposed = false;
+        let initialized = false;
         let rafId = 0;
+        let visibilityObserver: ResizeObserver | null = null;
         let resizeObserver: ResizeObserver | null = null;
         let intersectionObserver: IntersectionObserver | null = null;
         let cleanupScene: (() => void) | null = null;
 
-        void import('three').then((THREE) => {
+        const initScene = () => {
+            if (initialized || disposed || !stageRef.current) {
+                return;
+            }
+            const rect = container.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) {
+                return;
+            }
+            initialized = true;
+            visibilityObserver?.disconnect();
+            visibilityObserver = null;
+
+            void import('three').then((THREE) => {
             if (disposed || !stageRef.current) {
                 return;
             }
@@ -476,10 +490,23 @@ export function DnaAtomEmblem({
                     container.removeChild(renderer.domElement);
                 }
             };
-        });
+            });
+        };
+
+        // Hanya unduh `three` & inisialisasi WebGL jika container benar-benar tampil (tidak `hidden` di HP)
+        const initialRect = container.getBoundingClientRect();
+        if (initialRect.width > 0 && initialRect.height > 0) {
+            initScene();
+        } else {
+            visibilityObserver = new ResizeObserver(() => {
+                initScene();
+            });
+            visibilityObserver.observe(container);
+        }
 
         return () => {
             disposed = true;
+            visibilityObserver?.disconnect();
             cleanupScene?.();
         };
     }, []);

@@ -2,7 +2,9 @@ import { Head, router, useForm } from '@inertiajs/react';
 import {
     Bold,
     CheckCircle2,
+    ExternalLink,
     Italic,
+    Lock,
     Pencil,
     Pin,
     PinOff,
@@ -18,6 +20,7 @@ import {
     type CmsCategoryItem,
 } from '@/components/cms/category-manager-dialog';
 import { CurrentImagePreview } from '@/components/cms/current-asset-preview';
+import { convertImageToWebp } from '@/lib/image-upload';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -54,6 +57,8 @@ type CmsPost = {
         | 'terbit'
         | 'ditolak';
     statusLabel: string;
+    submittedAt: string | null;
+    autoPublishAt: string | null;
     reviewNotes: string | null;
     isHeadline: boolean;
     headlineDurationDays: number | null;
@@ -245,7 +250,9 @@ export default function NewsCmsPage({
         thumbnail_file: null as File | null,
         author_name: '',
         program_studi_id: '',
-        status: (canManageNews ? 'terbit' : 'draft') as CmsPost['status'],
+        status: (canManageNews
+            ? 'terbit'
+            : 'menunggu_tinjauan') as CmsPost['status'],
         is_headline: false,
         headline_duration_days: pinDurations[1] ?? 7,
     });
@@ -288,7 +295,7 @@ export default function NewsCmsPage({
             thumbnail_file: null,
             author_name: '',
             program_studi_id: '',
-            status: canManageNews ? 'terbit' : 'draft',
+            status: canManageNews ? 'terbit' : 'menunggu_tinjauan',
             is_headline: false,
             headline_duration_days: pinDurations[1] ?? 7,
         });
@@ -308,7 +315,10 @@ export default function NewsCmsPage({
             program_studi_id: post.programStudiId
                 ? String(post.programStudiId)
                 : '',
-            status: post.status,
+            status:
+                !canManageNews && post.status === 'perlu_revisi'
+                    ? 'menunggu_tinjauan'
+                    : post.status,
             is_headline: post.isHeadline,
             headline_duration_days:
                 post.headlineDurationDays ?? pinDurations[1] ?? 7,
@@ -527,16 +537,32 @@ export default function NewsCmsPage({
                                                                 : ''}
                                                         </span>
                                                     )}
-                                                    {post.reviewNotes &&
-                                                        post.status !==
-                                                            'terbit' && (
-                                                            <p className="mt-1 text-xs text-orange-700 dark:text-orange-300">
-                                                                Catatan:{' '}
-                                                                {
-                                                                    post.reviewNotes
-                                                                }
+                                                    {post.status ===
+                                                        'menunggu_tinjauan' &&
+                                                        post.autoPublishAt && (
+                                                            <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">
+                                                                Otomatis terbit
+                                                                bila belum
+                                                                ditinjau s.d.{' '}
+                                                                {formatDate(
+                                                                    post.autoPublishAt,
+                                                                    'id',
+                                                                )}
                                                             </p>
                                                         )}
+                                                    {post.reviewNotes && (
+                                                        <p
+                                                            className={`mt-1 text-xs ${
+                                                                post.status ===
+                                                                'terbit'
+                                                                    ? 'text-emerald-700 dark:text-emerald-300'
+                                                                    : 'text-orange-700 dark:text-orange-300'
+                                                            }`}
+                                                        >
+                                                            Catatan Humas:{' '}
+                                                            {post.reviewNotes}
+                                                        </p>
+                                                    )}
                                                 </div>
                                             </div>
                                         </td>
@@ -655,29 +681,74 @@ export default function NewsCmsPage({
                                                             Ajukan
                                                         </Button>
                                                     )}
-                                                <Button
-                                                    type="button"
-                                                    size="icon"
-                                                    variant="ghost"
-                                                    onClick={() =>
-                                                        openEdit(post)
-                                                    }
-                                                    aria-label={`Ubah ${post.title}`}
-                                                >
-                                                    <Pencil className="size-4" />
-                                                </Button>
-                                                <Button
-                                                    type="button"
-                                                    size="icon"
-                                                    variant="ghost"
-                                                    onClick={() =>
-                                                        setDeleteTarget(post)
-                                                    }
-                                                    aria-label={`Hapus ${post.title}`}
-                                                    className="text-destructive hover:text-destructive"
-                                                >
-                                                    <Trash2 className="size-4" />
-                                                </Button>
+                                                {canManageNews ||
+                                                post.status === 'draft' ||
+                                                post.status ===
+                                                    'perlu_revisi' ? (
+                                                    <>
+                                                        <Button
+                                                            type="button"
+                                                            size="icon"
+                                                            variant="ghost"
+                                                            onClick={() =>
+                                                                openEdit(post)
+                                                            }
+                                                            aria-label={`Ubah ${post.title}`}
+                                                        >
+                                                            <Pencil className="size-4" />
+                                                        </Button>
+                                                        <Button
+                                                            type="button"
+                                                            size="icon"
+                                                            variant="ghost"
+                                                            onClick={() =>
+                                                                setDeleteTarget(
+                                                                    post,
+                                                                )
+                                                            }
+                                                            aria-label={`Hapus ${post.title}`}
+                                                            className="text-destructive hover:text-destructive"
+                                                        >
+                                                            <Trash2 className="size-4" />
+                                                        </Button>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        {post.status ===
+                                                            'terbit' && (
+                                                            <Button
+                                                                type="button"
+                                                                size="icon"
+                                                                variant="ghost"
+                                                                asChild
+                                                                title="Lihat berita terbit"
+                                                                aria-label={`Lihat ${post.title}`}
+                                                            >
+                                                                <a
+                                                                    href={`/berita/${post.slug}`}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                >
+                                                                    <ExternalLink className="size-4" />
+                                                                </a>
+                                                            </Button>
+                                                        )}
+                                                        <span
+                                                            title={
+                                                                post.status ===
+                                                                'terbit'
+                                                                    ? 'Berita sudah terbit dan terkunci. Hubungi Admin Humas untuk perubahan atau penghapusan.'
+                                                                    : post.status ===
+                                                                        'menunggu_tinjauan'
+                                                                      ? 'Berita sedang ditinjau Admin Humas sehingga belum dapat diubah.'
+                                                                      : 'Berita yang ditolak tidak dapat diubah atau dihapus.'
+                                                            }
+                                                            className="inline-flex size-9 items-center justify-center text-muted-foreground/70"
+                                                        >
+                                                            <Lock className="size-4" />
+                                                        </span>
+                                                    </>
+                                                )}
                                             </div>
                                         </td>
                                     </tr>
@@ -806,13 +877,16 @@ export default function NewsCmsPage({
                                 id="news-thumb-file"
                                 type="file"
                                 accept="image/jpeg,image/png,image/webp"
-                                onChange={(e) =>
+                                onChange={async (e) => {
+                                    const file = await convertImageToWebp(
+                                        e.target.files?.[0] ?? null,
+                                        1600,
+                                    );
                                     setFormState((prev) => ({
                                         ...prev,
-                                        thumbnail_file:
-                                            e.target.files?.[0] ?? null,
-                                    }))
-                                }
+                                        thumbnail_file: file,
+                                    }));
+                                }}
                             />
                             <InputError message={formErrors.thumbnail_file} />
                             <CurrentImagePreview
@@ -852,10 +926,10 @@ export default function NewsCmsPage({
                                         </>
                                     ) : (
                                         <>
-                                            <option value="draft">Draft</option>
                                             <option value="menunggu_tinjauan">
                                                 Ajukan ke Admin Humas
                                             </option>
+                                            <option value="draft">Draft</option>
                                         </>
                                     )}
                                 </select>

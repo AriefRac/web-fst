@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Support\SiteCache;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 
 class ActiveVisitor extends Model
@@ -53,7 +55,13 @@ class ActiveVisitor extends Model
             ['last_seen_at'],
         );
 
-        return static::query()->count();
+        $count = static::query()
+            ->where('last_seen_at', '>=', $cutoff)
+            ->count();
+
+        Cache::put(SiteCache::ONLINE_VISITORS_KEY, $count, 15);
+
+        return $count;
     }
 
     public static function countOnline(): int
@@ -67,6 +75,15 @@ class ActiveVisitor extends Model
         return static::query()
             ->where('last_seen_at', '>=', $cutoff)
             ->count();
+    }
+
+    public static function countOnlineCached(): int
+    {
+        return (int) Cache::remember(
+            SiteCache::ONLINE_VISITORS_KEY,
+            15,
+            static fn (): int => static::countOnline(),
+        );
     }
 }
 

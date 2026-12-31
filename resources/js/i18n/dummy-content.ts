@@ -1,9 +1,3 @@
-import {
-    announcements as dummyAnnouncements,
-    latestPosts as dummyLatestPosts,
-    scholarships as dummyScholarships,
-    upcomingEvents as dummyUpcomingEvents,
-} from '@/data/dummy';
 import type { Language } from '@/hooks/use-language';
 import {
     translateAccreditation,
@@ -59,48 +53,8 @@ export function localizeBanner(banner: Banner, lang: Language): Banner {
     };
 }
 
-const postSummaryEn: Record<number, { title: string; excerpt: string }> = {
-    9: {
-        title: 'Faculty of Science and Technology Inaugurates Smart Integrated Research Center for Digital Innovation',
-        excerpt:
-            'A state-of-the-art integrated research center officially operates to accelerate multidisciplinary collaboration, high-performance computing, and applied science research.',
-    },
-    1: {
-        title: 'Faculty Students Win 1st Place in National Innovation Competition 2026',
-        excerpt:
-            'A four-student team outperformed 120 teams nationwide with an IoT-based water quality monitoring system prototype.',
-    },
-    2: {
-        title: 'Public Lecture with Digital Industry Practitioners',
-        excerpt:
-            'Hundreds of students attended a public lecture on career trends in the artificial intelligence era.',
-    },
-    3: {
-        title: 'Faculty Establishes Partnerships with Three Partner Universities',
-        excerpt:
-            'Memorandum of Understanding signing covers student exchange programs and joint research initiatives.',
-    },
-    4: {
-        title: 'Community Service in Partner Village Continues',
-        excerpt:
-            'Lecturers and students provide digital literacy training for village MSME entrepreneurs.',
-    },
-};
-
-function matchesDummyTitle(
-    list: readonly { id: number; title: string }[],
-    id: number,
-    title: string,
-): boolean {
-    return list.some((item) => item.id === id && item.title === title);
-}
-
 export function hasStaticPostSummaryTranslation(post: PostSummary): boolean {
-    return Boolean(
-        post.titleEn ||
-            (postSummaryEn[post.id] &&
-                matchesDummyTitle(dummyLatestPosts, post.id, post.title)),
-    );
+    return Boolean(post.titleEn && post.excerptEn);
 }
 
 export function localizePostSummary(
@@ -108,31 +62,17 @@ export function localizePostSummary(
     lang: Language,
 ): PostSummary {
     if (lang !== 'en') return post;
-    const tr = matchesDummyTitle(dummyLatestPosts, post.id, post.title)
-        ? postSummaryEn[post.id]
-        : undefined;
     return {
         ...post,
-        title: post.titleEn || tr?.title || post.title,
-        excerpt: post.excerptEn || tr?.excerpt || post.excerpt,
+        title: post.titleEn || post.title,
+        excerpt: post.excerptEn || post.excerpt,
     };
 }
-
-const announcementSummaryEn: Record<number, string> = {
-    1: 'Extension of Even Semester Course Registration (KRS) Deadline',
-    2: 'Opening of Merit Scholarship Registration for 2027',
-    3: 'Odd Semester Final Examination Schedule 2026/2027',
-    4: 'Laboratory Assistant Recruitment',
-};
 
 export function hasStaticAnnouncementSummaryTranslation(
     item: AnnouncementSummary,
 ): boolean {
-    return Boolean(
-        item.titleEn ||
-            (announcementSummaryEn[item.id] &&
-                matchesDummyTitle(dummyAnnouncements, item.id, item.title)),
-    );
+    return Boolean(item.titleEn);
 }
 
 export function localizeAnnouncementSummary(
@@ -140,36 +80,14 @@ export function localizeAnnouncementSummary(
     lang: Language,
 ): AnnouncementSummary {
     if (lang !== 'en') return item;
-    const tr = matchesDummyTitle(dummyAnnouncements, item.id, item.title)
-        ? announcementSummaryEn[item.id]
-        : undefined;
     return {
         ...item,
-        title: item.titleEn || tr || item.title,
+        title: item.titleEn || item.title,
     };
 }
 
-const eventSummaryEn: Record<number, { title: string; venue?: string }> = {
-    1: {
-        title: 'National Seminar on Technology & Society',
-        venue: 'Main Hall 3rd Floor',
-    },
-    2: {
-        title: 'Scientific Article Writing Workshop',
-        venue: 'Zoom Meeting',
-    },
-    3: {
-        title: 'December 2026 Graduation Ceremony (Yudisium)',
-        venue: 'Multipurpose Hall',
-    },
-};
-
 export function hasStaticEventSummaryTranslation(event: EventSummary): boolean {
-    return Boolean(
-        event.titleEn ||
-            (eventSummaryEn[event.id] &&
-                matchesDummyTitle(dummyUpcomingEvents, event.id, event.title)),
-    );
+    return Boolean(event.titleEn);
 }
 
 export function localizeEventSummary(
@@ -177,13 +95,10 @@ export function localizeEventSummary(
     lang: Language,
 ): EventSummary {
     if (lang !== 'en') return event;
-    const tr = matchesDummyTitle(dummyUpcomingEvents, event.id, event.title)
-        ? eventSummaryEn[event.id]
-        : undefined;
     return {
         ...event,
-        title: event.titleEn || tr?.title || event.title,
-        venue: event.venueEn ?? tr?.venue ?? event.venue,
+        title: event.titleEn || event.title,
+        venue: event.venueEn ?? event.venue,
     };
 }
 
@@ -224,46 +139,10 @@ export function localizeAccreditation(
     };
 }
 
-const scholarshipEn: Record<
-    number,
-    { title: string; provider?: string; shortDescription: string }
-> = {
-    1: {
-        title: 'KIP Kuliah Merdeka Scholarship 2026',
-        shortDescription:
-            'Full tuition fee (UKT) coverage and semester living allowances for high-achieving new students from underprivileged families.',
-    },
-    2: {
-        title: 'Bank Indonesia Scholarship (GenBI) 2026',
-        shortDescription:
-            'Scholarship and leadership development program for high-achieving active undergraduate FST students to join the Generasi Baru Indonesia community.',
-    },
-    3: {
-        title: 'Cendekia BAZNAS Scholarship (BCB)',
-        shortDescription:
-            'Tuition subsidy and personal development mentoring for 5th-semester active students across science and technology programs committed to research and community service.',
-    },
-    4: {
-        title: 'Academic Achievement & Tahfidz Scholarship UIN SMH Banten',
-        shortDescription:
-            "Up to 100% tuition fee waiver for FST students who win national science/technology competitions or memorize at least 10 juz of the Qur'an.",
-    },
-    5: {
-        title: 'Industry Partner Research & Science-Tech Innovation Scholarship',
-        provider: 'Banten Industry Partner Consortium',
-        shortDescription:
-            'Final-year thesis funding and tuition assistance for senior students conducting research in renewable energy, biotechnology, materials, or AI.',
-    },
-};
-
 export function hasStaticScholarshipTranslation(
     item: ScholarshipSummary,
 ): boolean {
-    return Boolean(
-        item.titleEn ||
-            (scholarshipEn[item.id] &&
-                matchesDummyTitle(dummyScholarships, item.id, item.title)),
-    );
+    return Boolean(item.titleEn && item.shortDescriptionEn);
 }
 
 export function localizeScholarship(
@@ -271,17 +150,11 @@ export function localizeScholarship(
     lang: Language,
 ): ScholarshipSummary {
     if (lang !== 'en') return item;
-    const tr = matchesDummyTitle(dummyScholarships, item.id, item.title)
-        ? scholarshipEn[item.id]
-        : undefined;
     return {
         ...item,
-        title: item.titleEn || tr?.title || item.title,
-        provider: item.providerEn ?? tr?.provider ?? item.provider,
-        shortDescription:
-            item.shortDescriptionEn ||
-            tr?.shortDescription ||
-            item.shortDescription,
+        title: item.titleEn || item.title,
+        provider: item.providerEn ?? item.provider,
+        shortDescription: item.shortDescriptionEn || item.shortDescription,
     };
 }
 
@@ -295,107 +168,18 @@ export function translateScholarshipStatus(
     return 'Closed';
 }
 
-const sekilasFstEn: SekilasFstContent = {
-    historyTitle:
-        'History of the Faculty of Science and Technology, UIN Sultan Maulana Hasanuddin Banten',
-    historyParagraphs: [
-        'The establishment of the Faculty of Science began with Presidential Regulation Number 39 of 2017 concerning UIN Sultan Maulana Hasanuddin Banten, which mandated an expansion of academic disciplines—no longer limited to Islamic and social sciences, but also carrying the responsibility to develop general sciences. This mandate was later formalized through Minister of Religious Affairs Regulation Number 39 of 2019 on organizational structure and governance changes at UIN Sultan Maulana Hasanuddin Banten, marking the official founding of the Faculty of Science.',
-        'Well before the faculty was formally established, its foundation began when the Physics and Biology Study Programs obtained operational permits on December 27, 2018 under Decree of the Minister of Research, Technology, and Higher Education No. 1177/KPT/I/2018, and immediately opened new student admissions for the 2019–2020 academic year under the Faculty of Tarbiyah and Teacher Training. The inaugural leadership of the Faculty of Science was officially appointed through Rector Decree No. 169/Un.17/B.III.2/KP.07.6/02/2020 dated February 5, 2020 with Dr. Hidayatullah, M.Pd. as Dean, accompanied by Dr. Asep Saefurrohman, M.Si. as Vice Dean for Academic and Student Affairs and Dr. Hj. Fitri Hilmiyati, M.Ed. as Vice Dean for General Administration, Planning, and Finance.',
-        'Entering the 2021–2025 period, leadership transitioned under Rector Decree of UIN Sultan Maulana Hasanuddin Banten No. 874/Un.17/BA.III.2/KP.07.6/08/2021. During this term, the Faculty of Science was led by Dr. Asep Saefurohman, M.Si. as Dean together with Dr. Eko Wahyu Wibowo, M.M. as Vice Dean for Academic and Student Affairs and Dr. Shobri, S.Kom., M.M. as Vice Dean for General Administration, Planning, and Finance.',
-        'A major expansion milestone occurred in 2023 when the Faculty of Science obtained operational permits for three new study programs simultaneously: Informatics, Mathematics, and Chemistry. Their addition brought the total number of study programs under the Faculty of Science to five programs continuously advancing toward excellent accreditation.',
-        'Following the Rector transition in 2025, the leadership of the Faculty of Science was renewed through Rector Decree of UIN Sultan Maulana Hasanuddin Banten No. 383/Un.17/BA.III.2/KP.07.6/8/2025. The faculty is now led once again by Prof. Dr. Hidayatullah, M.Pd. as Dean, alongside Dr. Eko Wahyu Wibowo, M.M. as Vice Dean for Academic and Student Affairs and Dr. Aan Anshori, M.Kom. as Vice Dean for General Administration, Planning, and Finance.',
-    ],
-    timeline: [
-        {
-            year: '2017',
-            title: 'Mandate to expand scientific disciplines at UIN SMH Banten (Presidential Reg. No. 39/2017)',
-        },
-        {
-            year: '2018',
-            title: 'Operational permits for Physics & Biology Study Programs (December 27, 2018)',
-        },
-        {
-            year: '2019',
-            title: 'Establishment of Faculty of Science (PMA No. 39/2019) & inaugural admissions',
-        },
-        {
-            year: '2020',
-            title: 'Inauguration of first Faculty of Science leadership (February 5, 2020)',
-        },
-        {
-            year: '2021',
-            title: 'Leadership term 2021–2025 (Rector Decree No. 874/2021)',
-        },
-        {
-            year: '2023',
-            title: 'Addition of 3 new programs: Informatics, Mathematics & Chemistry',
-        },
-        {
-            year: '2025',
-            title: 'Faculty leadership renewal (Rector Decree No. 383/2025)',
-        },
-    ],
-    vision: 'To Become an Excellent and Character-Driven Faculty of Science and Technology in Advancing Science and Technology Disciplines.',
-    missions: [
-        'Conducting academic and non-academic education professionally.',
-        'Conducting innovative and integrative research in science and technology.',
-        'Delivering community service in science and technology aligned with Islamic values and civilization.',
-        'Building productive and sustainable partnerships.',
-        'Implementing good and accountable university governance.',
-    ],
-    objectives: [
-        'Producing excellent graduates in science and technology integrated with Islamic values, quality, and global insight.',
-        'Carrying out innovative and integrative research in science and technology integrated with Islamic values and quality.',
-        'Executing community service through science and technology transformation integrated with Islamic values.',
-        'Realizing productive and sustainable cooperation with domestic and international institutions in implementing the Three Pillars of Higher Education.',
-        'Realizing good university governance.',
-    ],
-    strategicTargets: [
-        'Graduates who are competitive and resilient in the fields of science and technology.',
-        'National accreditation with excellent status, as well as preparation for international accreditation.',
-        'Global/international quality education: strengthening the academic atmosphere to produce competitive, character-driven, dignified, pioneering graduates with integrity.',
-        'Research and community service strengthening the Faculty of Science at UIN SMH Banten in supporting UIN SMH Banten to excel in globally oriented scientific integration.',
-        'Industry collaboration: enhancing the pioneering role of the Faculty of Science at UIN SMH Banten in making its best contribution to the nation and state.',
-        'Islamic and modern/innovative management in educational governance through Kampus Merdeka.',
-        'Improving the effectiveness of organizational systems and operations and institutional service capacity.',
-        'Productive resources: enhancing human resource productivity capable of contributing nationally and internationally, strengthening facilities and infrastructure, and expanding funding sources and capacity.',
-    ],
-};
-
 export function localizeSekilasFst(
     content: SekilasFstContent,
-    lang: Language,
+    _lang: Language,
 ): SekilasFstContent {
-    return lang === 'en' ? sekilasFstEn : content;
+    return content;
 }
-
-const alumniMessageEn: Record<number, string> = {
-    1: 'Studying in Informatics at FST UIN Banten gave me a strong foundation in software engineering as well as professional ethics. Collaborative project assignments and lecturer mentoring prepared me to jump straight into the tech industry.',
-    2: 'Field practicums and conservation research in Biology at FST were truly memorable. Lecturers were always open to discussions and guided students all the way to publishing their thesis research.',
-    3: 'The academic environment in Physics at FST encouraged us to think critically and experimentally. Instrumentation facilities and advisor support helped me complete my renewable energy research on time.',
-    4: 'Studying Mathematics trained problem-solving logic that is invaluable in the workplace, especially in data analysis and actuarial science. The close-knit atmosphere at FST made my studies warm and supportive.',
-    5: 'Analytical chemistry practicums and natural product research at FST sharpened both my precision and independence in the laboratory. The Islamic values integrated into coursework remain a personal character guide I always carry.',
-    6: 'Through research communities and student innovation competitions at FST, I learned to work in multidisciplinary teams. This campus provides broad space for students to innovate and hone leadership skills.',
-    7: 'During my Biology studies, I not only learned theory in class but also took part directly in food biotechnology community service. Those experiences shaped my social awareness.',
-    8: 'Courses in geophysics and disaster mitigation in the Physics program broadened my perspective on how science serves the Banten community. Intensive mentoring from lecturers greatly helped prepare my career.',
-    9: 'Statistics and computational modeling courses in Mathematics at FST are highly relevant to current industry needs. Thank you to all lecturers and staff who always supported our studies.',
-    10: 'Biochemistry research and halal analysis studies were the most valuable experiences during my time in Chemistry at FST. May FST UIN SMH Banten continue producing excellent, professional, and principled graduates.',
-    11: 'An Informatics curriculum adaptive to artificial intelligence and cybersecurity made me confident facing job recruitment. Campus support for product-oriented final projects was remarkable.',
-    12: 'Four years at FST taught the balance between scientific rigor and noble character. Camaraderie with student association peers and lab assistants became unforgettable memories.',
-    13: 'Becoming a lab assistant in Physics at FST trained my scientific communication and time management skills. The electronics and sensor knowledge I studied is directly applicable in my workplace today.',
-    14: 'Classroom discussions in Mathematics felt lively and sparked curiosity. I am proud to be part of the Faculty of Science and Technology family at UIN Sultan Maulana Hasanuddin Banten.',
-    15: 'Laboratory standards discipline and scientific writing culture instilled in Chemistry became my main foundation for pursuing graduate studies. May FST continue to thrive and excel globally.',
-};
 
 export function localizeAlumniTestimonial(
     item: AlumniTestimonial,
-    lang: Language,
+    _lang: Language,
 ): AlumniTestimonial {
-    if (lang !== 'en') return item;
-    return {
-        ...item,
-        message: alumniMessageEn[item.id] ?? item.message,
-    };
+    return item;
 }
 
 const orgDivisionEn: Record<string, { name: string; taskDescription: string }> =

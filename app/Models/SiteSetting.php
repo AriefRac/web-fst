@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\SiteCache;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -67,6 +68,17 @@ use Illuminate\Support\Facades\Schema;
 class SiteSetting extends Model
 {
     protected $table = 'pengaturan_situs';
+
+    protected static function booted(): void
+    {
+        static::saved(static function (): void {
+            SiteCache::forgetSiteSettings();
+        });
+
+        static::deleted(static function (): void {
+            SiteCache::forgetSiteSettings();
+        });
+    }
 
     /**
      * @return array<string, string>

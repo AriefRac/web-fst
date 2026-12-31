@@ -2,6 +2,7 @@ import { Head, router } from '@inertiajs/react';
 import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { CurrentImagePreview } from '@/components/cms/current-asset-preview';
+import { convertImageToWebp } from '@/lib/image-upload';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -362,13 +363,17 @@ export default function AlumniCmsPage({ testimonials, studyPrograms }: Props) {
                                 id="al-photo"
                                 type="file"
                                 accept="image/jpeg,image/png,image/webp"
-                                onChange={(e) =>
+                                onChange={async (e) => {
+                                    const file = await convertImageToWebp(
+                                        e.target.files?.[0] ?? null,
+                                        800,
+                                    );
                                     setFormState((p) => ({
                                         ...p,
-                                        photo_file: e.target.files?.[0] ?? null,
+                                        photo_file: file,
                                         remove_photo: false,
-                                    }))
-                                }
+                                    }));
+                                }}
                             />
                             <InputError message={errors.photo_file} />
                             <CurrentImagePreview

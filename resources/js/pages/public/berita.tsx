@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import {
     ArrowRight,
     Calendar,
@@ -12,6 +12,10 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Reveal } from '@/components/motion/reveal';
+import {
+    ServerPagination,
+    type ServerPaginationMeta,
+} from '@/components/public/server-pagination';
 import { allPosts, categories, type PostDetail } from '@/data/news';
 import { useLanguage } from '@/hooks/use-language';
 import { getFacultyName, translateCategory } from '@/i18n/core';
@@ -23,14 +27,26 @@ const POSTS_PER_PAGE = 6;
 type BeritaProps = {
     posts?: PostDetail[] | null;
     headlineId?: number | null;
+    categories?: string[] | null;
+    filters?: { q?: string; kategori?: string } | null;
+    pagination?: ServerPaginationMeta | null;
 };
 
-export default function Berita({ posts, headlineId }: BeritaProps) {
+export default function Berita({
+    posts,
+    headlineId,
+    categories: dbCategories,
+    filters,
+    pagination,
+}: BeritaProps) {
     const sourcePosts = posts ?? allPosts;
+    const isServerPaginated = Boolean(pagination && pagination.lastPage > 1);
     const { language, t } = useLanguage();
     const facultyName = getFacultyName(language);
-    const [search, setSearch] = useState('');
-    const [activeCategory, setActiveCategory] = useState<string>('Semua');
+    const [search, setSearch] = useState(filters?.q ?? '');
+    const [activeCategory, setActiveCategory] = useState<string>(
+        filters?.kategori || 'Semua',
+    );
     const [page, setPage] = useState(1);
 
     const dynamicCategories = useMemo(
@@ -38,7 +54,23 @@ export default function Berita({ posts, headlineId }: BeritaProps) {
         [sourcePosts],
     );
     const activeCategoriesList =
-        sourcePosts === allPosts ? categories : dynamicCategories;
+        dbCategories && dbCategories.length > 0
+            ? dbCategories
+            : sourcePosts === allPosts
+              ? categories
+              : dynamicCategories;
+
+    function visitServer(next: { q?: string; kategori?: string; page?: number }) {
+        const params: Record<string, string | number> = {};
+        if (next.q && next.q.trim() !== '') params.q = next.q.trim();
+        if (next.kategori && next.kategori !== 'Semua') params.kategori = next.kategori;
+        if (next.page && next.page > 1) params.page = next.page;
+        router.get('/berita', params, {
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+        });
+    }
 
     const localizedAll = useLocalizedPosts(sourcePosts, language);
 
@@ -75,7 +107,9 @@ export default function Berita({ posts, headlineId }: BeritaProps) {
         });
     }, [activeCategory, language, search, sortedPosts]);
 
-    const isSearching = search.trim().length > 0;
+    const isSearching =
+        search.trim().length > 0 ||
+        (isServerPaginated && (pagination?.currentPage ?? 1) > 1);
 
     // Pembagian konten berita:
     // 1. Berita Utama: berita ter-pin aktif (jika ada & lolos filter) atau item terbaru
@@ -111,18 +145,22 @@ export default function Berita({ posts, headlineId }: BeritaProps) {
     const listToPaginate = isSearching
         ? filtered.map((item) => item.localized)
         : otherPosts;
-    const totalPages = Math.max(
-        1,
-        Math.ceil(listToPaginate.length / POSTS_PER_PAGE),
-    );
-    const paginatedPosts = listToPaginate.slice(
-        (page - 1) * POSTS_PER_PAGE,
-        page * POSTS_PER_PAGE,
-    );
+    const totalPages = isServerPaginated
+        ? 1
+        : Math.max(1, Math.ceil(listToPaginate.length / POSTS_PER_PAGE));
+    const paginatedPosts = isServerPaginated
+        ? listToPaginate
+        : listToPaginate.slice(
+              (page - 1) * POSTS_PER_PAGE,
+              page * POSTS_PER_PAGE,
+          );
 
     function handleCategory(cat: string) {
         setActiveCategory(cat);
         setPage(1);
+        if (isServerPaginated) {
+            visitServer({ q: search, kategori: cat, page: 1 });
+        }
     }
 
     function handleSearch(val: string) {
@@ -134,6 +172,9 @@ export default function Berita({ posts, headlineId }: BeritaProps) {
         setSearch('');
         setActiveCategory('Semua');
         setPage(1);
+        if (isServerPaginated || (filters?.kategori && filters.kategori !== 'Semua') || filters?.q) {
+            visitServer({ q: '', kategori: 'Semua', page: 1 });
+        }
     }
 
     function handlePageChange(newPage: number) {
@@ -729,6 +770,19 @@ export default function Berita({ posts, headlineId }: BeritaProps) {
                                     </div>
                                 </div>
                             )}
+
+                            <ServerPagination
+                                pagination={pagination}
+                                onPageChange={(nextPage) =>
+                                    visitServer({
+                                        q: search,
+                                        kategori: activeCategory,
+                                        page: nextPage,
+                                    })
+                                }
+                                itemLabelId="berita"
+                                itemLabelEn="articles"
+                            />
                         </section>
                     </>
                 )}

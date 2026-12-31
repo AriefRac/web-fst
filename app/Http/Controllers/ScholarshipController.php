@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Scholarship;
+use App\Support\ImageOptimizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -176,10 +177,11 @@ class ScholarshipController extends Controller
     {
         if ($request->hasFile('poster_file')) {
             $this->deleteLocalPoster($existing);
-            $stored = $request->file('poster_file')->store('beasiswa', 'public');
-            if (is_string($stored)) {
-                return $stored;
-            }
+
+            return Str::after(
+                ImageOptimizer::storePublic($request->file('poster_file'), 'beasiswa', 1400),
+                '/storage/',
+            );
         }
 
         return trim((string) ($rawPath ?? $existing ?? ''));

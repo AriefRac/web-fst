@@ -8,12 +8,10 @@ use App\Models\Event;
 use App\Models\Lecturer;
 use App\Models\Partner;
 use App\Models\Post;
-use App\Models\SiteSetting;
-use App\Models\StudyProgram;
 use App\Support\HtmlSanitizer;
+use App\Support\SiteCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -21,140 +19,123 @@ class HomeController extends Controller
 {
     public function index(): Response
     {
-        $banners = null;
+        Post::autoPublishStaleSubmissionsIfDue();
+
+        $upcomingEventModels = Event::query()
+            ->upcoming()
+            ->limit(4)
+            ->get();
+
+        $banners = Banner::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (Banner $banner): array => [
+                'id' => $banner->id,
+                'title' => $banner->title,
+                'titleEn' => $banner->title_en,
+                'subtitle' => $banner->subtitle,
+                'subtitleEn' => $banner->subtitle_en,
+                'imageDesktop' => $banner->image_desktop,
+                'imageMobile' => $banner->image_mobile,
+                'imageFit' => $banner->image_fit === 'contain' ? 'contain' : 'cover',
+                'ctaLabel' => $banner->cta_label,
+                'ctaLabelEn' => $banner->cta_label_en,
+                'ctaUrl' => $banner->cta_url,
+            ])
+            ->all();
+
+        // Slide ke-3 otomatis mengambil agenda terdekat yang akan datang.
+        $nextEvent = $upcomingEventModels->first();
+        if ($nextEvent !== null) {
+            $banners[] = $nextEvent->toHeroBannerArray();
+        }
+
+        $headline = Post::query()
+            ->select(Post::LIST_COLUMNS)
+            ->activeHeadline()
+            ->latest('reviewed_at')
+            ->latest('id')
+            ->first()
+            ?? Post::query()
+                ->select(Post::LIST_COLUMNS)
+                ->published()
+                ->orderByDesc('published_at')
+                ->orderByDesc('id')
+                ->first();
+
         $headlinePost = null;
-        $latestPosts = null;
-        $announcements = null;
-        $upcomingEvents = null;
-        $partners = null;
-        $homeStats = null;
+        $latestPosts = [];
 
-        if (Schema::hasTable('banner_beranda')) {
-            $banners = Banner::query()
-                ->where('is_active', true)
-                ->orderBy('sort_order')
-                ->orderBy('id')
-                ->get()
-                ->map(fn (Banner $banner): array => [
-                    'id' => $banner->id,
-                    'title' => $banner->title,
-                    'titleEn' => $banner->title_en,
-                    'subtitle' => $banner->subtitle,
-                    'subtitleEn' => $banner->subtitle_en,
-                    'imageDesktop' => $banner->image_desktop,
-                    'imageMobile' => $banner->image_mobile,
-                    'imageFit' => $banner->image_fit === 'contain' ? 'contain' : 'cover',
-                    'ctaLabel' => $banner->cta_label,
-                    'ctaLabelEn' => $banner->cta_label_en,
-                    'ctaUrl' => $banner->cta_url,
-                ])
-                ->all();
+        if ($headline !== null) {
+            $headlinePost = $headline->toSummaryArray();
 
-            // Slide ke-3 otomatis mengambil agenda terdekat yang akan datang.
-            // Jika belum ada agenda mendatang, slide ke-3 otomatis nonaktif.
-            if (Schema::hasTable('agenda')) {
-                $nextEvent = Event::query()->upcoming()->first();
-                if ($nextEvent !== null) {
-                    $banners[] = $nextEvent->toHeroBannerArray();
-                }
-            }
-        }
-
-        if (Schema::hasTable('berita')) {
-            $headline = Post::query()
-                ->activeHeadline()
-                ->latest('reviewed_at')
-                ->latest('id')
-                ->first()
-                ?? Post::query()
-                    ->published()
-                    ->orderByDesc('published_at')
-                    ->orderByDesc('id')
-                    ->first();
-
-            if ($headline !== null) {
-                $headlinePost = $headline->toSummaryArray();
-
-                $latestPosts = Post::query()
-                    ->published()
-                    ->whereKeyNot($headline->id)
-                    ->orderByDesc('published_at')
-                    ->orderByDesc('id')
-                    ->limit(4)
-                    ->get()
-                    ->map(fn (Post $post): array => $post->toSummaryArray())
-                    ->all();
-            } else {
-                $latestPosts = [];
-            }
-        }
-
-        if (Schema::hasTable('pengumuman')) {
-            $announcements = Announcement::query()
-                ->where('is_active', true)
-                ->orderByDesc('is_pinned')
+            $latestPosts = Post::query()
+                ->select(Post::LIST_COLUMNS)
+                ->published()
+                ->whereKeyNot($headline->id)
                 ->orderByDesc('published_at')
                 ->orderByDesc('id')
                 ->limit(4)
                 ->get()
-                ->map(fn (Announcement $item): array => [
-                    'id' => $item->id,
-                    'title' => $item->title,
-                    'titleEn' => $item->title_en,
-                    'slug' => $item->slug,
-                    'category' => $item->category,
-                    'priority' => $item->priority === 'important' ? 'important' : 'normal',
-                    'isPinned' => $item->is_pinned,
-                    'thumbnail' => $item->resolvedThumbnailUrl(),
-                    'publishedAt' => ($item->published_at ?? $item->created_at)?->toIso8601String() ?? now()->toIso8601String(),
-                ])
+                ->map(fn (Post $post): array => $post->toSummaryArray())
                 ->all();
         }
 
-        if (Schema::hasTable('agenda')) {
-            $upcomingEvents = Event::query()
-                ->upcoming()
-                ->limit(4)
-                ->get()
-                ->map(fn (Event $event): array => [
-                    'id' => $event->id,
-                    'title' => $event->title,
-                    'titleEn' => $event->title_en,
-                    'slug' => $event->slug,
-                    'category' => $event->category,
-                    'startsAt' => $event->starts_at->toIso8601String(),
-                    'endsAt' => $event->ends_at->toIso8601String(),
-                    'locationType' => $event->location_type,
-                    'venue' => $event->venue,
-                    'venueEn' => $event->venue_en,
-                    'executionStatus' => $event->execution_status,
-                ])
-                ->all();
-        }
+        $announcements = Announcement::query()
+            ->where('is_active', true)
+            ->orderByDesc('is_pinned')
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->limit(4)
+            ->get(['id', 'title', 'title_en', 'slug', 'category', 'priority', 'is_pinned', 'thumbnail_path', 'published_at', 'created_at'])
+            ->map(fn (Announcement $item): array => [
+                'id' => $item->id,
+                'title' => $item->title,
+                'titleEn' => $item->title_en,
+                'slug' => $item->slug,
+                'category' => $item->category,
+                'priority' => $item->priority === 'important' ? 'important' : 'normal',
+                'isPinned' => $item->is_pinned,
+                'thumbnail' => $item->resolvedThumbnailUrl(),
+                'publishedAt' => ($item->published_at ?? $item->created_at)?->toIso8601String() ?? now()->toIso8601String(),
+            ])
+            ->all();
 
-        if (Schema::hasTable('mitra_kerjasama')) {
-            $partners = Partner::query()
-                ->where('is_active', true)
-                ->orderBy('sort_order')
-                ->orderBy('id')
-                ->get()
-                ->map(fn (Partner $partner): array => $partner->toPublicArray())
-                ->all();
-        }
+        $upcomingEvents = $upcomingEventModels
+            ->map(fn (Event $event): array => [
+                'id' => $event->id,
+                'title' => $event->title,
+                'titleEn' => $event->title_en,
+                'slug' => $event->slug,
+                'category' => $event->category,
+                'startsAt' => $event->starts_at->toIso8601String(),
+                'endsAt' => $event->ends_at->toIso8601String(),
+                'locationType' => $event->location_type,
+                'venue' => $event->venue,
+                'venueEn' => $event->venue_en,
+                'executionStatus' => $event->execution_status,
+            ])
+            ->all();
 
-        $setting = SiteSetting::current();
-        $lecturerDbCount = Schema::hasTable('dosen')
-            ? Lecturer::query()->where('is_active', true)->count()
-            : 0;
-        $studyProgramDbCount = Schema::hasTable('program_studi')
-            ? StudyProgram::query()->where('is_active', true)->count()
-            : 0;
+        $partners = Partner::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (Partner $partner): array => $partner->toPublicArray())
+            ->all();
+
+        $sharedSettings = SiteCache::siteSettings();
+        $lecturerDbCount = Lecturer::query()->where('is_active', true)->count();
+        $studyProgramDbCount = count(SiteCache::navStudyPrograms());
 
         $homeStats = [
             'lecturerCount' => $lecturerDbCount > 0 ? $lecturerDbCount : null,
-            'studentCount' => $setting !== null ? $setting->student_count : 0,
+            'studentCount' => (int) ($sharedSettings['studentCount'] ?? 0),
             'studyProgramCount' => $studyProgramDbCount > 0 ? $studyProgramDbCount : null,
-            'partnerCount' => is_array($partners) ? count($partners) : null,
+            'partnerCount' => count($partners),
         ];
 
         return Inertia::render('public/home', [

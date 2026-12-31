@@ -106,10 +106,13 @@ export default function Penelitian({
 
     const selectedMeta = prodiList.find((item) => item.key === selectedProdi);
     const dbEntry = dbResearch?.[selectedProdi];
-    const hasStaticFallback = Boolean(researchData[selectedProdi]);
-    const hasJournal = Boolean(dbEntry?.journals[0] || hasStaticFallback);
+    const hasDbData = dbEntry !== undefined;
+    const hasStaticFallback = !hasDbData && Boolean(researchData[selectedProdi]);
+    const hasJournal = hasDbData
+        ? dbEntry.journals.length > 0
+        : hasStaticFallback;
     const baseProdi = useMemo(() => {
-        if (researchData[selectedProdi]) {
+        if (!hasDbData && researchData[selectedProdi]) {
             return researchData[selectedProdi];
         }
         const label = selectedMeta?.label ?? selectedProdi;
@@ -144,16 +147,13 @@ export default function Penelitian({
             publications: [],
             labs: [],
         };
-    }, [selectedMeta, selectedProdi]);
+    }, [hasDbData, selectedMeta, selectedProdi]);
     const rawProdi = useMemo(() => {
         if (!dbEntry) return baseProdi;
         return {
             ...baseProdi,
             journal: dbEntry.journals[0] ?? baseProdi.journal,
-            publications:
-                dbEntry.publications.length > 0
-                    ? dbEntry.publications
-                    : baseProdi.publications,
+            publications: dbEntry.publications,
         };
     }, [baseProdi, dbEntry]);
     const prodi = useMemo(

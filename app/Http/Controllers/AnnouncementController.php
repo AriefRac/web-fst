@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Announcement;
 use App\Models\ContentCategory;
 use App\Support\HtmlSanitizer;
+use App\Support\ImageOptimizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -17,24 +18,71 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AnnouncementController extends Controller
 {
-    public function index(?string $slug = null): Response
+    public function index(Request $request, ?string $slug = null): Response
     {
         $announcements = null;
+        $pagination = null;
+        $search = trim((string) $request->query('q', ''));
+        $category = trim((string) $request->query('kategori', ''));
+        $categories = ContentCategory::namesFor('pengumuman', Announcement::CATEGORIES);
 
         if (Schema::hasTable('pengumuman')) {
-            $announcements = Announcement::query()
-                ->where('is_active', true)
+            $query = Announcement::query()
+                ->where('is_active', true);
+
+            if ($category !== '' && $category !== 'Semua') {
+                $query->where('category', $category);
+            }
+
+            if ($search !== '') {
+                $like = '%'.mb_strtolower(str_replace(['%', '_'], ['\\%', '\\_'], $search)).'%';
+                $query->where(function ($builder) use ($like): void {
+                    $builder->whereRaw('LOWER(title) LIKE ?', [$like])
+                        ->orWhereRaw('LOWER(summary) LIKE ?', [$like])
+                        ->orWhereRaw('LOWER(issuer) LIKE ?', [$like]);
+                });
+            }
+
+            $paginator = $query
                 ->orderByDesc('is_pinned')
                 ->orderByDesc('published_at')
                 ->orderByDesc('id')
-                ->get()
+                ->paginate(12)
+                ->withQueryString();
+
+            $items = $paginator->getCollection();
+            if ($slug !== null && ! $items->contains('slug', $slug)) {
+                $matched = Announcement::query()
+                    ->where('is_active', true)
+                    ->where('slug', $slug)
+                    ->first();
+                if ($matched !== null) {
+                    $items->prepend($matched);
+                }
+            }
+
+            $announcements = $items
                 ->map(fn (Announcement $item): array => $item->toPublicArray())
+                ->values()
                 ->all();
+
+            $pagination = [
+                'currentPage' => $paginator->currentPage(),
+                'lastPage' => $paginator->lastPage(),
+                'perPage' => $paginator->perPage(),
+                'total' => $paginator->total(),
+            ];
         }
 
         return Inertia::render('public/pengumuman', [
             'announcements' => $announcements,
             'initialSlug' => $slug,
+            'categories' => $categories,
+            'filters' => [
+                'q' => $search,
+                'kategori' => $category !== '' ? $category : 'Semua',
+            ],
+            'pagination' => $pagination,
         ]);
     }
 
@@ -212,7 +260,7 @@ class AnnouncementController extends Controller
             return null;
         }
 
-        return '/storage/'.$request->file('thumbnail_file')->store('pengumuman/thumbnails', 'public');
+        return ImageOptimizer::storePublic($request->file('thumbnail_file'), 'pengumuman/thumbnails', 1200);
     }
 
     /**

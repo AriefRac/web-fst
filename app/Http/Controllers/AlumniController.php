@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AlumniTestimonial;
 use App\Models\StudyProgram;
+use App\Support\ImageOptimizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -144,7 +145,7 @@ class AlumniController extends Controller
             return null;
         }
 
-        return '/storage/'.$request->file('photo_file')->store('alumni', 'public');
+        return ImageOptimizer::storePublic($request->file('photo_file'), 'alumni', 800);
     }
 
     private function deleteStoredFile(?string $path): void
