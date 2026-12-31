@@ -125,7 +125,9 @@ class HomeHeroTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('public/home')
-                ->has('banners', 2));
+                ->has('banners', 2)
+                ->has('upcomingEvents', 1)
+                ->where('upcomingEvents.0.title', 'Agenda Sudah Mulai Sebelumnya'));
     }
 
     public function test_admin_humas_can_manage_agenda_while_admin_prodi_cannot(): void

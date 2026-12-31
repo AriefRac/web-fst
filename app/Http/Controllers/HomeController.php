@@ -22,7 +22,7 @@ class HomeController extends Controller
         Post::autoPublishStaleSubmissionsIfDue();
 
         $upcomingEventModels = Event::query()
-            ->upcoming()
+            ->activeOrUpcoming()
             ->limit(4)
             ->get();
 
@@ -46,8 +46,10 @@ class HomeController extends Controller
             ])
             ->all();
 
-        // Slide ke-3 otomatis mengambil agenda terdekat yang akan datang.
-        $nextEvent = $upcomingEventModels->first();
+        // Slide ke-3 otomatis mengambil agenda terdekat yang belum dimulai.
+        $nextEvent = $upcomingEventModels->first(
+            fn (Event $event): bool => $event->starts_at->greaterThanOrEqualTo(now()),
+        ) ?? Event::query()->upcoming()->first();
         if ($nextEvent !== null) {
             $banners[] = $nextEvent->toHeroBannerArray();
         }

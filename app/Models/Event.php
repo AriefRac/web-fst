@@ -84,6 +84,23 @@ class Event extends Model
     }
 
     /**
+     * Agenda aktif yang sedang berlangsung atau akan datang (belum selesai)
+     * dan tidak dibatalkan, untuk daftar Agenda Mendatang di Beranda.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeActiveOrUpcoming(Builder $query): Builder
+    {
+        return $query
+            ->where('is_active', true)
+            ->where('execution_status', '!=', 'cancelled')
+            ->where('ends_at', '>=', now())
+            ->orderBy('starts_at')
+            ->orderBy('id');
+    }
+
+    /**
      * Format menjadi slide banner dinamis (Slide 3) di Beranda.
      *
      * @return array<string, mixed>
