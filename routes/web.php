@@ -19,7 +19,9 @@ use App\Http\Controllers\IntegrityZoneController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\OrganizationStructureController;
 use App\Http\Controllers\ResearchManagementController;
+use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\ScholarshipController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StudyProgramController;
 use App\Http\Controllers\TranslationController;
 use App\Http\Controllers\VisitorController;
@@ -33,6 +35,8 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/robots.txt', RobotsController::class)->middleware('throttle:120,1')->name('robots');
+Route::get('/sitemap.xml', SitemapController::class)->middleware('throttle:60,1')->name('sitemap');
 
 // Halaman Profil Resmi
 Route::get('/profil/sambutan-dekan', [FacultyProfileController::class, 'deanGreeting'])->name('profil.sambutan-dekan');

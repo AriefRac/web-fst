@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\SeoMeta;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -25,6 +26,10 @@ class SecurityHeaders
 
         if (app()->isProduction() && $request->isSecure()) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+        }
+
+        if (SeoMeta::isNoIndexRequest($request)) {
+            $response->headers->set('X-Robots-Tag', 'noindex, nofollow, noarchive');
         }
 
         return $response;

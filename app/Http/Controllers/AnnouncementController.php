@@ -7,6 +7,7 @@ use App\Models\ContentCategory;
 use App\Support\HtmlSanitizer;
 use App\Support\ImageOptimizer;
 use App\Support\PublicStorage;
+use App\Support\SeoMeta;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -23,6 +24,7 @@ class AnnouncementController extends Controller
     {
         $announcements = null;
         $pagination = null;
+        $seo = null;
         $search = trim((string) $request->query('q', ''));
         $category = trim((string) $request->query('kategori', ''));
         $categories = ContentCategory::namesFor('pengumuman', Announcement::CATEGORIES);
@@ -62,6 +64,31 @@ class AnnouncementController extends Controller
                 }
             }
 
+            if ($slug !== null) {
+                $activeAnnouncement = $items->firstWhere('slug', $slug);
+                if ($activeAnnouncement instanceof Announcement) {
+                    $canonicalUrl = route('pengumuman.show', $activeAnnouncement->slug);
+                    $seo = SeoMeta::make($request, [
+                        'title' => $activeAnnouncement->title,
+                        'description' => $activeAnnouncement->summary ?: $activeAnnouncement->content,
+                        'canonical' => $canonicalUrl,
+                        'type' => 'article',
+                        'image' => $activeAnnouncement->resolvedThumbnailUrl(),
+                        'image_alt' => $activeAnnouncement->title,
+                        'published_time' => ($activeAnnouncement->published_at ?? $activeAnnouncement->created_at)?->toIso8601String(),
+                        'modified_time' => $activeAnnouncement->updated_at?->toIso8601String(),
+                        'section' => $activeAnnouncement->category,
+                        'json_ld' => [
+                            SeoMeta::breadcrumbSchema($request, [
+                                ['name' => 'Beranda', 'url' => route('home')],
+                                ['name' => 'Pengumuman', 'url' => route('pengumuman.index')],
+                                ['name' => $activeAnnouncement->title, 'url' => $canonicalUrl],
+                            ]),
+                        ],
+                    ]);
+                }
+            }
+
             $announcements = $items
                 ->map(fn (Announcement $item): array => $item->toPublicArray())
                 ->values()
@@ -75,7 +102,7 @@ class AnnouncementController extends Controller
             ];
         }
 
-        return Inertia::render('public/pengumuman', [
+        $response = Inertia::render('public/pengumuman', [
             'announcements' => $announcements,
             'initialSlug' => $slug,
             'categories' => $categories,
@@ -85,6 +112,8 @@ class AnnouncementController extends Controller
             ],
             'pagination' => $pagination,
         ]);
+
+        return $seo !== null ? $response->withViewData('seo', $seo) : $response;
     }
 
     public function download(Announcement $announcement): BinaryFileResponse|StreamedResponse|RedirectResponse

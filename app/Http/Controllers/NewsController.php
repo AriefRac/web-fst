@@ -9,6 +9,7 @@ use App\Models\StudyProgram;
 use App\Models\User;
 use App\Support\ImageOptimizer;
 use App\Support\PublicStorage;
+use App\Support\SeoMeta;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -175,10 +176,11 @@ class NewsController extends Controller
         ]);
     }
 
-    public function show(string $slug): Response
+    public function show(Request $request, string $slug): Response
     {
         $post = null;
         $relatedPosts = null;
+        $seo = null;
 
         if (Schema::hasTable('berita')) {
             $record = Post::query()
@@ -187,6 +189,40 @@ class NewsController extends Controller
                 ->firstOrFail();
 
             $post = $record->toDetailArray();
+            $canonicalUrl = route('berita.show', $record->slug);
+            $publishedIso = ($record->published_at ?? $record->created_at)?->toIso8601String();
+            $modifiedIso = $record->updated_at?->toIso8601String();
+            $thumbnailUrl = $record->resolvedThumbnailUrl();
+
+            $seo = SeoMeta::make($request, [
+                'title' => $record->title,
+                'description' => $record->excerpt ?: $record->content,
+                'canonical' => $canonicalUrl,
+                'type' => 'article',
+                'image' => $thumbnailUrl,
+                'image_alt' => $record->title,
+                'twitter_card' => 'summary_large_image',
+                'published_time' => $publishedIso,
+                'modified_time' => $modifiedIso,
+                'section' => $record->category,
+                'json_ld' => [
+                    SeoMeta::newsArticleSchema($request, [
+                        'headline' => $record->title,
+                        'description' => $record->excerpt ?: $record->content,
+                        'url' => $canonicalUrl,
+                        'image' => $thumbnailUrl,
+                        'published_time' => $publishedIso,
+                        'modified_time' => $modifiedIso,
+                        'author' => $record->author_name,
+                        'section' => $record->category,
+                    ]),
+                    SeoMeta::breadcrumbSchema($request, [
+                        ['name' => 'Beranda', 'url' => route('home')],
+                        ['name' => 'Berita', 'url' => route('berita.index')],
+                        ['name' => $record->title, 'url' => $canonicalUrl],
+                    ]),
+                ],
+            ]);
 
             $relatedPosts = Post::query()
                 ->select(Post::LIST_COLUMNS)
@@ -200,11 +236,13 @@ class NewsController extends Controller
                 ->all();
         }
 
-        return Inertia::render('public/berita-detail', [
+        $response = Inertia::render('public/berita-detail', [
             'slug' => $slug,
             'post' => $post,
             'relatedPosts' => $relatedPosts,
         ]);
+
+        return $seo !== null ? $response->withViewData('seo', $seo) : $response;
     }
 
     public function store(Request $request): RedirectResponse

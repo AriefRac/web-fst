@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ContentCategory;
 use App\Models\Event;
+use App\Support\SeoMeta;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -18,6 +19,7 @@ class EventController extends Controller
     {
         $events = null;
         $pagination = null;
+        $seo = null;
 
         if (Schema::hasTable('agenda')) {
             $paginator = Event::query()
@@ -38,6 +40,43 @@ class EventController extends Controller
                 }
             }
 
+            if ($slug !== null) {
+                $activeEvent = $items->firstWhere('slug', $slug);
+                if ($activeEvent instanceof Event) {
+                    $fallbackDesc = trim(implode(' · ', array_filter([
+                        $activeEvent->category,
+                        $activeEvent->starts_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d F Y, H:i').' WIB',
+                        $activeEvent->venue,
+                    ])));
+
+                    $canonicalUrl = route('agenda.show', $activeEvent->slug);
+                    $seo = SeoMeta::make($request, [
+                        'title' => $activeEvent->title,
+                        'description' => $activeEvent->description ?: $fallbackDesc,
+                        'canonical' => $canonicalUrl,
+                        'section' => $activeEvent->category,
+                        'json_ld' => [
+                            SeoMeta::eventSchema($request, [
+                                'name' => $activeEvent->title,
+                                'description' => $activeEvent->description ?: $fallbackDesc,
+                                'url' => $canonicalUrl,
+                                'start_date' => $activeEvent->starts_at->toIso8601String(),
+                                'end_date' => $activeEvent->ends_at->toIso8601String(),
+                                'location_type' => $activeEvent->location_type,
+                                'venue' => $activeEvent->venue,
+                                'organizer' => $activeEvent->organizer,
+                                'execution_status' => $activeEvent->execution_status,
+                            ]),
+                            SeoMeta::breadcrumbSchema($request, [
+                                ['name' => 'Beranda', 'url' => route('home')],
+                                ['name' => 'Agenda', 'url' => route('agenda.index')],
+                                ['name' => $activeEvent->title, 'url' => $canonicalUrl],
+                            ]),
+                        ],
+                    ]);
+                }
+            }
+
             $events = $items
                 ->map(fn (Event $event): array => $event->toFrontendArray())
                 ->values()
@@ -51,11 +90,13 @@ class EventController extends Controller
             ];
         }
 
-        return Inertia::render('public/agenda', [
+        $response = Inertia::render('public/agenda', [
             'events' => $events,
             'initialSlug' => $slug,
             'pagination' => $pagination,
         ]);
+
+        return $seo !== null ? $response->withViewData('seo', $seo) : $response;
     }
 
     public function adminIndex(): Response

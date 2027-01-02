@@ -9,6 +9,7 @@ use App\Models\Lecturer;
 use App\Models\Partner;
 use App\Models\Post;
 use App\Support\HtmlSanitizer;
+use App\Support\SeoMeta;
 use App\Support\SiteCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,7 +18,7 @@ use Inertia\Response;
 
 class HomeController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
         Post::autoPublishStaleSubmissionsIfDue();
 
@@ -140,6 +141,12 @@ class HomeController extends Controller
             'partnerCount' => count($partners),
         ];
 
+        $seo = SeoMeta::make($request, [
+            'json_ld' => [
+                SeoMeta::organizationSchema($request, $sharedSettings),
+            ],
+        ]);
+
         return Inertia::render('public/home', [
             'banners' => $banners,
             'headlinePost' => $headlinePost,
@@ -148,7 +155,7 @@ class HomeController extends Controller
             'upcomingEvents' => $upcomingEvents,
             'partners' => $partners,
             'homeStats' => $homeStats,
-        ]);
+        ])->withViewData('seo', $seo);
     }
 
     public function adminBanners(): Response

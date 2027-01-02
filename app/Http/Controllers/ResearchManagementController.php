@@ -7,6 +7,7 @@ use App\Models\Publication;
 use App\Models\StudyProgram;
 use App\Models\User;
 use App\Support\HtmlSanitizer;
+use App\Support\SeoMeta;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -16,10 +17,11 @@ use Inertia\Response;
 
 class ResearchManagementController extends Controller
 {
-    public function publicIndex(string $prodiKey = 'informatika'): Response
+    public function publicIndex(Request $request, string $prodiKey = 'informatika'): Response
     {
         $dbResearch = null;
         $studyPrograms = null;
+        $seo = null;
 
         if (Schema::hasTable('program_studi') && Schema::hasTable('jurnal') && Schema::hasTable('publikasi')) {
             $programs = StudyProgram::query()
@@ -45,6 +47,11 @@ class ResearchManagementController extends Controller
 
             $selectedProgram = $programs->firstWhere('slug', $prodiKey);
             if ($selectedProgram !== null) {
+                $seo = SeoMeta::make($request, [
+                    'title' => "Penelitian & Jurnal {$selectedProgram->name}",
+                    'description' => $selectedProgram->description ?: "Publikasi ilmiah, jurnal terakreditasi, dan kegiatan riset Program Studi {$selectedProgram->name} FST UIN Sultan Maulana Hasanuddin Banten.",
+                    'canonical' => route('penelitian.show', $selectedProgram->slug),
+                ]);
                 $journals = Journal::query()
                     ->where('study_program_id', $selectedProgram->id)
                     ->where('is_active', true)
@@ -107,11 +114,13 @@ class ResearchManagementController extends Controller
             }
         }
 
-        return Inertia::render('public/penelitian', [
+        $response = Inertia::render('public/penelitian', [
             'prodiKey' => $prodiKey,
             'dbResearch' => $dbResearch,
             'studyPrograms' => $studyPrograms,
         ]);
+
+        return $seo !== null ? $response->withViewData('seo', $seo) : $response;
     }
 
     public function adminIndex(Request $request): Response
